@@ -130,7 +130,8 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
 
   void _allerA(double position, Duration duree) {
     if (!_defilement.hasClients) return;
-    final p = position.clamp(_defilement.position.minScrollExtent, _defilement.position.maxScrollExtent);
+    // Pas de borne haute : l'étendue d'une liste paresseuse n'est qu'estimée tant qu'elle n'est pas construite.
+    final p = position < _defilement.position.minScrollExtent ? _defilement.position.minScrollExtent : position;
     if (Mouvement.reduit(context)) {
       _defilement.jumpTo(p);
     } else {
@@ -181,6 +182,22 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     final hauteurs = HauteursEnTete.mesurer(context, garde);
     final elements = _elements(context, garde, commune, tout);
     final reduit = Mouvement.reduit(context);
+    final enTete = EnTeteAccueil(
+      panneau: EnTetePanneau(hauteurs: hauteurs, entree: entree, couleurs: c),
+      schema: EnTeteSchema(
+        hauteur: hauteurSchema,
+        choisie: commune,
+        effectifs: garde.connue ? garde.effectifs : null,
+        inconnu: !garde.connue,
+        touteLaVille: tout,
+        total: garde.connue ? garde.pharmacies.length : null,
+        entree: entree,
+        couleurs: c,
+        onChoisir: _choisir,
+        onTouteLaVille: () => _touteLaVille(hauteurs, hauteurSchema),
+        onDeplier: _deplier,
+      ),
+    );
 
     // Rang de chaque ligne (et intertitre) parmi les lignes, pour les animations d'entrée et de changement.
     final rangs = <int, int>{};
@@ -206,26 +223,7 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
             controller: _defilement,
             physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
             slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: EnTetePanneau(hauteurs: hauteurs, entree: entree, couleurs: c),
-              ),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: EnTeteSchema(
-                  hauteur: hauteurSchema,
-                  choisie: commune,
-                  effectifs: garde.connue ? garde.effectifs : null,
-                  inconnu: !garde.connue,
-                  touteLaVille: tout,
-                  total: garde.connue ? garde.pharmacies.length : null,
-                  entree: entree,
-                  couleurs: c,
-                  onChoisir: _choisir,
-                  onTouteLaVille: () => _touteLaVille(hauteurs, hauteurSchema),
-                  onDeplier: _deplier,
-                ),
-              ),
+              SliverPersistentHeader(pinned: true, delegate: enTete),
               SliverList.builder(
                 itemCount: elements.length,
                 itemBuilder: (context, i) => _poser(

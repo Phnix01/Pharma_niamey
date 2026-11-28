@@ -177,3 +177,42 @@ class _BordFeuille extends CustomPainter {
   @override
   bool shouldRepaint(_BordFeuille o) => o.c != c || o.posee != posee || o.replie != replie;
 }
+
+/// L'en-tête panneau et le schéma dans un seul en-tête épinglé : le panneau se replie d'abord (134 → 56 dp), puis
+/// le schéma (256 × k → 64 dp). Deux en-têtes épinglés séparés ne s'enchaînent pas : la liste glisserait sous le
+/// schéma encore déplié. Ici, la feuille reste posée au bord bas du schéma pendant tout le repli (DESIGN § 4.1).
+class EnTeteAccueil extends SliverPersistentHeaderDelegate {
+  EnTeteAccueil({required this.panneau, required this.schema});
+
+  final SliverPersistentHeaderDelegate panneau;
+  final EnTeteSchema schema;
+
+  double get coursePanneau => panneau.maxExtent - panneau.minExtent;
+  double get courseSchema => schema.maxExtent - schema.minExtent;
+
+  /// Défilement qui replie tout : la feuille est alors juste sous le bandeau de 64 dp.
+  double get courseTotale => coursePanneau + courseSchema;
+
+  @override
+  double get maxExtent => panneau.maxExtent + schema.maxExtent;
+
+  @override
+  double get minExtent => panneau.minExtent + schema.minExtent;
+
+  @override
+  bool shouldRebuild(EnTeteAccueil old) =>
+      panneau.shouldRebuild(old.panneau) || schema.shouldRebuild(old.schema);
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final p = shrinkOffset.clamp(0.0, coursePanneau);
+    final s = (shrinkOffset - coursePanneau).clamp(0.0, courseSchema);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: panneau.maxExtent - p, child: panneau.build(context, p, false)),
+        SizedBox(height: schema.maxExtent - s, child: schema.build(context, s, overlapsContent)),
+      ],
+    );
+  }
+}
