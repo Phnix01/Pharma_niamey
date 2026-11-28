@@ -47,9 +47,20 @@ class _PharmaNiameyAppState extends State<PharmaNiameyApp> with WidgetsBindingOb
         child: child,
       );
 
+  /// Le navigateur de l'application : un toucher sur la notification ramène toujours à l'accueil (E-09 CA1).
+  final _navigateur = GlobalKey<NavigatorState>(debugLabel: 'navigateur');
+
+  /// Ouverture depuis la notification, application déjà ouverte sur une autre page (« À propos », une fiche,
+  /// une feuille) : on referme tout jusqu'à l'accueil, où la commune de la notification est déjà choisie.
+  void _surOuvertureNotification() {
+    if (Notifications.ouverture.value == null) return;
+    _navigateur.currentState?.popUntil((r) => r.isFirst);
+  }
+
   @override
   void initState() {
     super.initState();
+    Notifications.ouverture.addListener(_surOuvertureNotification);
     WidgetsBinding.instance.addObserver(this);
     if (widget.travauxApresPremiereImage) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -67,6 +78,7 @@ class _PharmaNiameyAppState extends State<PharmaNiameyApp> with WidgetsBindingOb
 
   @override
   void dispose() {
+    Notifications.ouverture.removeListener(_surOuvertureNotification);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -74,6 +86,7 @@ class _PharmaNiameyAppState extends State<PharmaNiameyApp> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) => _scope(
         MaterialApp(
+          navigatorKey: _navigateur,
           title: TextesCommuns.nomApplication,
           debugShowCheckedModeBanner: false,
           theme: PnTheme.clair,

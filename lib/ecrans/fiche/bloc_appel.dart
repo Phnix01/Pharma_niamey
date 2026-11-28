@@ -3,10 +3,11 @@
 
 import 'package:flutter/material.dart';
 
-import '../../actions/partage.dart' show estDeGarde;
+import '../../actions/partage.dart' show envoyerAUnProche, estDeGarde;
 import '../../donnees/depot.dart';
 import '../../etat/session.dart';
 import '../../ui/composants/bouton_appeler.dart';
+import '../../ui/composants/ligne_action.dart' show BoutonContour;
 import '../../ui/entree.dart';
 import '../../ui/icones.dart';
 import '../../ui/jetons.dart';
@@ -20,7 +21,8 @@ String lignePeriode(Pharmacie p, Garde g, {bool etaitDeGarde = false}) {
   if (!estDeGarde(p, g)) return etaitDeGarde ? TextesFiche.plusDeGardeDepuis(g.debut) : TextesFiche.pasDansLaGarde;
   if (g.certitude == Certitude.releveIncertaine) return TextesFiche.releveIncertaine(g.heuresPossibles);
   if (g.fin == null) return '';
-  return TextesFiche.deGardeJusquAu(g.fin!) + (g.certitude == Certitude.calcule ? TextesFiche.suffixeCalcule : '');
+  // Le calendrier calculé est dit une seule fois, dans la carte de source (une ligne de confiance par écran).
+  return TextesFiche.deGardeJusquAu(g.fin!);
 }
 
 class BlocAppel extends StatelessWidget {
@@ -70,6 +72,16 @@ class BlocAppel extends StatelessWidget {
           if (p.appelable) ...[
             const SizedBox(height: PnEspace.e16),
             BoutonAppeler(pharmacie: p, variante: VarianteAppel.fiche),
+            // « Envoyer à un proche » : la deuxième action, à contour, pleine largeur, juste sous Appeler (VISION).
+            const SizedBox(height: PnEspace.e8),
+            SizedBox(
+              width: double.infinity,
+              child: BoutonContour(
+                libelle: TextesFiche.envoyerAUnProche,
+                icone: PnIcones.partager,
+                onTap: () => envoyerAUnProche(context, p),
+              ),
+            ),
           ],
           const SizedBox(height: PnEspace.e12),
           Row(

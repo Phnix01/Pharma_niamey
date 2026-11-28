@@ -35,9 +35,6 @@ abstract final class TextesFiche {
   /// « De garde jusqu’au samedi 5 décembre, 8 h ».
   static String deGardeJusquAu(DateTime fin) => 'De garde jusqu’au ${jourDateHeure(fin)}';
 
-  /// État « Calculé » (C-18).
-  static const suffixeCalcule = ' (calendrier calculé, non confirmé cette semaine)';
-
   /// État « Relève incertaine » (D-16) : « Changement de garde aujourd’hui, entre 8 h et 13 h ».
   static String releveIncertaine(List<int> heures) {
     final h = [for (final x in heures) '$x${insecable}h'];
@@ -70,7 +67,7 @@ abstract final class TextesFiche {
   static String carteLibelle(String nom) => 'Chercher $nom sur la carte';
 
   static const ecrireSurWhatsapp = 'Écrire sur WhatsApp';
-  static const whatsappSousTitre = 'Si la pharmacie y est inscrite';
+  static const whatsappSousTitre = 'Ouvre WhatsApp avec ce numéro';
 
   static const envoyerAUnProche = 'Envoyer à un proche';
   static const procheSousTitre = 'Nom, quartier, numéro et date de la liste';

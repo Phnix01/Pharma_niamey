@@ -26,6 +26,8 @@ class PnCouleurs extends ThemeExtension<PnCouleurs> {
     required this.fleuveTexte,
     required this.ici,
     required this.encreIci,
+    required this.contourIci,
+    required this.joint,
     required this.plaque,
     required this.surPlaque,
     required this.appel,
@@ -79,9 +81,15 @@ class PnCouleurs extends ThemeExtension<PnCouleurs> {
   final Color fleuveBord;
   final Color fleuveTexte;
 
-  /// Votre commune, et rien d'autre ; texte et contour sur le jaune.
+  /// Votre commune, et rien d'autre ; texte sur le jaune.
   final Color ici;
   final Color encreIci;
+
+  /// Contour de la commune choisie : un or sombre, plus doux que le noir (au moins 3:1 sur le jaune et la berge).
+  final Color contourIci;
+
+  /// Joints entre les communes du schéma : chaque commune se lit comme une pièce découpée.
+  final Color joint;
 
   /// Fond et chiffre de la plaque de commune.
   final Color plaque;
@@ -129,14 +137,17 @@ class PnCouleurs extends ThemeExtension<PnCouleurs> {
     encre2: Color(0xFF46545F),
     trait: Color(0x1F0F1A24),
     champBord: Color(0xFF7C8B96),
-    berge: Color(0xFFD6DFE6),
-    bergeEfface: Color(0xFFE8EDF1),
-    bergePresse: Color(0xFFC9D4DD),
+    // Revue du tour 1 : la ville grise à 1,2:1 disparaissait au soleil ; 1,35:1 sur le fond, joints blancs.
+    berge: Color(0xFFC9D5DF),
+    bergeEfface: Color(0xFFDEE5EA),
+    bergePresse: Color(0xFFB9C7D3),
     fleuve: Color(0xFF9CC3E0),
     fleuveBord: Color(0xFF5E8FB8),
     fleuveTexte: Color(0xFF1F4E73),
     ici: Color(0xFFFFC51F),
     encreIci: Color(0xFF12130A),
+    contourIci: Color(0xFF7A5A00),
+    joint: Color(0xFFFFFFFF),
     plaque: Color(0xFF12263A),
     surPlaque: Color(0xFFFFFFFF),
     appel: Color(0xFF0A6536),
@@ -165,14 +176,16 @@ class PnCouleurs extends ThemeExtension<PnCouleurs> {
     encre2: Color(0xFFA7B6C2),
     trait: Color(0x1FE6EDF2),
     champBord: Color(0xFF8697A4),
-    berge: Color(0xFF22384A),
-    bergeEfface: Color(0xFF1A2D3E),
-    bergePresse: Color(0xFF2E4A60),
+    berge: Color(0xFF2A4256),
+    bergeEfface: Color(0xFF1D3143),
+    bergePresse: Color(0xFF33506A),
     fleuve: Color(0xFF4E86B3),
     fleuveBord: Color(0xFF3A6E96),
     fleuveTexte: Color(0xFF0B1520),
     ici: Color(0xFFF2BC1B),
     encreIci: Color(0xFF12130A),
+    contourIci: Color(0xFF7A5A00),
+    joint: Color(0xFF0B1520),
     plaque: Color(0xFFC9DCEC),
     surPlaque: Color(0xFF0B1520),
     appel: Color(0xFF5CC98F),

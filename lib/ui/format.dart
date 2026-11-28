@@ -38,10 +38,10 @@ String heure(DateTime instant) {
   return '${n.hour}${insecable}h$m';
 }
 
-/// « samedi 5 décembre », « lundi 1er juin ».
+/// « samedi 5 décembre », « lundi 1er juin ». Insécables partout : la date ne se coupe jamais à la ligne.
 String jourDate(DateTime instant) {
   final n = enHeureDeNiamey(instant);
-  return '${_jours[n.weekday - 1]} ${_quantieme(n.day)}$insecable${_mois[n.month - 1]}';
+  return '${_jours[n.weekday - 1]}$insecable${_quantieme(n.day)}$insecable${_mois[n.month - 1]}';
 }
 
 /// « samedi 5 décembre, 8 h ».
@@ -50,7 +50,7 @@ String jourDateHeure(DateTime instant) => '${jourDate(instant)}, ${heure(instant
 /// Date de la liste, avec l'année : « 19 mars 2026 ».
 String dateListe(DateTime instant) {
   final n = enHeureDeNiamey(instant);
-  return '${_quantieme(n.day)}$insecable${_mois[n.month - 1]} ${n.year}';
+  return '${_quantieme(n.day)}$insecable${_mois[n.month - 1]}$insecable${n.year}';
 }
 
 /// Nom du jour seul : « samedi ».

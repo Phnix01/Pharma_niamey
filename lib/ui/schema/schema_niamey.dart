@@ -254,7 +254,8 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
     final zone = t == 0 ? deplie : Rect.lerp(deplie, zoneMiniature(boiteMini.size).shift(boiteMini.topLeft), t)!;
     final coupe = Rect.lerp(
       Rect.fromLTRB(-MesuresSchema.debordFleuve, -MesuresSchema.debordFleuve,
-          taille.width + MesuresSchema.debordFleuve, deplie.bottom + MesuresSchema.coupeFleuve),
+          // Le fleuve sort par le bas de la boîte et passe sous la légende (revue du tour 1).
+          taille.width + MesuresSchema.debordFleuve, taille.height),
       boiteMini,
       t,
     )!;
@@ -397,21 +398,22 @@ class _Legende extends StatelessWidget {
       padding: const EdgeInsets.only(left: PnEspace.marge, right: PnEspace.e8),
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              TextesAccueil.schemaPasUneCarte,
-              style: PnTypo.meta.copyWith(color: c.encre2),
-              maxLines: 1,
-              overflow: TextOverflow.fade,
-              softWrap: false,
+          // Chaque libellé est posé sur une pastille `fond` : le fleuve passe dessous sans gêner la lecture.
+          Flexible(
+            child: _Pastille(
+              couleur: c.fond,
+              child: Text(TextesAccueil.schemaPasUneCarte, style: PnTypo.meta.copyWith(color: c.encre2)),
             ),
           ),
+          const Spacer(),
           if (onTouteLaVille != null)
             Semantics(
               sortKey: const OrdinalSortKey(5),
               child: TextButton(
                 onPressed: onTouteLaVille,
                 style: TextButton.styleFrom(
+                  backgroundColor: c.fond,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PnRayon.r1)),
                   foregroundColor: c.encre,
                   padding: const EdgeInsets.symmetric(horizontal: PnEspace.e8),
                   minimumSize: const Size(PnTaille.cible, PnTaille.cible),
@@ -447,4 +449,20 @@ class _Legende extends StatelessWidget {
       child: Opacity(opacity: opacite, child: ExcludeSemantics(excluding: opacite < 1, child: contenu)),
     );
   }
+}
+
+/// Pastille de légende : fond de la page, rayon 6, 4 dp autour du texte.
+class _Pastille extends StatelessWidget {
+  const _Pastille({required this.couleur, required this.child});
+  final Color couleur;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(PnRayon.r1)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: PnEspace.e4, vertical: 2),
+          child: child,
+        ),
+      );
 }

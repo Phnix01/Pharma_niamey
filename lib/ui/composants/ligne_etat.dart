@@ -82,7 +82,8 @@ EtatLigne etatLigne(Garde garde, DateTime maintenant) {
     return LigneTexte(TextesEtats.releveIncertaine(instants.first, instants.last));
   }
   final calcule = garde.certitude == Certitude.calcule;
-  String avecSuffixe(String t) => calcule ? '$t${TextesEtats.suffixeCalcule}' : t;
+  // Plus de « , calculé » : une seule ligne de confiance par écran, le bandeau de la feuille (revue du tour 1).
+  String avecSuffixe(String t) => t;
   final fin = garde.fin;
   if (fin == null) return const LigneTexte(TextesEtats.programmeInconnuLigne);
   final reste = fin.difference(maintenant);
@@ -291,7 +292,7 @@ class _Compte extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduit = Mouvement.reduit(context);
     return Semantics(
-      label: '${TextesEtats.changeDans(minutes)}${calcule ? TextesEtats.suffixeCalcule : ''}',
+      label: TextesEtats.changeDans(minutes),
       excludeSemantics: true,
       // Une rangée et non un `WidgetSpan`, qui mettrait le nombre deux fois à l'échelle de la police système.
       child: Row(
@@ -318,7 +319,7 @@ class _Compte extends StatelessWidget {
           ),
           Flexible(
             child: Text(
-              '${TextesEtats.changeDansApres}${calcule ? TextesEtats.suffixeCalcule : ''}',
+              TextesEtats.changeDansApres,
               style: style,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

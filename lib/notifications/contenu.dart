@@ -3,7 +3,7 @@
 // Les dates viennent des données (fin de période, date de la liste), jamais de l'horloge du téléphone (E-05 CA5).
 
 import '../donnees/modeles.dart';
-import '../donnees/nettoyage.dart' show cleTexte;
+import '../donnees/recherche.dart' show comparerPharmacies;
 import '../ui/textes/textes_notification.dart';
 
 /// Nombre maximal de lignes de pharmacie dans la vue dépliée (E-05 : 5 au plus).
@@ -57,7 +57,8 @@ ContenuNotification contenuReleve({
     return ContenuNotification(titre: titre, texte: texte, lignes: [texte, pied]);
   }
 
-  final appelables = trierParNom([for (final p in garde.dansCommune(commune)) if (p.appelable) p]);
+  // Même ordre que la liste de l'application (quartier, puis nom) : on retrouve les lignes à la même place.
+  final appelables = [for (final p in garde.dansCommune(commune)) if (p.appelable) p]..sort(comparerPharmacies);
   if (appelables.isEmpty) {
     return ContenuNotification(
       titre: titre,
@@ -79,14 +80,4 @@ ContenuNotification contenuReleve({
     pied,
   ];
   return ContenuNotification(titre: titre, texte: texte, lignes: lignes);
-}
-
-/// Tri alphabétique sans accents ni casse (C-06 CA1), stable.
-List<Pharmacie> trierParNom(List<Pharmacie> ps) {
-  final l = [...ps];
-  l.sort((a, b) {
-    final c = cleTexte(a.nom).compareTo(cleTexte(b.nom));
-    return c != 0 ? c : a.id.compareTo(b.id);
-  });
-  return l;
 }

@@ -13,9 +13,10 @@ import '../textes/textes.dart';
 /// Délai maximal d'une actualisation manuelle : l'indicateur s'arrête au plus à 10 s (C-29 CA2, TC-09).
 const delaiActualisationManuelle = Duration(seconds: 10);
 
-/// Programme inconnu (C-19, DESIGN § 5) : on le dit, sans bouton vert ni promesse de date.
-/// « Rien à appeler avec certitude », puis trois actions : la dernière liste connue (s'il y en a une),
-/// « Signaler » (C-19 CA3, C-14) et « Partager l'application » (C-19 CA3).
+/// Programme inconnu, aucune commune choisie (C-19, DESIGN § 5, D-39). L'en-tête dit déjà que la garde n'est pas
+/// connue ; ici, on dit quoi faire : toucher sa commune, dont l'annuaire s'affiche avec ses numéros. Puis la
+/// dernière liste connue (s'il y en a une), « Signaler » (seulement si un contact existe, D-40) et « Partager
+/// l'application » (C-19 CA3).
 class ContenuProgrammeInconnu extends StatelessWidget {
   const ContenuProgrammeInconnu({super.key, this.onDerniereListe, this.dateDerniereListe});
 
@@ -35,16 +36,16 @@ class ContenuProgrammeInconnu extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e16, PnEspace.marge, PnEspace.e16),
+          padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e8, PnEspace.marge, PnEspace.e16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Semantics(
                 header: true,
-                child: Text(TextesEtats.rienAAppeler, style: PnTypo.corps.copyWith(color: c.encre)),
+                child: Text(TextesAccueil.touchezVotreCommune, style: PnTypo.corps.copyWith(color: c.encre)),
               ),
               const SizedBox(height: PnEspace.e4),
-              Text(TextesEtats.rienAAppelerDetail, style: PnTypo.meta.copyWith(color: c.encre2)),
+              Text(TextesAccueil.inviteAnnuaire, style: PnTypo.meta.copyWith(color: c.encre2)),
             ],
           ),
         ),
@@ -57,12 +58,13 @@ class ContenuProgrammeInconnu extends StatelessWidget {
             ouvreUnEcran: true,
             onTap: onDerniereListe!,
           ),
-        LigneEtatAction(
-          icone: PnIcones.signaler,
-          titre: TextesEtats.signaler,
-          sousTitre: TextesEtats.signalerDetail,
-          onTap: () => signaler(context),
-        ),
+        if (signalementDisponible(context))
+          LigneEtatAction(
+            icone: PnIcones.signaler,
+            titre: TextesEtats.signaler,
+            sousTitre: TextesEtats.signalerDetail,
+            onTap: () => signaler(context),
+          ),
         LigneEtatAction(
           icone: PnIcones.partager,
           titre: TextesEtats.partager,

@@ -34,9 +34,11 @@ abstract final class MesuresEnTete {
   /// Le menu (48 dp) est à 4 dp du bord droit : son icône de 24 dp s'aligne sur la marge de 16 dp.
   static const bordBouton = PnEspace.e4;
 
-  /// Le champ s'efface entre 0 et 60 % du repli ; la ligne d'état entre 0 et 50 % ; la loupe apparaît après 50 %.
+  /// Le champ s'efface entre 0 et 60 % du repli ; la ligne d'état entre 0 et 35 %, avant que le champ ne la
+  /// rejoigne ; la loupe apparaît après 50 %. À grande police, chaque élément s'efface aussi dès qu'il touche celui
+  /// du dessus (revue du tour 1 : à 150 %, la ligne d'état passait sur le champ).
   static const finChamp = 0.6;
-  static const finEtat = 0.5;
+  static const finEtat = 0.35;
   static const debutLoupe = 0.5;
 
   /// Lignes du titre déplié, au plus : « Garde de cette semaine pas encore reçue » en prend quatre à 200 %.
@@ -90,7 +92,7 @@ class HauteursEnTete {
         : [TextesEtats.programmeInconnuTitre];
     final titre = titres.map((t) => hauteur(t, PnTypo.titre, largeurTitre, lignes: MesuresEnTete.lignesTitre)).reduce(math.max);
     final etats = garde.connue && garde.fin != null
-        ? ['${TextesEtats.jusquAu(garde.fin!)}, calculé']
+        ? [TextesEtats.jusquAu(garde.fin!)]
         : [TextesEtats.programmeInconnuLigne];
     final etat = etats.map((t) => hauteur(t, PnTypo.meta, largeur - 2 * PnEspace.marge, lignes: 2)).reduce(math.max);
     final champ = math.max(PnTaille.cible, scaler.scale(PnTypo.corpsRegulier.fontSize! * PnTypo.corpsRegulier.height!) + PnEspace.e16);
@@ -148,8 +150,17 @@ class EnTetePanneau extends SliverPersistentHeaderDelegate {
         (MesuresEnTete.haut + premiereLigne / 2 - PnTaille.cible / 2) * (1 - t) +
         (h.corpsReplie / 2 - PnTaille.cible / 2) * t;
     final hautChamp = h.haut + MesuresEnTete.haut + h.titre + h.etat + MesuresEnTete.avantChamp - shrinkOffset;
-    final etat = (1 - t / MesuresEnTete.finEtat).clamp(0.0, 1.0);
-    final champ = (1 - t / MesuresEnTete.finChamp).clamp(0.0, 1.0);
+    // Écart restant entre deux éléments qui se rapprochent : à 0, celui du dessous est déjà invisible.
+    double avantContact(double ecart) => (ecart / MesuresEnTete.avantChamp).clamp(0.0, 1.0);
+    final basTitre = hautTitre + h.titre * echelle;
+    final etat = math.min(
+      (1 - t / MesuresEnTete.finEtat).clamp(0.0, 1.0),
+      avantContact(hautChamp - (basTitre + h.etat)),
+    );
+    final champ = math.min(
+      (1 - t / MesuresEnTete.finChamp).clamp(0.0, 1.0),
+      avantContact(hautChamp - basTitre),
+    );
     final loupe = ((t - MesuresEnTete.debutLoupe) / (1 - MesuresEnTete.debutLoupe)).clamp(0.0, 1.0);
     final largeur = MediaQuery.sizeOf(context).width;
 

@@ -31,8 +31,14 @@ abstract final class TextesCommuns {
   static String listeDu(DateTime d) => 'Liste du ${dateListe(d)}';
   static String verifieeLe(DateTime d) => 'Vérifiée le ${dateListe(d)}';
 
-  /// « 3 de garde » (effectif court, schéma et en-têtes).
-  static String deGarde(int n) => '$n de garde';
+  /// D-06 : « Vérifiée le … » seulement si `verifie_le` existe ; sinon « Liste du … ».
+  static String dateDeLaListe(DateTime d, {required bool verifiee}) => verifiee ? verifieeLe(d) : listeDu(d);
+
+  /// Annuaire (programme inconnu, D-39) : « 13 pharmacies », « 1 pharmacie ».
+  static String pharmacies(int n) => n == 1 ? '1 pharmacie' : '$n pharmacies';
+
+  /// « 3 de garde » (effectif court, schéma et en-têtes) ; « aucune » plutôt que « 0 de garde » (DESIGN § 5).
+  static String deGarde(int n) => n == 0 ? 'aucune' : '$n de garde';
 
   /// « 3 pharmacies de garde » (TalkBack).
   static String pharmaciesDeGarde(int n) => switch (n) {

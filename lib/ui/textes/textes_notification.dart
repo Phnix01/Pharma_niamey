@@ -8,7 +8,9 @@ import 'textes_communs.dart';
 
 abstract final class TextesNotification {
   // --- Canal Android (E-04 CA1) : figé à la première version publique (D-30) ----------------------
-  static const nomCanal = 'Changement de garde';
+  /// Court, pour que l'en-tête du volet ne tronque pas « Pharma Niamey » (revue du tour 1, à confirmer avant le gel).
+  /// Seul le nom change : l'identifiant du canal reste `changement_de_garde`.
+  static const nomCanal = 'Relève';
   static const descriptionCanal =
       'Une notification à chaque relève : les pharmacies de garde de votre commune. Rien d’autre.';
 
@@ -29,15 +31,18 @@ abstract final class TextesNotification {
     return '${noms.take(3).join(', ')} et $reste ${reste == 1 ? 'autre' : 'autres'}';
   }
 
-  /// Ligne dépliée : « Kirkissoye · 20 31 51 40 ».
-  static String lignePharmacie(String nom, String chiffres) => '$nom · ${numeroEcran(chiffres)}';
+  /// Ligne dépliée : « Kirkissoye, 20 31 51 40 » (le point médian est réservé au titre, DESIGN § 2.2).
+  static String lignePharmacie(String nom, String chiffres) => '$nom, ${numeroEcran(chiffres)}';
 
   /// « et 8 autres dans l’application ».
   static String autresDansLApplication(int n) => 'et $n ${n == 1 ? 'autre' : 'autres'} dans l’application';
 
-  /// Dernière ligne : « Liste du 19 mars 2026. Appelez avant de vous déplacer. »
-  static String piedNotification(DateTime dateListe) =>
-      '${TextesCommuns.listeDu(dateListe)}. ${TextesCommuns.appelezAvant}';
+  /// Dernière ligne : « Liste du 19 mars 2026 », courte pour ne jamais être coupée. « Appelez avant de vous
+  /// déplacer. » passe en résumé de la vue dépliée ([resume]).
+  static String piedNotification(DateTime dateListe) => TextesCommuns.listeDu(dateListe);
+
+  /// Résumé de la vue dépliée (`summaryText`).
+  static const resume = TextesCommuns.appelezAvant;
 
   /// État Calculé (E-01) : aucun nom de pharmacie.
   static const calculeNonConfirme = 'Calendrier calculé, pas encore confirmé. Touchez pour voir la liste.';
@@ -69,16 +74,17 @@ abstract final class TextesNotification {
       : 'C’est noté. ${prochaineNotification(prochaine)}.';
 
   // --- Réglages (E-11, D-19) ---------------------------------------------------------------------
-  static const reglagesTitre = 'Notifications de garde';
+  static const reglagesTitre = 'Notifications de relève';
   static const interrupteur = 'Prévenir à chaque relève';
 
   /// État réel, pour l'entrée du menu et l'interrupteur (D-19, E-11 CA3 et CA4).
-  static String etatMenu(bool active) => 'Notifications de relève$insecable: ${active ? 'activées' : 'désactivées'}';
+  static String etatMenu(bool active) => active ? 'Activées' : 'Désactivées';
 
   /// « Prochaine notification : samedi 12 décembre, vers 13 h » (« vers » : alarme inexacte, D-28).
   static String prochaineNotification(DateTime instant) =>
       'Prochaine notification$insecable: ${jourDate(instant)}, vers$insecable${heure(instant)}';
-  static const aucuneProchaine = 'Aucune$insecable: calendrier pas encore confirmé';
+  static const aucuneProchaine =
+      'Prochaine notification$insecable: pas encore prévue, la liste de la semaine n’est pas confirmée';
   static const sonEtVibration = 'Son et vibration dans Android';
   static const sonEtVibrationDetail = 'Réglages du téléphone';
 

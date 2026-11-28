@@ -59,8 +59,9 @@ abstract final class MesuresSchema {
   static const debordFleuve = 20.0;
 
   // --- Bandeau replié et repère de rive (DESIGN § 3.4, § 6.6) ---
-  static const fleuveMini = 6.0;
-  static const jointMini = 1.5;
+  /// Miniatures (revue du tour 1) : fleuve de 4 dp sans berge, joints d'1 dp.
+  static const fleuveMini = 4.0;
+  static const jointMini = 1.0;
   static const margeMini = 4.0;
   static const margeMiniFiche = 3.0;
 
@@ -81,8 +82,14 @@ abstract final class MesuresSchema {
   static const pasHachure = 8.0;
   static const traitHachure = 2.0;
 
-  /// Contour intérieur de la commune choisie : trait de 4 dp découpé, 2 dp visibles.
+  /// Contour intérieur de la commune choisie : 2 dp visibles à l'intérieur du joint (peint après tous les joints).
   static const traitContour = 4.0;
+
+  /// Rayon des sommets des communes (revue du tour 1 : contours adoucis).
+  static const rayonSommet = 3.0;
+
+  /// Prolongement du fleuve au-delà de son dernier point, pour qu'il sorte de la boîte du schéma.
+  static const prolongementFleuve = 80.0;
 
   /// Anneau de focus (clavier, TalkBack) : 3 dp, sans découpe.
   static const traitFocus = 3.0;
@@ -119,7 +126,7 @@ class GeometrieSchema {
   GeometrieSchema(this.zone)
       : communes = {
           for (final c in Commune.values)
-            c: Path()..addPolygon([for (final n in schemaCommunes['${c.numero}']!) _vers(zone, n)], true),
+            c: _polygoneArrondi([for (final n in schemaCommunes['${c.numero}']!) _vers(zone, n)]),
         },
         sommets = {
           for (final c in Commune.values) c: [for (final n in schemaCommunes['${c.numero}']!) _vers(zone, n)],
@@ -136,10 +143,47 @@ class GeometrieSchema {
 
   Offset point(Offset n) => _vers(zone, n);
 
-  static Path _cheminFleuve(List<Offset> q) => Path()
-    ..moveTo(q[0].dx, q[0].dy)
-    ..cubicTo(q[1].dx, q[1].dy, q[2].dx, q[2].dy, q[3].dx, q[3].dy)
-    ..cubicTo(q[4].dx, q[4].dy, q[5].dx, q[5].dy, q[6].dx, q[6].dy);
+  /// Le fleuve, prolongé dans le sens de son dernier point : il sort par le bas de la boîte du schéma et coule
+  /// sous la feuille, au lieu de s'arrêter net au-dessus de la légende (revue du tour 1).
+  static Path _cheminFleuve(List<Offset> q) {
+    final chemin = Path()
+      ..moveTo(q[0].dx, q[0].dy)
+      ..cubicTo(q[1].dx, q[1].dy, q[2].dx, q[2].dy, q[3].dx, q[3].dy)
+      ..cubicTo(q[4].dx, q[4].dy, q[5].dx, q[5].dy, q[6].dx, q[6].dy);
+    final d = q[6] - q[5];
+    if (d.distance > 0) {
+      final fin = q[6] + d / d.distance * MesuresSchema.prolongementFleuve;
+      chemin.lineTo(fin.dx, fin.dy);
+    }
+    return chemin;
+  }
+
+  /// Polygone aux sommets arrondis (rayon [MesuresSchema.rayonSommet], réduit sur les côtés courts) : les
+  /// « escaliers » et les encoches ne se lisent plus comme des erreurs de dessin. Les joints couvrent l'écart
+  /// d'un dixième de dp laissé entre deux communes voisines.
+  static Path _polygoneArrondi(List<Offset> pts) {
+    final n = pts.length;
+    final chemin = Path();
+    if (n < 3) return chemin..addPolygon(pts, true);
+    Offset vers(Offset a, Offset b, double r) {
+      final v = b - a;
+      final l = v.distance;
+      return l == 0 ? a : a + v / l * math.min(r, l / 2);
+    }
+
+    for (var i = 0; i < n; i++) {
+      final prec = pts[(i - 1 + n) % n], s = pts[i], suiv = pts[(i + 1) % n];
+      final entree = vers(s, prec, MesuresSchema.rayonSommet);
+      final sortie = vers(s, suiv, MesuresSchema.rayonSommet);
+      if (i == 0) {
+        chemin.moveTo(entree.dx, entree.dy);
+      } else {
+        chemin.lineTo(entree.dx, entree.dy);
+      }
+      chemin.quadraticBezierTo(s.dx, s.dy, sortie.dx, sortie.dy);
+    }
+    return chemin..close();
+  }
 
   /// Centre de la plaque.
   Offset plaque(Commune c) {

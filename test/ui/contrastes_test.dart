@@ -26,6 +26,7 @@ List<(String, Color, Color, double)> paires(PnCouleurs c) => [
       ('champBord / papier', c.champBord, c.papier, 3),
       ('fleuveTexte / fleuve', c.fleuveTexte, c.fleuve, 4.5),
       ('encreIci / ici', c.encreIci, c.ici, 7),
+      ('contourIci / ici (contour)', c.contourIci, c.ici, 3),
       ('surPlaque / plaque', c.surPlaque, c.plaque, 7),
       ('surAppel / appel', c.surAppel, c.appel, 4.5),
       ('surAppel / appelPresse', c.surAppel, c.appelPresse, 4.5),

@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../donnees/communes.dart';
 import '../../donnees/heure_niamey.dart';
 import '../../etat/session.dart';
 import '../../notifications/notifications.dart';
@@ -36,7 +37,10 @@ export 'storyboard.dart';
 export 'voile_ouverture.dart' show VarianteOuverture, VoileLancement;
 
 /// Seuils de E-16 CA3 et MOTION § 2.5.
-const _seuilPremiereImage = 1000; // ms depuis le lancement du processus
+/// Garde-fou seulement : le délai depuis le lancement du processus inclut le démarrage d'Android et du moteur.
+/// À 1 000 ms, tout Android modeste le dépassait à froid et la version complète n'était presque jamais jouée
+/// (revue du tour 1). Ce qui décide vraiment, ce sont les saccades mesurées (`animationsDegradees`).
+const _gardeFouPremiereImage = 2500;
 const _seuilImageLente = Duration(milliseconds: 32);
 const _imagesLentesTolerees = 2;
 
@@ -44,7 +48,7 @@ const _imagesLentesTolerees = 2;
 const _attenteMesures = Duration(seconds: 1);
 
 class Ouverture extends StatefulWidget {
-  const Ouverture({super.key, required this.child, this.variante, this.infosAppareil});
+  const Ouverture({super.key, required this.child, this.variante, this.infosAppareil, this.commune});
 
   final Widget child;
 
@@ -53,6 +57,9 @@ class Ouverture extends StatefulWidget {
 
   /// Remplace le canal natif `pharma/appareil` (tests).
   final Future<InfosAppareil> Function()? infosAppareil;
+
+  /// Commune vers laquelle la croix vole (tests, images de référence). Null : la commune mémorisée de la session.
+  final Commune? commune;
 
   /// Vrai tant que l'ouverture se joue. Les états affichés pendant ce temps le sont sans animation (MOTION § 3.8).
   static ValueListenable<bool> get enCours => _enCours;
@@ -116,11 +123,11 @@ class _OuvertureState extends State<Ouverture> with SingleTickerProviderStateMix
     final scope = _scope;
     if (scope == null) return VarianteOuverture.complete;
     if (scope.session.ouvertDepuisNotification) return VarianteOuverture.notification;
-    if (scope.prefs.animationsDegradees) return VarianteOuverture.courte;
     final derniere = scope.prefs.dateDerniereOuvertureComplete;
-    if (derniere == null || !memeJourANiamey(derniere, scope.horloge.maintenantUtc())) {
-      return VarianteOuverture.complete;
-    }
+    // Premier lancement après l'installation : la version complète, toujours (sauf « réduire les animations »).
+    if (derniere == null) return VarianteOuverture.complete;
+    if (scope.prefs.animationsDegradees) return VarianteOuverture.courte;
+    if (!memeJourANiamey(derniere, scope.horloge.maintenantUtc())) return VarianteOuverture.complete;
     return VarianteOuverture.courte;
   }
 
@@ -156,7 +163,10 @@ class _OuvertureState extends State<Ouverture> with SingleTickerProviderStateMix
         _basculer(VarianteOuverture.notification);
         return;
       }
-      if (i != null && (i.faibleMemoire || i.msDepuisDemarrage > _seuilPremiereImage)) {
+      // Le premier lancement joue toujours la version complète ; ensuite, un appareil à faible mémoire ou un
+      // démarrage anormalement long passe à la courte.
+      final premier = scope != null && scope.prefs.dateDerniereOuvertureComplete == null;
+      if (!premier && i != null && (i.faibleMemoire || i.msDepuisDemarrage > _gardeFouPremiereImage)) {
         _basculer(VarianteOuverture.courte);
         return;
       }
@@ -282,6 +292,7 @@ class _OuvertureState extends State<Ouverture> with SingleTickerProviderStateMix
                     c: PnCouleurs.of(context),
                     trace: _trace,
                     boiteSchema: _boiteSchema,
+                    commune: widget.commune ?? _scope?.session.commune.value,
                   ),
                 ),
               ),

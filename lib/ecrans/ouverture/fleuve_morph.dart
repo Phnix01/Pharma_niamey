@@ -14,8 +14,7 @@ const _zoneGauche = 16.0;
 const _zoneHaut = 8.0;
 const _zoneDroite = 16.0;
 
-/// Le fleuve du schéma est coupé 4 dp sous la zone de dessin (DESIGN § 3.4), et déborde de 20 dp ailleurs.
-const _coupeBas = 4.0;
+/// Le fleuve du schéma déborde de 20 dp à gauche, à droite et en haut.
 const _debordCoupe = 20.0;
 
 /// Zone de dessin des communes dans la boîte du schéma (repère de la boîte).
@@ -38,20 +37,28 @@ List<Offset> fleuveSchema(Rect boite) {
   return [for (final n in schemaFleuveBezier) Offset(z.left + n.dx * z.width, z.top + n.dy * z.height)];
 }
 
-/// Découpe du fleuve du schéma, en coordonnées de la fenêtre (DESIGN § 3.5, étape 6).
-Rect coupeSchema(Rect boite) {
-  final z = zoneSchema(boite.size).shift(boite.topLeft);
-  return Rect.fromLTRB(boite.left - _debordCoupe, boite.top - _debordCoupe, boite.right + _debordCoupe, z.bottom + _coupeBas);
-}
+/// Découpe du fleuve du schéma, en coordonnées de la fenêtre (DESIGN § 3.5, étape 6) : le bas de la boîte, comme
+/// le schéma, où le fleuve sort sous la feuille.
+Rect coupeSchema(Rect boite) =>
+    Rect.fromLTRB(boite.left - _debordCoupe, boite.top - _debordCoupe, boite.right + _debordCoupe, boite.bottom);
 
 List<Offset> interpolerPoints(List<Offset> a, List<Offset> b, double t) =>
     [for (var i = 0; i < a.length; i++) Offset.lerp(a[i], b[i], t)!];
 
-/// Deux cubiques continues à partir de 7 points.
-Path cheminFleuve(List<Offset> q) => Path()
-  ..moveTo(q[0].dx, q[0].dy)
-  ..cubicTo(q[1].dx, q[1].dy, q[2].dx, q[2].dy, q[3].dx, q[3].dy)
-  ..cubicTo(q[4].dx, q[4].dy, q[5].dx, q[5].dy, q[6].dx, q[6].dy);
+/// Deux cubiques continues à partir de 7 points. [prolongement] : un segment droit dans le sens du dernier point,
+/// comme le fleuve du schéma qui sort sous la feuille (`GeometrieSchema`).
+Path cheminFleuve(List<Offset> q, {double prolongement = 0}) {
+  final chemin = Path()
+    ..moveTo(q[0].dx, q[0].dy)
+    ..cubicTo(q[1].dx, q[1].dy, q[2].dx, q[2].dy, q[3].dx, q[3].dy)
+    ..cubicTo(q[4].dx, q[4].dy, q[5].dx, q[5].dy, q[6].dx, q[6].dy);
+  final d = q[6] - q[5];
+  if (prolongement > 0 && d.distance > 0) {
+    final fin = q[6] + d / d.distance * prolongement;
+    chemin.lineTo(fin.dx, fin.dy);
+  }
+  return chemin;
+}
 
 /// La croix de l'écran natif (`splash_croix.xml`) : 96 dp, bras de 32 dp, centrée en [c].
 Path cheminCroix(Offset c) {

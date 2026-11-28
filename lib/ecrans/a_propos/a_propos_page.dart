@@ -97,7 +97,8 @@ class APropos extends StatelessWidget {
               TextesNotification.creditIcones,
             ]),
             LigneActionD(
-              icone: PnIcones.ouvrir,
+              // Un seul chevron, à droite : l'icône de gauche dit ce que c'est (revue du tour 1).
+              icone: PnIcones.info,
               titre: TextesNotification.licences,
               sousTitre: TextesNotification.licencesDetail,
               onTap: () {

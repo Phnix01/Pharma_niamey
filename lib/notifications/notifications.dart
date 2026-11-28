@@ -16,6 +16,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../donnees/calendrier.dart';
 import '../donnees/depot.dart';
 import '../donnees/heure_niamey.dart';
 import '../etat/preferences.dart';
@@ -481,15 +482,20 @@ class GestionnaireReleve with WidgetsBindingObserver {
     if (!await facade.demanderAutorisation()) return;
     await facade.creerCanal();
     final maintenant = _maintenant;
-    final courante = depot.gardeCourante.value;
     final donnees = depot.donnees.value;
-    final groupe = courante.connue ? courante.groupe! : (donnees.groupes.keys.toList()..sort()).first;
-    final fin = maintenant.add(const Duration(days: 7));
+    // La période réelle de la garde affichée (fin à 13 h, pas « maintenant + 7 jours ») ; sans garde connue,
+    // celle que le calendrier calcule. Ouvrir l'essai ne dit donc jamais « La liste a changé » à tort.
+    var reelle = depot.gardeCourante.value;
+    if (!reelle.connue) reelle = Calendrier(donnees, demonstration: true).gardeA(maintenant);
+    final groupe = reelle.connue ? reelle.groupe! : (donnees.groupes.keys.toList()..sort()).first;
+    final debut = reelle.debut ?? maintenant;
+    final fin = reelle.fin ?? maintenant.add(const Duration(days: 7));
     final garde = Garde(
       certitude: Certitude.confirme,
       groupe: groupe,
-      debut: maintenant,
+      debut: debut,
       fin: fin,
+      periodeId: reelle.periodeId,
       pharmacies: donnees.groupes[groupe] ?? const [],
       demonstration: true,
     );
@@ -497,11 +503,11 @@ class GestionnaireReleve with WidgetsBindingObserver {
     await facade.afficher(DemandeReleve(
       id: idEssai,
       instant: maintenant,
-      releve: maintenant,
+      releve: debut,
       fin: fin,
       certitude: Certitude.confirme,
       contenu: contenuReleve(garde: garde, commune: commune, dateListe: depot.source.value.dateListe, nomsPermis: true),
-      charge: ChargeUtile(commune: commune, releve: maintenant, fin: fin, groupe: groupe),
+      charge: ChargeUtile(periodeId: reelle.periodeId, commune: commune, releve: debut, fin: fin, groupe: groupe),
     ));
   }
 }

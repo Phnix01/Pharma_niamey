@@ -5,8 +5,10 @@
 
 import 'package:flutter/material.dart';
 
+import '../../donnees/communes.dart';
 import '../../ui/jetons.dart';
 import '../../ui/mouvement.dart';
+import '../../ui/schema/geometrie.dart' show GeometrieSchema, MesuresSchema;
 import 'fleuve_morph.dart';
 import 'storyboard.dart';
 
@@ -33,12 +35,12 @@ enum VarianteOuverture {
 
 extension DureeVariante on VarianteOuverture {
   Duration get duree => switch (this) {
-        VarianteOuverture.complete => Storyboard.dureeComplete,
-        VarianteOuverture.courte => Storyboard.dureeCourte,
-        VarianteOuverture.reduite || VarianteOuverture.statique => Storyboard.dureeReduite,
-        VarianteOuverture.notification => Storyboard.dureeNotification,
-        VarianteOuverture.aucune => Duration.zero,
-      };
+    VarianteOuverture.complete => Storyboard.dureeComplete,
+    VarianteOuverture.courte => Storyboard.dureeCourte,
+    VarianteOuverture.reduite || VarianteOuverture.statique => Storyboard.dureeReduite,
+    VarianteOuverture.notification => Storyboard.dureeNotification,
+    VarianteOuverture.aucune => Duration.zero,
+  };
 
   bool get estUnFondu =>
       this == VarianteOuverture.reduite || this == VarianteOuverture.statique || this == VarianteOuverture.notification;
@@ -54,8 +56,12 @@ class PeintreVoile extends CustomPainter {
     required this.trace,
     required this.boiteSchema,
     this.hautEnTete,
+    this.commune,
     super.repaint,
   });
+
+  /// Commune mémorisée : la croix vole jusqu'à sa plaque et la devient. Null : vers le centre du schéma.
+  final Commune? commune;
 
   final double Function() temps;
   final VarianteOuverture variante;
@@ -82,9 +88,23 @@ class PeintreVoile extends CustomPainter {
         canvas.drawRect(Offset.zero & size, Paint()..color = couleurLancement.withValues(alpha: alpha));
         canvas.drawPath(cheminCroix(centre), Paint()..color = couleurCroixEteinte.withValues(alpha: alpha));
       case VarianteOuverture.courte:
+        // Ce que la majorité verra : la croix s'allume, vole jusqu'à votre commune et devient sa plaque, pendant
+        // que le voile remonte. Chaque ouverture finit par « vous êtes ici » (revue du tour 1).
         final p = Storyboard.iv(t, 0, Storyboard.courteFin, Mouvement.tiroir);
-        _voile(canvas, size, progression: p, alphaEnTete: 1 - Storyboard.iv(t, 0, Storyboard.courteFin, Mouvement.sortie));
-        _croix(canvas, centre, allumage: 0, depart: Storyboard.iv(t, 0, Storyboard.courteFinCroix, Mouvement.sortie));
+        _voile(
+          canvas,
+          size,
+          progression: p,
+          alphaEnTete: 1 - Storyboard.iv(t, 0, Storyboard.courteFin, Mouvement.sortie),
+        );
+        _croix(
+          canvas,
+          size,
+          centre,
+          allumage: Storyboard.iv(t, 0, Storyboard.courteAllumage, Mouvement.sortie),
+          vol: Storyboard.iv(t, 0, Storyboard.courteFinCroix, Mouvement.tiroir),
+          plaque: Storyboard.iv(t, Storyboard.courteDebutPlaque, Storyboard.courteFinCroix, Mouvement.sortie),
+        );
       case VarianteOuverture.complete:
         final p = Storyboard.iv(t, Storyboard.debutVoile, Storyboard.finVoile, Mouvement.tiroir);
         _voile(
@@ -96,9 +116,11 @@ class PeintreVoile extends CustomPainter {
         if (t >= Storyboard.debutTrace && t < Storyboard.relais) _fleuve(canvas, size, t, p);
         _croix(
           canvas,
+          size,
           centre,
           allumage: Storyboard.iv(t, Storyboard.debutAllumage, Storyboard.finAllumage, Mouvement.sortie),
-          depart: Storyboard.iv(t, Storyboard.debutDepartCroix, Storyboard.finDepartCroix, Mouvement.sortie),
+          vol: Storyboard.iv(t, Storyboard.debutDepartCroix, Storyboard.finDepartCroix, Mouvement.tiroir),
+          plaque: Storyboard.iv(t, Storyboard.debutPlaque, Storyboard.finDepartCroix, Mouvement.sortie),
         );
     }
   }
@@ -129,7 +151,10 @@ class PeintreVoile extends CustomPainter {
       chemin = trace.partie(fraction);
     } else {
       // Le tracé finit à 520 ms, le pliage commence à 480 : sur ces quelques images, on mesure le chemin plié.
-      chemin = cheminFleuve(interpolerPoints(trace.points, fleuveSchema(boite), pliage));
+      chemin = cheminFleuve(
+        interpolerPoints(trace.points, fleuveSchema(boite), pliage),
+        prolongement: MesuresSchema.prolongementFleuve * pliage,
+      );
       if (fraction < 1) {
         final m = chemin.computeMetrics().first;
         chemin = m.extractPath(0, m.length * fraction);
@@ -138,7 +163,11 @@ class PeintreVoile extends CustomPainter {
     final largeur = interpoler(Storyboard.fleuveSplashLargeur, Storyboard.fleuveSchemaLargeur, pliage);
     final berge = Storyboard.fleuveSchemaBerge * pliage;
     canvas.save();
-    canvas.clipRect(Rect.lerp(Offset.zero & size, coupeSchema(boite), pliage)!);
+    // Le bas de la découpe est au bas de la boîte du schéma dès le début du pliage : la tête du fleuve ne descend
+    // jamais dans la zone de la feuille ; seuls les côtés et le haut s'interpolent.
+    final coupe = coupeSchema(boite);
+    final cadre = Rect.lerp(Offset.zero & size, coupe, pliage)!;
+    canvas.clipRect(pliage > 0 ? Rect.fromLTRB(cadre.left, cadre.top, cadre.right, coupe.bottom) : cadre);
     final trait = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -160,21 +189,53 @@ class PeintreVoile extends CustomPainter {
     canvas.restore();
   }
 
-  /// La croix : éteinte → blanche ([allumage]), puis elle monte de 24 dp, rétrécit à 0,9 et s'efface ([depart]).
-  void _croix(Canvas canvas, Offset centre, {required double allumage, required double depart}) {
-    if (depart >= 1) return;
-    final couleur = Color.lerp(couleurCroixEteinte, c.surPanneau, allumage)!;
+  /// La croix : éteinte → blanche ([allumage]). Puis elle vole ([vol], `tiroir`) jusqu'à la plaque de votre commune,
+  /// rétrécit de 96 à 28 dp, se remplit en carré arrondi et prend la couleur de la plaque ([plaque]) : elle devient
+  /// la plaque, que le schéma reprend au passage de relais, chiffre compris. Sans commune, elle rétrécit vers le
+  /// centre du schéma et s'efface. Toujours opaque pendant le vol : elle ne se salit jamais en gris.
+  void _croix(
+    Canvas canvas,
+    Size size,
+    Offset centre, {
+    required double allumage,
+    required double vol,
+    required double plaque,
+  }) {
+    final boite = boiteSchema(size);
+    final cible = commune == null
+        ? boite.center
+        : GeometrieSchema(zoneSchema(boite.size).shift(boite.topLeft)).plaque(commune!);
+    final position = Offset.lerp(centre, cible, vol)!;
+    final cote = interpoler(Storyboard.croixCote, PnTaille.plaque, vol);
+    final e = cote / Storyboard.croixCote;
+    final blanche = Color.lerp(couleurCroixEteinte, c.surPanneau, allumage)!;
+    final alpha = commune == null ? 1 - plaque : 1.0;
+    if (alpha <= 0) return;
+    final couleur = (commune == null ? blanche : Color.lerp(blanche, c.plaque, plaque)!).withValues(alpha: alpha);
     canvas.save();
-    canvas.translate(centre.dx, centre.dy - Storyboard.croixMontee * depart);
-    final e = interpoler(1, Storyboard.croixEchelleFin, depart);
+    canvas.translate(position.dx, position.dy);
     canvas.scale(e, e);
-    canvas.drawPath(cheminCroix(Offset.zero), Paint()..color = couleur.withValues(alpha: 1 - depart));
+    final pinceau = Paint()..color = couleur;
+    canvas.drawPath(cheminCroix(Offset.zero), pinceau);
+    if (commune != null && plaque > 0) {
+      // Le carré central grandit des bras (1/3 du côté) jusqu'au côté entier : la croix se remplit en plaque.
+      final demi = Storyboard.croixCote / 2 * interpoler(1 / 3, 1, plaque);
+      final rayon = PnRayon.r1 / e * plaque;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset.zero, width: demi * 2, height: demi * 2),
+          Radius.circular(rayon),
+        ),
+        pinceau,
+      );
+    }
     canvas.restore();
   }
 
   // Le peintre est redessiné à chaque image par `repaint` ; il ne change de configuration qu'avec la variante.
   @override
-  bool shouldRepaint(PeintreVoile old) => old.variante != variante || old.c != c || old.hautEnTete != hautEnTete;
+  bool shouldRepaint(PeintreVoile old) =>
+      old.variante != variante || old.c != c || old.hautEnTete != hautEnTete || old.commune != commune;
 }
 
 /// L'image 0 seule : la croix éteinte sur le bleu de lancement. Identique à l'écran natif ; sert pendant une
@@ -184,15 +245,15 @@ class VoileLancement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: PeintreVoile(
-            temps: () => 0,
-            variante: VarianteOuverture.reduite,
-            c: PnCouleurs.of(context),
-            trace: TraceFleuve(),
-            boiteSchema: (s) => Offset.zero & s,
-          ),
-        ),
-      );
+    child: CustomPaint(
+      size: Size.infinite,
+      painter: PeintreVoile(
+        temps: () => 0,
+        variante: VarianteOuverture.reduite,
+        c: PnCouleurs.of(context),
+        trace: TraceFleuve(),
+        boiteSchema: (s) => Offset.zero & s,
+      ),
+    ),
+  );
 }

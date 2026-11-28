@@ -72,9 +72,16 @@ class ChargeUtile {
     }
   }
 
-  /// Vrai si [garde] n'est plus celle que la notification annonçait (E-09 CA3).
-  bool differeDe(Garde garde) =>
-      !garde.connue || garde.debut != releve || garde.groupe != groupe || garde.periodeId != periodeId;
+  /// Vrai si [garde] n'est plus celle que la notification annonçait (E-09 CA3). Seulement sur une vraie différence :
+  /// deux identifiants de période connus et différents, ou, sans identifiant, un autre début ou un autre groupe.
+  /// Une garde devenue inconnue est aussi une différence. Une charge incomplète ne suffit pas (capture 37).
+  bool differeDe(Garde garde) {
+    if (!garde.connue) return true;
+    final a = periodeId, b = garde.periodeId;
+    if (a != null && b != null) return a != b;
+    if (groupe != null && garde.groupe != null && groupe != garde.groupe) return true;
+    return garde.debut != null && garde.debut != releve;
+  }
 }
 
 /// Une notification de relève à planifier.

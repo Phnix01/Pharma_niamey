@@ -272,6 +272,7 @@ class DepotGarde {
         libelle: d.source.libelle,
         officielle: d.source.officielle,
         dateListe: d.source.verifieLe ?? d.donneesModifieesLe,
+        verifiee: d.source.verifieLe != null,
       );
 
   static DateTime _fraicheur(DonneesGarde d) {

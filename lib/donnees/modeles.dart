@@ -190,7 +190,7 @@ bool _memeListe(List<int> a, List<int> b) {
 
 /// Ce que l'interface dit de la source (C-15, D-06, D-07).
 class SourceListe {
-  const SourceListe({this.libelle, required this.officielle, required this.dateListe});
+  const SourceListe({this.libelle, required this.officielle, required this.dateListe, this.verifiee = false});
 
   /// `config/app.source_libelle` ; null : « Liste relevée par Pharma Niamey, non officielle ».
   final String? libelle;
@@ -201,12 +201,20 @@ class SourceListe {
   /// D-06 : `verifie_le` s'il existe, sinon date de dernière modification des documents de groupes.
   final DateTime dateListe;
 
-  @override
-  bool operator ==(Object other) =>
-      other is SourceListe && other.libelle == libelle && other.officielle == officielle && other.dateListe == dateListe;
+  /// Vrai seulement si `verifie_le` existe dans les données : on peut alors écrire « Vérifiée le … ».
+  /// Sinon, la date est celle de la dernière modification des groupes et l'on écrit « Liste du … » (D-06).
+  final bool verifiee;
 
   @override
-  int get hashCode => Object.hash(libelle, officielle, dateListe);
+  bool operator ==(Object other) =>
+      other is SourceListe &&
+      other.libelle == libelle &&
+      other.officielle == officielle &&
+      other.dateListe == dateListe &&
+      other.verifiee == verifiee;
+
+  @override
+  int get hashCode => Object.hash(libelle, officielle, dateListe, verifiee);
 }
 
 /// Document `config/app` (D-08). Chaque champ est facultatif.

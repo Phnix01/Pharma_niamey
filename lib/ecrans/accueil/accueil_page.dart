@@ -156,6 +156,8 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
           _surChangement();
         },
         commune: commune,
+        tout: tout,
+        annuaire: s.depot.donnees.value.toutes,
       ));
     } else if (commune == null || tout) {
       corps.addAll(feuilleToutLaVille(context, garde, invite: commune == null && !s.prefs.aideCommuneVue));
@@ -279,6 +281,11 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     } else if (rang != null && rang < Storyboard.lignesAnimees) {
       entreeDe = (v) => Storyboard.ligne(v, rang);
       monteeEntree = Storyboard.ligneMontee;
+    } else {
+      // Tout le reste de la feuille (lignes suivantes, mention, pied, proposition) monte avec elle, d'un seul bloc :
+      // plus rien n'apparaît seul sur une feuille vide pendant que le voile remonte (revue du tour 1).
+      entreeDe = Storyboard.feuille;
+      monteeEntree = Storyboard.feuilleMontee;
     }
 
     // Changement de liste (MOTION § 3.2, § 3.7, § 3.9).

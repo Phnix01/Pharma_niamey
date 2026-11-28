@@ -22,6 +22,7 @@ import '../jetons.dart';
 import '../mouvement.dart';
 import '../textes/textes.dart';
 import 'bande_bas.dart';
+import 'plaque_commune.dart';
 
 // --- État hors ligne partagé ----------------------------------------------------------------------
 
@@ -62,11 +63,14 @@ VarianteConfiance varianteConfiance({required Garde garde, required SourceListe 
 // --- Bandeau de confiance ---------------------------------------------------------------------------
 
 class BandeauConfiance extends StatelessWidget {
-  const BandeauConfiance.court({super.key, this.commune});
+  const BandeauConfiance.court({super.key, this.commune, this.annuaire});
 
-  /// Commune choisie : première ligne « Commune 5, rive droite » et « 3 de garde ». Null : le bandeau commence
+  /// Commune choisie : première ligne « [5] Commune 5, rive droite » et « 3 de garde ». Null : le bandeau commence
   /// par la ligne de source (premier lancement, Toute la ville : l'accueil pose son propre titre).
   final Commune? commune;
+
+  /// Programme inconnu (D-39) : nombre de pharmacies de l'annuaire de la commune, écrit « 12 pharmacies ».
+  final int? annuaire;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +90,11 @@ class BandeauConfiance extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (commune != null) ...[
-                    _LigneCommune(commune: commune!, effectif: garde.connue ? garde.dansCommune(commune).length : null),
+                    _LigneCommune(
+                      commune: commune!,
+                      effectif: garde.connue ? garde.dansCommune(commune).length : null,
+                      annuaire: garde.connue ? null : annuaire,
+                    ),
                     const SizedBox(height: _ecartTitreBouton),
                   ],
                   _BoutonSource(
@@ -111,29 +119,50 @@ const _ecartTitreBouton = 2.0;
 const _margeBouton = 4.0;
 
 class _LigneCommune extends StatelessWidget {
-  const _LigneCommune({required this.commune, required this.effectif});
+  const _LigneCommune({required this.commune, required this.effectif, this.annuaire});
 
   final Commune commune;
   final int? effectif;
+  final int? annuaire;
 
   @override
   Widget build(BuildContext context) {
     final c = PnCouleurs.of(context);
+    final nombre = effectif != null
+        ? TextesAccueil.effectifFeuille(effectif!)
+        : (annuaire != null ? TextesCommuns.pharmacies(annuaire!) : null);
+    final parle = effectif != null
+        ? TextesCommuns.pharmaciesDeGarde(effectif!)
+        : (annuaire != null ? TextesCommuns.pharmacies(annuaire!) : null);
+    // À partir de 130 % de police, l'effectif passe sous la commune : aucun mot n'est coupé (« Commu / ne 1 »).
+    final pile = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final titre = Text(TextesCommuns.communeEtRive(commune), style: PnTypo.corps.copyWith(color: c.encre));
+    final meta = nombre == null ? null : Text(nombre, style: PnTypo.meta.copyWith(color: c.encre2));
     return Semantics(
       header: true,
-      label: effectif == null
-          ? TextesCommuns.communeEtRive(commune)
-          : '${TextesCommuns.communeEtRive(commune)}, ${TextesCommuns.pharmaciesDeGarde(effectif!)}',
+      label: parle == null ? TextesCommuns.communeEtRive(commune) : '${TextesCommuns.communeEtRive(commune)}, $parle',
       excludeSemantics: true,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+        crossAxisAlignment: pile ? CrossAxisAlignment.start : CrossAxisAlignment.center,
         children: [
-          Expanded(child: Text(TextesCommuns.communeEtRive(commune), style: PnTypo.corps.copyWith(color: c.encre))),
-          if (effectif != null) ...[
-            const SizedBox(width: PnEspace.e12),
-            Text(TextesCommuns.deGarde(effectif!), style: PnTypo.meta.copyWith(color: c.encre2)),
-          ],
+          // La petite plaque : la commune se reconnaît d'un coup d'œil, comme sur le schéma.
+          Padding(
+            padding: EdgeInsets.only(top: pile ? PnEspace.e4 : 0),
+            child: PlaqueCommune(commune: commune, taille: TaillePlaque.petite),
+          ),
+          const SizedBox(width: PnEspace.e8),
+          Expanded(
+            child: pile
+                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [titre, ?meta])
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(child: titre),
+                      if (meta != null) ...[const SizedBox(width: PnEspace.e12), meta],
+                    ],
+                  ),
+          ),
         ],
       ),
     );
@@ -285,7 +314,10 @@ class _CarteSourceState extends State<CarteSource> {
                   source.libelle ?? TextesCommuns.sourceNonOfficielle,
                   style: PnTypo.meta.copyWith(color: c.encre),
                 ),
-                Text(TextesCommuns.verifieeLe(source.dateListe), style: PnTypo.meta.copyWith(color: c.encre2)),
+                Text(
+                  TextesCommuns.dateDeLaListe(source.dateListe, verifiee: source.verifiee),
+                  style: PnTypo.meta.copyWith(color: c.encre2),
+                ),
                 const SizedBox(height: PnEspace.e4),
                 _LienSources(couleur: c.encre),
               ],

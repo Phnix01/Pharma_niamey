@@ -13,6 +13,7 @@ import '../../actions/carte.dart';
 import '../../actions/journal_appels.dart';
 import '../../donnees/modeles.dart';
 import '../entree.dart';
+import '../format.dart';
 import '../icones.dart';
 import '../jetons.dart';
 import '../mouvement.dart';
@@ -28,9 +29,17 @@ class LignePharmacie extends StatefulWidget {
     required this.pharmacie,
     this.onOuvrir,
     this.separateur = true,
+    this.annuaire = false,
+    this.masquerQuartier = false,
   });
 
   final Pharmacie pharmacie;
+
+  /// Programme inconnu (D-39) : Appeler à contour, jamais le vert plein de la garde.
+  final bool annuaire;
+
+  /// Sous un intertitre de quartier : le quartier n'est pas répété dans la ligne (DESIGN § 4.4).
+  final bool masquerQuartier;
 
   /// Ouvre la fiche (toucher la ligne hors du bouton).
   final VoidCallback? onOuvrir;
@@ -64,9 +73,17 @@ class _LignePharmacieState extends State<LignePharmacie> {
             ? (p.statut == StatutNumero.incomplet ? TextesCommuns.numeroIncomplet : TextesCommuns.numeroAbsent)
             : null;
 
-        final texte = _Texte(pharmacie: p, numero: numero, etat: etat, appelee: appelee);
+        final texte = _Texte(
+          pharmacie: p,
+          numero: numero,
+          etat: etat,
+          appelee: appelee,
+          quartier: widget.masquerQuartier || p.quartier == p.nom ? '' : p.quartier,
+        );
         // Jamais de faux bouton : sans numéro appelable, « Carte » (lot B, C-06 CA3, TB-04).
-        final Widget bouton = p.appelable ? BoutonAppeler(pharmacie: p) : BoutonCarte(pharmacie: p);
+        final Widget bouton = p.appelable
+            ? BoutonAppeler(pharmacie: p, variante: widget.annuaire ? VarianteAppel.contour : VarianteAppel.liste)
+            : BoutonCarte(pharmacie: p);
 
         final contenu = Padding(
           padding: const EdgeInsets.symmetric(horizontal: PnEspace.marge, vertical: PnEspace.e8),
@@ -131,9 +148,18 @@ class _LignePharmacieState extends State<LignePharmacie> {
 
 /// La colonne de texte : nom, puis numéro et quartier (ou « Appelée à … »), ou la mention du numéro manquant.
 class _Texte extends StatelessWidget {
-  const _Texte({required this.pharmacie, required this.numero, required this.etat, required this.appelee});
+  const _Texte({
+    required this.pharmacie,
+    required this.numero,
+    required this.etat,
+    required this.appelee,
+    required this.quartier,
+  });
 
   final Pharmacie pharmacie;
+
+  /// Quartier affiché : vide s'il répète le nom ou l'intertitre (« Any Koira / Any Koira / Any Koira »).
+  final String quartier;
   final String? numero;
   final String? etat;
   final DateTime? appelee;
@@ -155,7 +181,7 @@ class _Texte extends StatelessWidget {
         ],
       );
     } else {
-      second = Text(p.quartier, style: meta);
+      second = Text(quartier, style: meta);
     }
     second = AnimatedSwitcher(
       duration: Mouvement.d(context, Mouvement.fondu, fonduUtile: true),
@@ -175,24 +201,66 @@ class _Texte extends StatelessWidget {
         children: [
           Text(p.nom, style: PnTypo.corps.copyWith(color: c.encre)),
           if (p.appelable && numero != null)
-            Wrap(
-              spacing: PnEspace.e12,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              children: [
+            _NumeroEtQuartier(
+              numero: Hero(
+                tag: heroNumero(p.id),
                 // Le numéro vole vers la fiche (MOTION § 3.4) ; il ne se coupe jamais (insécables).
-                Hero(
-                  tag: heroNumero(p.id),
-                  child: Text(numero!, style: PnTypo.corpsNumero.copyWith(color: c.encre), softWrap: false),
-                ),
-                if (p.quartier.isNotEmpty || appelee != null) second,
-              ],
+                child: Text(numero!, style: PnTypo.corpsNumero.copyWith(color: c.encre), softWrap: false),
+              ),
+              second: quartier.isNotEmpty || appelee != null ? second : null,
             )
           else ...[
             if (etat != null) Text(etat!, style: meta),
-            if (p.quartier.isNotEmpty) Text(p.quartier, style: meta),
+            if (quartier.isNotEmpty) Text(quartier, style: meta),
           ],
         ],
       ),
     );
   }
 }
+
+/// Le numéro (20 sp) et le quartier (15 sp) sur la même ligne de base ; le quartier passe dessous s'il ne tient pas.
+class _NumeroEtQuartier extends StatelessWidget {
+  const _NumeroEtQuartier({required this.numero, required this.second});
+
+  final Widget numero;
+  final Widget? second;
+
+  @override
+  Widget build(BuildContext context) {
+    if (second == null) return numero;
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final scaler = MediaQuery.textScalerOf(context);
+        // Le numéro (8 chiffres et 3 insécables, tabulaires) et un quartier moyen tiennent-ils côte à côte ?
+        final tp = TextPainter(
+          text: TextSpan(text: '00${insecable}00${insecable}00${insecable}00', style: PnTypo.corpsNumero),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final largeurNumero = tp.width;
+        tp.dispose();
+        if (contraintes.maxWidth - largeurNumero < _largeurQuartierMin) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [numero, second!],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            numero,
+            const SizedBox(width: PnEspace.e12),
+            Flexible(child: second!),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// En dessous de cette place, le quartier passe sous le numéro plutôt que d'être coupé lettre à lettre.
+const _largeurQuartierMin = 72.0;

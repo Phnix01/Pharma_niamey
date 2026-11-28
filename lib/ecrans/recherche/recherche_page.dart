@@ -16,8 +16,8 @@ import '../../donnees/nettoyage.dart' show Referentiel;
 import '../../donnees/recherche.dart';
 import '../../etat/session.dart';
 import '../../navigation.dart';
+import '../accueil/liste_commune.dart' show MentionAnnuaire;
 import '../../ui/composants/champ_recherche.dart';
-import '../../ui/composants/etats.dart';
 import '../../ui/composants/intertitre.dart';
 import '../../ui/composants/ligne_pharmacie.dart';
 import '../../ui/composants/plaque_commune.dart';
@@ -49,11 +49,14 @@ class _RecherchePageState extends State<RecherchePage> {
     super.dispose();
   }
 
-  /// L'index est construit une seule fois par garde (C-07 CA7).
-  MoteurRecherche _moteurPour(Garde garde, Referentiel referentiel) {
-    if (_moteur == null || !identical(_garde, garde)) {
+  Object? _annuaire;
+
+  /// L'index est construit une seule fois par garde (C-07 CA7). Programme inconnu : sur l'annuaire entier (D-39).
+  MoteurRecherche _moteurPour(Garde garde, DonneesGarde donnees, Referentiel referentiel) {
+    if (_moteur == null || !identical(_garde, garde) || (!garde.connue && !identical(_annuaire, donnees))) {
       _garde = garde;
-      _moteur = MoteurRecherche(garde.connue ? garde.pharmacies : const <Pharmacie>[], referentiel);
+      _annuaire = donnees;
+      _moteur = MoteurRecherche(garde.connue ? garde.pharmacies : donnees.toutes.toList(), referentiel);
     }
     return _moteur!;
   }
@@ -112,17 +115,12 @@ class _RecherchePageState extends State<RecherchePage> {
                 child: ValueListenableBuilder<Garde>(
                   valueListenable: scope.depot.gardeCourante,
                   builder: (context, garde, _) {
-                    if (!garde.connue) {
-                      return ListView(
-                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                        children: const [ContenuProgrammeInconnu()],
-                      );
-                    }
-                    final moteur = _moteurPour(garde, scope.depot.referentiel);
+                    final moteur = _moteurPour(garde, scope.depot.donnees.value, scope.depot.referentiel);
                     return _Resultats(
                       moteur: moteur,
                       saisie: _saisie.text,
                       onQuartier: _remplir,
+                      annuaire: !garde.connue,
                     );
                   },
                 ),
@@ -136,11 +134,14 @@ class _RecherchePageState extends State<RecherchePage> {
 }
 
 class _Resultats extends StatelessWidget {
-  const _Resultats({required this.moteur, required this.saisie, required this.onQuartier});
+  const _Resultats({required this.moteur, required this.saisie, required this.onQuartier, this.annuaire = false});
 
   final MoteurRecherche moteur;
   final String saisie;
   final ValueChanged<String> onQuartier;
+
+  /// Programme inconnu (D-39) : l'annuaire, jamais présenté comme la garde ; Appeler à contour.
+  final bool annuaire;
 
   @override
   Widget build(BuildContext context) {
@@ -148,11 +149,22 @@ class _Resultats extends StatelessWidget {
     final bas = MediaQuery.paddingOf(context).bottom + PnEspace.e24;
     final enfants = <Widget>[];
 
+    if (annuaire) {
+      enfants.add(const Padding(
+        padding: EdgeInsets.only(top: PnEspace.e12),
+        child: MentionAnnuaire(commune: null),
+      ));
+    }
     if (saisie.trim().isEmpty) {
-      enfants.add(const Intertitre(TextesAccueil.quartiersAvecGarde));
+      enfants.add(Intertitre(annuaire ? TextesAccueil.quartiers : TextesAccueil.quartiersAvecGarde));
       var premier = true;
       for (final q in moteur.quartiersDeGarde()) {
-        enfants.add(_LigneQuartier(quartier: q, separateur: !premier, onTap: () => onQuartier(q.quartier)));
+        enfants.add(_LigneQuartier(
+          quartier: q,
+          separateur: !premier,
+          annuaire: annuaire,
+          onTap: () => onQuartier(q.quartier),
+        ));
         premier = false;
       }
     } else {
@@ -161,13 +173,14 @@ class _Resultats extends StatelessWidget {
         enfants.add(_AucunResultat(saisie: saisie.trim()));
       } else {
         for (final b in r.quartiers) {
-          enfants.add(_EnTeteQuartier(bloc: b));
+          enfants.add(_EnTeteQuartier(bloc: b, annuaire: annuaire));
           if (b.sansGarde) {
             final cm = b.commune;
             enfants.add(Padding(
               padding: const EdgeInsets.fromLTRB(PnEspace.marge, 0, PnEspace.marge, PnEspace.e12),
               child: Text(
-                '${TextesAccueil.quartierSansGarde(b.quartier)}${cm == null ? '' : ' ${TextesAccueil.dansLaCommune(cm)}'}',
+                '${annuaire ? TextesAccueil.quartierSansPharmacie(b.quartier) : TextesAccueil.quartierSansGarde(b.quartier)}'
+                '${cm == null ? '' : ' ${TextesAccueil.dansLaCommune(cm)}'}',
                 style: PnTypo.meta.copyWith(color: c.encre),
               ),
             ));
@@ -211,21 +224,26 @@ class _Resultats extends StatelessWidget {
         key: ValueKey(p.id),
         pharmacie: p,
         separateur: separateur,
+        annuaire: annuaire,
         onOuvrir: () => ouvrirFiche(context, p),
       );
 }
 
 /// « Bobiel » (corps 800), puis « [1] Commune 1, 2 de garde » (meta).
 class _EnTeteQuartier extends StatelessWidget {
-  const _EnTeteQuartier({required this.bloc});
+  const _EnTeteQuartier({required this.bloc, this.annuaire = false});
   final BlocQuartier bloc;
+  final bool annuaire;
 
   @override
   Widget build(BuildContext context) {
     final c = PnCouleurs.of(context);
+    final cm = bloc.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.communeEtRive(bloc.commune!);
     final meta = bloc.sansGarde
-        ? (bloc.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(bloc.commune!))
-        : TextesAccueil.blocQuartierMeta(bloc.commune, bloc.deGarde.length);
+        ? cm
+        : (annuaire
+            ? '$cm, ${TextesCommuns.pharmacies(bloc.deGarde.length)}'
+            : TextesAccueil.blocQuartierMeta(bloc.commune, bloc.deGarde.length));
     return DecoratedBox(
       decoration: BoxDecoration(border: Border(top: BorderSide(color: c.trait))),
       child: Padding(
@@ -256,18 +274,21 @@ class _EnTeteQuartier extends StatelessWidget {
 
 /// Un quartier de garde, sans saisie : toucher le remplit dans le champ.
 class _LigneQuartier extends StatelessWidget {
-  const _LigneQuartier({required this.quartier, required this.separateur, required this.onTap});
+  const _LigneQuartier({required this.quartier, required this.separateur, required this.onTap, this.annuaire = false});
   final QuartierDeGarde quartier;
   final bool separateur;
   final VoidCallback onTap;
+  final bool annuaire;
 
   @override
   Widget build(BuildContext context) {
     final c = PnCouleurs.of(context);
-    final meta = TextesAccueil.blocQuartierMeta(quartier.commune, quartier.nombre);
+    final nombre = annuaire ? TextesCommuns.pharmacies(quartier.nombre) : TextesCommuns.deGarde(quartier.nombre);
+    final meta =
+        '${quartier.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(quartier.commune!)}, $nombre';
     final pile = MediaQuery.textScalerOf(context).scale(1) >= seuilPile;
     final nom = Text(quartier.quartier, style: PnTypo.corps.copyWith(color: c.encre));
-    final effectif = Text(TextesCommuns.deGarde(quartier.nombre), style: PnTypo.meta.copyWith(color: c.encre2));
+    final effectif = Text(nombre, style: PnTypo.meta.copyWith(color: c.encre2));
     return Semantics(
       button: true,
       label: '${quartier.quartier}, $meta',
@@ -316,6 +337,7 @@ class _AucunResultat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(TextesAccueil.rechercheAucunResultat, style: PnTypo.meta.copyWith(color: c.encre)),
+          if (signalementDisponible(context)) ...[
           const SizedBox(height: PnEspace.e16),
           OutlinedButton.icon(
             onPressed: () => signaler(context, quartier: saisie),
@@ -327,6 +349,7 @@ class _AucunResultat extends StatelessWidget {
               overlayColor: c.encre.withValues(alpha: 0.06),
             ),
           ),
+          ],
         ],
       ),
     );

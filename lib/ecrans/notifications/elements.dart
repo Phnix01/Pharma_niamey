@@ -67,10 +67,12 @@ class LigneActionD extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: PnEspace.e8),
-              ExcludeSemantics(
-                child: PnIcone.meta(interne ? PnIcones.ouvrir : PnIcones.lienSortant, couleur: c.encre2),
-              ),
+              // Chevron seulement si la ligne ouvre un écran de l'application ; rien pour une ligne qui en sort
+              // (une seule convention, comme LigneAction du lot B).
+              if (interne) ...[
+                const SizedBox(width: PnEspace.e8),
+                ExcludeSemantics(child: PnIcone.meta(PnIcones.ouvrir, couleur: c.encre2)),
+              ],
             ],
           ),
         ),

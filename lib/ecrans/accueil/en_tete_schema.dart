@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 
 import '../../donnees/communes.dart';
+import '../../ecrans/ouverture/storyboard.dart';
 import '../../ui/entree.dart';
 import '../../ui/jetons.dart';
 import '../../ui/schema/bandeau_schema.dart';
@@ -124,7 +125,9 @@ class EnTeteSchema extends SliverPersistentHeaderDelegate {
           ),
         Positioned.fill(
           child: IgnorePointer(
-            child: CustomPaint(painter: _BordFeuille(c: couleurs, posee: !overlapsContent, replie: t)),
+            child: CustomPaint(
+              painter: _BordFeuille(c: couleurs, posee: !overlapsContent, replie: t, entree: entree),
+            ),
           ),
         ),
       ],
@@ -134,11 +137,15 @@ class EnTeteSchema extends SliverPersistentHeaderDelegate {
 
 /// L'ombre de la feuille posée sur le schéma, ou le trait du bandeau replié qui recouvre la liste.
 class _BordFeuille extends CustomPainter {
-  const _BordFeuille({required this.c, required this.posee, required this.replie});
+  _BordFeuille({required this.c, required this.posee, required this.replie, required this.entree})
+      : super(repaint: entree.isCompleted ? null : entree);
 
   final PnCouleurs c;
   final bool posee;
   final double replie;
+
+  /// Entrée de l'accueil : l'ombre de la feuille apparaît avec elle, jamais avant (`Storyboard.feuille`).
+  final Animation<double> entree;
 
   /// Ombre de l'élévation 1 de la feuille (DESIGN § 2.5) : `0 −6 20`.
   static const _decalage = -6.0;
@@ -146,7 +153,8 @@ class _BordFeuille extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (posee && c.ombre.a > 0) {
+    final apparition = entree.isCompleted ? 1.0 : Storyboard.feuille(entree.value);
+    if (posee && c.ombre.a > 0 && apparition > 0) {
       final feuille = RRect.fromRectAndCorners(
         Rect.fromLTWH(0, size.height + _decalage, size.width, size.height),
         topLeft: const Radius.circular(PnRayon.r3),
@@ -158,24 +166,24 @@ class _BordFeuille extends CustomPainter {
       canvas.drawRRect(
         feuille,
         Paint()
-          ..color = c.ombre
+          ..color = c.ombre.withValues(alpha: c.ombre.a * apparition)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, Shadow.convertRadiusToSigma(_flou)),
       );
       canvas.restore();
     }
     if (!posee || replie >= 1) {
-      canvas.drawLine(
-        Offset(0, size.height - 0.5),
-        Offset(size.width, size.height - 0.5),
-        Paint()
-          ..color = c.trait
-          ..strokeWidth = 1,
+      // Trait opaque (le trait mêlé au papier), qui déborde d'1 dp sous le bandeau : rien de la liste qui défile
+      // dessous ne transparaît à la jointure (revue du tour 1 : un liseré vert, le haut d'un Appeler, dépassait).
+      canvas.drawRect(
+        Rect.fromLTWH(0, size.height - 1, size.width, 2),
+        Paint()..color = Color.alphaBlend(c.trait, c.papier),
       );
     }
   }
 
   @override
-  bool shouldRepaint(_BordFeuille o) => o.c != c || o.posee != posee || o.replie != replie;
+  bool shouldRepaint(_BordFeuille o) =>
+      o.c != c || o.posee != posee || o.replie != replie || o.entree != entree;
 }
 
 /// L'en-tête panneau et le schéma dans un seul en-tête épinglé : le panneau se replie d'abord (134 → 56 dp), puis

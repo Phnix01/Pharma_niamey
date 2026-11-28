@@ -115,13 +115,15 @@ class _ReglagesNotificationsState extends State<ReglagesNotifications> {
           ),
           const SizedBox(height: PnEspace.e8),
         ],
-        if (active)
+        if (active) ...[
           Text(
             prochaine == null ? TextesNotification.aucuneProchaine : TextesNotification.prochaineNotification(prochaine),
             style: PnTypo.meta.copyWith(color: c.encre),
-          )
-        else if (!bloquees)
-          Text(TextesNotification.propositionTexte, style: PnTypo.meta.copyWith(color: c.encre2)),
+          ),
+          const SizedBox(height: PnEspace.e8),
+        ],
+        // L'engagement reste lisible dans les deux états : une par semaine, rien d'autre.
+        if (!bloquees) Text(TextesNotification.propositionTexte, style: PnTypo.meta.copyWith(color: c.encre2)),
         if (active && android) ...[
           const SizedBox(height: PnEspace.e8),
           LigneActionD(

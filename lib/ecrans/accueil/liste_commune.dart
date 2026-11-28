@@ -47,35 +47,48 @@ class ElementFeuille {
   return (appelables: a, sansNumero: s);
 }
 
-/// Les lignes d'une commune : par quartier dès 6 lignes, puis « Sans numéro dans la liste ».
-List<ElementFeuille> lignesCommune(BuildContext context, List<Pharmacie> ps, {bool intertitres = true}) {
+/// Les lignes d'une commune (DESIGN § 4.4). Dès 6 lignes, un intertitre seulement pour un quartier qui compte au
+/// moins 2 pharmacies ; ses lignes ne répètent pas le quartier. Un quartier d'une seule pharmacie n'a pas
+/// d'intertitre : la ligne garde son quartier (« Any Koira / Any Koira / Any Koira » ne revient plus).
+/// Puis « Sans numéro dans la liste ». [annuaire] : Appeler à contour (programme inconnu, D-39).
+List<ElementFeuille> lignesCommune(
+  BuildContext context,
+  List<Pharmacie> ps, {
+  bool intertitres = true,
+  bool annuaire = false,
+}) {
   final r = ranger(ps);
-  final avecQuartiers = intertitres && ps.length >= seuilIntertitres;
+  final parQuartier = <String, int>{};
+  for (final p in r.appelables) {
+    parQuartier[p.quartier] = (parQuartier[p.quartier] ?? 0) + 1;
+  }
+  bool groupe(String q) => q.isNotEmpty && (parQuartier[q] ?? 0) >= 2;
+  final avecQuartiers = intertitres && ps.length >= seuilIntertitres && parQuartier.keys.any(groupe);
   final res = <ElementFeuille>[];
   String? quartier;
   var sousIntertitre = false;
   for (final p in r.appelables) {
-    if (avecQuartiers && p.quartier != quartier) {
-      quartier = p.quartier;
-      res.add(ElementFeuille(
-        Intertitre(p.quartier.isEmpty ? TextesAccueil.quartierNonIndique : p.quartier),
-        fond: true,
-        ligne: true,
-      ));
+    final enGroupe = avecQuartiers && groupe(p.quartier);
+    if (enGroupe && p.quartier != quartier) {
+      res.add(ElementFeuille(Intertitre(p.quartier), fond: true, ligne: true));
       sousIntertitre = true;
     }
-    res.add(ElementFeuille(_ligne(context, p, separateur: !sousIntertitre), ligne: true));
+    quartier = enGroupe ? p.quartier : null;
+    res.add(ElementFeuille(
+      _ligne(context, p, separateur: !sousIntertitre, annuaire: annuaire, masquerQuartier: enGroupe),
+      ligne: true,
+    ));
     sousIntertitre = false;
   }
   if (r.sansNumero.isNotEmpty) {
     res.add(const ElementFeuille(Intertitre(TextesAccueil.sansNumero, fort: true), fond: true, ligne: true));
     var premiere = true;
     for (final p in r.sansNumero) {
-      res.add(ElementFeuille(_ligne(context, p, separateur: !premiere), ligne: true));
+      res.add(ElementFeuille(_ligne(context, p, separateur: !premiere, annuaire: annuaire), ligne: true));
       premiere = false;
     }
     // C-06 CA3 : « Signaler le numéro », une fois pour la section (chaque fiche le propose aussi). Sans contact
-    // de signalement dans la configuration, aucune commande qui n'aboutirait pas (C-14 CA3).
+    // de signalement dans la configuration, aucune commande qui n'aboutirait pas (C-14 CA3, D-40).
     if (signalementDisponible(context)) res.add(ElementFeuille(_signalerNumero(context, r.sansNumero)));
   }
   return res;
@@ -105,10 +118,19 @@ Widget _signalerNumero(BuildContext context, List<Pharmacie> sansNumero) {
   );
 }
 
-Widget _ligne(BuildContext context, Pharmacie p, {required bool separateur}) => LignePharmacie(
+Widget _ligne(
+  BuildContext context,
+  Pharmacie p, {
+  required bool separateur,
+  bool annuaire = false,
+  bool masquerQuartier = false,
+}) =>
+    LignePharmacie(
       key: ValueKey(p.id),
       pharmacie: p,
       separateur: separateur,
+      annuaire: annuaire,
+      masquerQuartier: masquerQuartier,
       onOuvrir: () => ouvrirFiche(context, p),
     );
 
@@ -194,28 +216,7 @@ List<ElementFeuille> feuilleToutLaVille(
         ),
         invite: true,
       ),
-    ElementFeuille(
-      Padding(
-        padding: EdgeInsets.fromLTRB(PnEspace.marge, invite ? PnEspace.e4 : PnEspace.e12, PnEspace.marge, 0),
-        child: Semantics(
-          header: true,
-          label: deGarde
-              ? '${TextesAccueil.touteLaVille}, ${TextesCommuns.pharmaciesDeGarde(garde.pharmacies.length)}'
-              : TextesAccueil.touteLaVille,
-          excludeSemantics: true,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(child: Text(TextesAccueil.touteLaVille, style: PnTypo.corps.copyWith(color: c.encre))),
-              if (deGarde)
-                Text(TextesAccueil.touteLaVilleEffectif(garde.pharmacies.length),
-                    style: PnTypo.meta.copyWith(color: c.encre2)),
-            ],
-          ),
-        ),
-      ),
-    ),
+    ElementFeuille(_titreToutLaVille(context, deGarde ? garde.pharmacies.length : null, invite: invite)),
     const ElementFeuille(BandeauConfiance.court()),
     for (final cm in Commune.values)
       if (garde.dansCommune(cm).isNotEmpty) ...[
@@ -247,48 +248,172 @@ List<ElementFeuille> feuilleToutLaVille(
   ];
 }
 
-/// Programme inconnu (C-19, DESIGN § 5, TA-10) : aucun bouton vert ; la dernière liste connue, si elle existe,
-/// s'ouvre avec la mention « peut-être dépassée » en tête et sans « de garde » dans les titres.
+/// Montrer l'annuaire de la commune quand la garde de la semaine est inconnue (D-39, proposée au fondateur).
+/// Faux : la commune touchée garde son en-tête et la phrase, sans les lignes.
+const annuaireEnProgrammeInconnu = true;
+
+/// Programme inconnu (C-19, DESIGN § 5, TA-10, D-39 « l'annuaire honnête »). Jamais un cul-de-sac :
+/// - rien de choisi : « Touchez votre commune », la dernière liste connue s'il y en a une, Signaler ;
+/// - une commune : « Commune 5, rive droite · 12 pharmacies », « Annuaire, pas la garde », puis toutes ses
+///   pharmacies avec un Appeler à contour, jamais le vert plein ni le mot « de garde » ;
+/// - toute la ville : la même chose, rangée par commune ;
+/// - la dernière liste connue ouverte : avec « peut-être dépassée » en tête, sans « de garde » dans les titres.
+/// Le bandeau de confiance est en tête dans tous les cas : il porte la variante hors ligne (DESIGN § 5, D-17).
 List<ElementFeuille> feuilleProgrammeInconnu(
   BuildContext context, {
   required Garde? derniere,
   required bool derniereOuverte,
   required VoidCallback onDerniereListe,
   required Commune? commune,
+  bool tout = false,
+  Iterable<Pharmacie> annuaire = const [],
 }) {
   final c = PnCouleurs.of(context);
-  if (derniere == null || !derniereOuverte) {
-    return [ElementFeuille(ContenuProgrammeInconnu(onDerniereListe: derniere == null ? null : onDerniereListe))];
+  if (derniere != null && derniereOuverte) {
+    final date = derniere.fin ?? derniere.debut;
+    return [
+      ElementFeuille(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e16, PnEspace.marge, PnEspace.e12),
+          child: Row(
+            children: [
+              PnIcone.meta(PnIcones.historique, couleur: c.avert),
+              const SizedBox(width: PnEspace.e12),
+              Expanded(
+                child: Text(
+                  date == null ? TextesEtats.voirDerniereListe : TextesAccueil.derniereListe(date),
+                  style: PnTypo.metaDemiGras.copyWith(color: c.encre),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      if (commune != null && !tout && derniere.dansCommune(commune).isNotEmpty) ...[
+        ElementFeuille(
+          Intertitre.commune(TextesAccueil.intertitreCommuneSeul(commune), commune: commune),
+          fond: true,
+          ligne: true,
+        ),
+        ...lignesCommune(context, derniere.dansCommune(commune)),
+      ] else
+        ...feuilleToutLaVille(context, derniere, invite: false, deGarde: false),
+    ];
   }
-  final date = derniere.fin ?? derniere.debut;
+
+  final onDerniere = derniere == null ? null : onDerniereListe;
+  if (commune == null && !tout) {
+    return [
+      const ElementFeuille(BandeauConfiance.court()),
+      ElementFeuille(ContenuProgrammeInconnu(onDerniereListe: onDerniere)),
+    ];
+  }
+
+  List<Pharmacie> de(Commune? cm) => [for (final p in annuaire) if (p.commune == cm) p];
+  if (!tout) {
+    final ps = de(commune);
+    return [
+      ElementFeuille(BandeauConfiance.court(commune: commune, annuaire: ps.length)),
+      ElementFeuille(MentionAnnuaire(commune: commune)),
+      if (annuaireEnProgrammeInconnu) ...lignesCommune(context, ps, annuaire: true),
+      if (onDerniere != null) ElementFeuille(_lienDerniereListe(onDerniere, derniere)),
+    ];
+  }
   return [
-    ElementFeuille(
-      Padding(
-        padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e16, PnEspace.marge, PnEspace.e12),
+    ElementFeuille(_titreToutLaVille(context, null)),
+    const ElementFeuille(BandeauConfiance.court()),
+    const ElementFeuille(MentionAnnuaire(commune: null)),
+    if (annuaireEnProgrammeInconnu)
+      for (final cm in [...Commune.values, null])
+        if (de(cm).isNotEmpty) ...[
+          ElementFeuille(
+            Intertitre.commune(
+              cm == null
+                  ? '${TextesCommuns.communeAPreciser}, ${TextesCommuns.pharmacies(de(cm).length)}'
+                  : '${TextesAccueil.intertitreCommuneSeul(cm)}, ${TextesCommuns.pharmacies(de(cm).length)}',
+              commune: cm,
+            ),
+            fond: true,
+            ligne: true,
+          ),
+          ...lignesCommune(context, de(cm), intertitres: false, annuaire: true),
+        ],
+  ];
+}
+
+Widget _lienDerniereListe(VoidCallback onTap, Garde? derniere) {
+  final date = derniere?.fin ?? derniere?.debut;
+  return LigneEtatAction(
+    icone: PnIcones.historique,
+    titre: TextesEtats.voirDerniereListe,
+    sousTitre: date == null ? null : TextesEtats.derniereListeDetail(date),
+    ouvreUnEcran: true,
+    onTap: onTap,
+  );
+}
+
+/// « Annuaire, pas la garde » : une icône d'avertissement et deux lignes courtes, au-dessus des lignes (D-39).
+class MentionAnnuaire extends StatelessWidget {
+  const MentionAnnuaire({super.key, required this.commune});
+
+  final Commune? commune;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PnCouleurs.of(context);
+    return Semantics(
+      label: TextesAccueil.annuaireParle(commune),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(PnEspace.marge, 0, PnEspace.marge, PnEspace.e12),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PnIcone.meta(PnIcones.historique, couleur: c.avert),
-            const SizedBox(width: PnEspace.e12),
+            // L'icône s'aligne sur la première ligne (compensation optique de 2 dp).
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: PnIcone.meta(PnIcones.historique, couleur: c.avert),
+            ),
+            const SizedBox(width: PnEspace.e8),
             Expanded(
-              child: Text(
-                date == null ? TextesEtats.voirDerniereListe : TextesAccueil.derniereListe(date),
-                style: PnTypo.metaDemiGras.copyWith(color: c.encre),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(TextesAccueil.annuaireTitre, style: PnTypo.metaDemiGras.copyWith(color: c.encre)),
+                  Text(TextesAccueil.annuaireDetail, style: PnTypo.meta.copyWith(color: c.encre2)),
+                ],
               ),
             ),
           ],
         ),
       ),
-    ),
-    if (commune != null && derniere.dansCommune(commune).isNotEmpty) ...[
-      ElementFeuille(
-        Intertitre.commune(TextesAccueil.intertitreCommuneSeul(commune), commune: commune),
-        fond: true,
-        ligne: true,
+    );
+  }
+}
+
+/// « Toute la ville » et, si la garde est connue, son effectif.
+Widget _titreToutLaVille(BuildContext context, int? deGarde, {bool invite = false}) {
+  final c = PnCouleurs.of(context);
+  return Padding(
+    padding: EdgeInsets.fromLTRB(PnEspace.marge, invite ? PnEspace.e4 : PnEspace.e12, PnEspace.marge, 0),
+    child: Semantics(
+      header: true,
+      label: deGarde != null
+          ? '${TextesAccueil.touteLaVille}, ${TextesCommuns.pharmaciesDeGarde(deGarde)}'
+          : TextesAccueil.touteLaVille,
+      excludeSemantics: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(child: Text(TextesAccueil.touteLaVille, style: PnTypo.corps.copyWith(color: c.encre))),
+          if (deGarde != null)
+            Text(TextesAccueil.touteLaVilleEffectif(deGarde), style: PnTypo.meta.copyWith(color: c.encre2)),
+        ],
       ),
-      ...lignesCommune(context, derniere.dansCommune(commune)),
-    ] else
-      ...feuilleToutLaVille(context, derniere, invite: false, deGarde: false),
-  ];
+    ),
+  );
 }
 
 /// Pied de liste (DESIGN § 4.4) : source, date, « Appelez avant de vous déplacer. », puis la proposition de
@@ -300,7 +425,10 @@ List<ElementFeuille> piedDeFeuille(BuildContext context, SourceListe source) {
     ElementFeuille(
       Padding(
         padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e16, PnEspace.marge, PnEspace.e16),
-        child: Text(TextesAccueil.piedDeListe(libelle, source.dateListe), style: PnTypo.meta.copyWith(color: c.encre2)),
+        child: Text(
+          TextesAccueil.piedDeListe(libelle, source.dateListe, verifiee: source.verifiee),
+          style: PnTypo.meta.copyWith(color: c.encre2),
+        ),
       ),
       fond: true,
     ),

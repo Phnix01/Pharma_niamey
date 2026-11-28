@@ -41,13 +41,18 @@ abstract final class Storyboard {
   static const debutVoile = 480.0;
   static const finVoile = 780.0;
 
-  /// La croix s'efface en montant.
+  /// La croix ne s'efface plus : elle vole jusqu'à votre commune (`tiroir`), rétrécit de 96 à 28 dp et devient sa
+  /// plaque (revue du tour 1, idée du visionnaire : « vous êtes ici » mis en mouvement). Sans commune, elle
+  /// rétrécit vers le centre du schéma et s'efface.
   static const debutDepartCroix = 480.0;
-  static const finDepartCroix = 640.0;
+  static const finDepartCroix = 760.0;
 
-  /// Les communes s'allument dans l'ordre où le fleuve les longe.
-  static const debutCommunes = 600.0;
-  static const decalageCommune = 40.0;
+  /// Dernière part du vol : la croix se remplit en carré et prend la couleur de la plaque.
+  static const debutPlaque = 640.0;
+
+  /// Les communes s'allument dans l'ordre où le fleuve les longe, pendant que le fleuve se pose (fin à 840 ms).
+  static const debutCommunes = 520.0;
+  static const decalageCommune = 30.0;
   static const dureeCommune = 200.0;
   static const ordreCommunes = [Commune.c1, Commune.c5, Commune.c3, Commune.c2, Commune.c4];
 
@@ -55,7 +60,8 @@ abstract final class Storyboard {
   static const debutChrome = 640.0;
   static const finChrome = 840.0;
 
-  /// Votre commune passe au jaune ; au premier lancement, « Touchez votre commune » apparaît à la place.
+  /// Votre commune passe au jaune, diffusé depuis sa plaque (cercle qui grandit) ; au premier lancement,
+  /// « Touchez votre commune » apparaît à la place.
   static const debutJaune = 760.0;
   static const finJaune = 1000.0;
   static const finInvite = 960.0;
@@ -70,6 +76,11 @@ abstract final class Storyboard {
   /// L'accueil reçoit les touchers.
   static const utilisable = 800.0;
 
+  /// La feuille de liste entière (fond, ombre, contenu, pied) monte d'un seul bloc : 24 dp → 0 et opacité.
+  static const debutFeuille = 760.0;
+  static const finFeuille = 1000.0;
+  static const feuilleMontee = 24.0;
+
   /// En-tête de section « Commune 5, rive droite · 3 de garde ».
   static const debutSection = 800.0;
   static const finSection = 1060.0;
@@ -82,7 +93,13 @@ abstract final class Storyboard {
 
   // --- Version courte (MOTION § 2.5) ---------------------------------------------------------------
   static const courteFin = 280.0;
-  static const courteFinCroix = 150.0;
+  static const courteFinCroix = 240.0;
+
+  /// La croix de l'écran natif, éteinte, s'allume en blanc dès le début de la version courte.
+  static const courteAllumage = 60.0;
+
+  /// Dans la version courte, la croix se remplit en plaque sur la fin de son vol.
+  static const courteDebutPlaque = 140.0;
 
   // --- Mesures (MOTION § 2.1, § 2.3, § 2.4 ; DESIGN § 3.4) ----------------------------------------
   /// La croix : 96 dp de côté, bras de 32 dp, au centre exact de la fenêtre.
@@ -132,6 +149,7 @@ abstract final class Storyboard {
   static double invite(double entree) => iv(ms(entree), debutJaune, finInvite, Mouvement.sortie);
   static double legende(double entree) => iv(ms(entree), debutLegende, finLegende, Mouvement.sortie);
   static double section(double entree) => iv(ms(entree), debutSection, finSection, Mouvement.sortie);
+  static double feuille(double entree) => iv(ms(entree), debutFeuille, finFeuille, Mouvement.sortie);
 
   /// Ligne i (0, 1, 2) : opacité, et montée de 24 dp → 0. Les suivantes sont en place, sans animation.
   static double ligne(double entree, int i) {

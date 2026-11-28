@@ -240,15 +240,24 @@ class MoteurRecherche {
         if (!dejaVues.contains(p) && _correspond(q, _clesNom[p]!)) p,
     ]..sort((a, b) => comparerTextes(a.nom, b.nom));
 
-    // 3. « Écrit autrement dans la liste » : la saisie n'est pas, lettre pour lettre, le début de la forme affichée.
+    // 3. « Écrit autrement dans la liste » : seulement si la correspondance passe par un alias, un accent ou une
+    // faute tolérée. Un simple début de mot (« kirkis », « KIRK ») ne le déclenche jamais : la personne n'a pas fait
+    // de faute (revue du tour 1).
     String? autrement;
-    final brut = saisie.trim();
+    final brut = saisie.trim().toLowerCase();
+    bool debutDeMot(String forme) {
+      final mots = forme.toLowerCase().split(RegExp(r"[\s\-’']+")).where((m) => m.isNotEmpty).toList();
+      for (var i = 0; i < mots.length; i++) {
+        if (mots.sublist(i).join(' ').startsWith(brut) || mots[i].startsWith(brut)) return true;
+      }
+      return forme.toLowerCase().startsWith(brut);
+    }
     if (blocsFinaux.isNotEmpty) {
       final forme = blocsFinaux.first.quartier;
-      if (!forme.startsWith(brut)) autrement = forme;
+      if (!debutDeMot(forme)) autrement = forme;
     } else if (parNom.isNotEmpty) {
       final forme = parNom.first.nom;
-      if (!forme.startsWith(brut)) autrement = forme;
+      if (!debutDeMot(forme)) autrement = forme;
     }
 
     return ResultatRecherche(

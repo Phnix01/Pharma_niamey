@@ -157,37 +157,70 @@ class PeintreSchema extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = joint
       ..strokeJoin = StrokeJoin.round
-      ..color = c.fond;
+      ..color = c.joint;
 
-    // 1 à 4 : remplissage, joint, hachures, contour intérieur de la commune choisie.
+    double echelleDe(Commune cm) {
+      final pressee = visuel.pressee == cm && cm != choisie ? visuel.pression : 0.0;
+      return (Storyboard.communeEchelleDebut + (1 - Storyboard.communeEchelleDebut) * _allumage(v, cm)) *
+          (1 - (1 - MesuresSchema.echellePressee) * pressee);
+    }
+
+    // 1 à 3 : remplissage, joint et hachures de toutes les communes.
     for (final cm in Commune.values) {
       final chemin = g.communes[cm]!;
       final allume = _allumage(v, cm);
       if (allume <= 0) continue;
       final pressee = visuel.pressee == cm && cm != choisie ? visuel.pression : 0.0;
-      final echelle = (Storyboard.communeEchelleDebut + (1 - Storyboard.communeEchelleDebut) * allume) *
-          (1 - (1 - MesuresSchema.echellePressee) * pressee);
-      _avecEchelle(canvas, g.plaque(cm), echelle, () {
-        var fond = Color.lerp(c.berge, visuel.remplissage(cm, c), jaune)!;
+      _avecEchelle(canvas, g.plaque(cm), echelleDe(cm), () {
+        // Miniatures : les autres communes restent en berge, la ville entière se lit dans 80 × 56 dp.
+        var cible = visuel.remplissage(cm, c);
+        if (miniature && cm != choisie) cible = c.berge;
+        // Entrée de l'accueil : le jaune de votre commune se diffuse depuis sa plaque, là où la croix s'est posée
+        // (cercle qui grandit, `sortie`). Les autres communes passent à leur couleur en fondu.
+        final diffusion = cm == choisie && jaune < 1 && !miniature && cible == c.ici;
+        var fond = diffusion ? c.berge : Color.lerp(c.berge, cible, jaune)!;
         if (pressee > 0) fond = Color.lerp(fond, c.bergePresse, pressee)!;
         canvas.drawPath(chemin, Paint()..color = fond.withValues(alpha: fond.a * allume));
-        canvas.drawPath(chemin, pinceauJoint);
-        if (_vide(cm)) _hachures(canvas, chemin, allume);
-        final contour = visuel.contour(cm) * jaune * allume;
-        if (contour > 0) {
+        if (diffusion && jaune > 0) {
+          final centre = g.plaque(cm);
+          final b = chemin.getBounds();
+          var rayon = 0.0;
+          for (final coin in [b.topLeft, b.topRight, b.bottomLeft, b.bottomRight]) {
+            rayon = math.max(rayon, (coin - centre).distance);
+          }
           canvas
             ..save()
-            ..clipPath(chemin);
-          canvas.drawPath(
-            chemin,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = traitContour
-              ..strokeJoin = StrokeJoin.round
-              ..color = c.encreIci.withValues(alpha: contour),
-          );
-          canvas.restore();
+            ..clipPath(chemin)
+            ..drawCircle(centre, rayon * jaune, Paint()..color = c.ici.withValues(alpha: c.ici.a * allume))
+            ..restore();
         }
+        canvas.drawPath(chemin, pinceauJoint);
+        if (_vide(cm)) _hachures(canvas, chemin, allume);
+      });
+    }
+
+    // 4 : contour intérieur, après TOUS les joints. Peint dans la boucle, il était recouvert par les joints des
+    // communes suivantes : il ne restait que 0,5 dp sur les limites partagées (revue du tour 1). Ici, un trait de
+    // joint + 2 × visible, découpé à l'intérieur, puis le joint repeint par-dessus : 2 dp visibles partout.
+    for (final cm in Commune.values) {
+      final contour = visuel.contour(cm) * jaune * _allumage(v, cm);
+      if (contour <= 0) continue;
+      final chemin = g.communes[cm]!;
+      final visible = traitContour / 2;
+      _avecEchelle(canvas, g.plaque(cm), echelleDe(cm), () {
+        canvas
+          ..save()
+          ..clipPath(chemin);
+        canvas.drawPath(
+          chemin,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = joint + 2 * visible
+            ..strokeJoin = StrokeJoin.round
+            ..color = c.contourIci.withValues(alpha: contour),
+        );
+        canvas.drawPath(chemin, pinceauJoint);
+        canvas.restore();
       });
     }
 
@@ -212,9 +245,11 @@ class PeintreSchema extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
-      canvas.drawPath(g.fleuve, trait
-        ..strokeWidth = largeurFleuve + 2 * MesuresSchema.berge
-        ..color = c.fleuveBord);
+      if (!miniature) {
+        canvas.drawPath(g.fleuve, trait
+          ..strokeWidth = largeurFleuve + 2 * MesuresSchema.berge
+          ..color = c.fleuveBord);
+      }
       canvas.drawPath(g.fleuve, trait
         ..strokeWidth = largeurFleuve
         ..color = c.fleuve);
@@ -242,7 +277,9 @@ class PeintreSchema extends CustomPainter {
 
     // 8 et 9 : plaques et effectifs.
     for (final cm in Commune.values) {
-      final allume = _allumage(v, cm) * etiquettes;
+      // La plaque de votre commune est pleine dès le passage de relais : c'est la croix du splash, posée.
+      final posee = cm == choisie && (v >= 1 || Storyboard.fleuveDuSchema(v));
+      final allume = (posee ? 1.0 : _allumage(v, cm)) * etiquettes;
       if (allume <= 0) continue;
       final pressee = visuel.pressee == cm && cm != choisie ? visuel.pression : 0.0;
       final echelle = (Storyboard.communeEchelleDebut + (1 - Storyboard.communeEchelleDebut) * _allumage(v, cm)) *
@@ -287,10 +324,15 @@ class PeintreSchema extends CustomPainter {
   void _effectif(Canvas canvas, Commune cm, double alpha, double jaune, double pressee) {
     if (inconnu || effectifs == null) return;
     final n = effectifs![cm] ?? 0;
-    // Sur le jaune, l'encre du jaune ; sous le doigt, l'encre principale (4,5:1 garanti la nuit sur bergePresse).
+    // Sur le jaune, l'encre du jaune ; sous le doigt, l'encre principale (7:1 garanti sur bergePresse).
     var couleur = Color.lerp(c.encre2, c.encreIci, visuel.contour(cm) * jaune)!;
     if (pressee > 0) couleur = Color.lerp(couleur, c.encre, pressee)!;
-    final style = PnTypo.meta.copyWith(color: couleur.withValues(alpha: alpha));
+    // Halo de la couleur de la commune : l'effectif reste lisible même s'il frôle un bord ou un joint.
+    final halo = remplissageCible(cm, choisie, c).withValues(alpha: alpha);
+    final style = PnTypo.meta.copyWith(
+      color: couleur.withValues(alpha: alpha),
+      shadows: [for (final o in _decalagesHalo) Shadow(color: halo, offset: o)],
+    );
     final ancre = g.effectif(cm);
     var tp = textes.texte(TextesAccueil.effectifSchema(n), style, textScaler);
     final base = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
@@ -300,6 +342,12 @@ class PeintreSchema extends CustomPainter {
     }
     tp.paint(canvas, Offset(ancre.dx - tp.width / 2, ancre.dy - base));
   }
+
+  /// Huit décalages de 1,5 dp, sans flou : un halo net, sans effet de lueur.
+  static const _decalagesHalo = [
+    Offset(1.5, 0), Offset(-1.5, 0), Offset(0, 1.5), Offset(0, -1.5),
+    Offset(1.06, 1.06), Offset(-1.06, 1.06), Offset(1.06, -1.06), Offset(-1.06, -1.06),
+  ];
 
   @override
   bool shouldRepaint(PeintreSchema o) =>

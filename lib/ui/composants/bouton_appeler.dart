@@ -33,7 +33,14 @@ enum VarianteAppel {
 
   /// 112 × 56 dp, `appelClair` : posé sur le panneau (bande « Pas de réponse ? »).
   surPanneau,
+
+  /// 112 × 56 dp, à contour `appel` de 2 dp, sans fond : l'annuaire du programme inconnu (D-39).
+  /// Le vert plein reste réservé à une garde sûre ; on peut appeler, mais rien ne dit que c'est la garde.
+  contour,
 }
+
+/// Épaisseur du contour d'Appeler en annuaire.
+const traitAppelContour = 2.0;
 
 /// Délai pendant lequel un second toucher est ignoré (MOTION § 3.5).
 const verrouAppel = Duration(milliseconds: 800);
@@ -90,11 +97,14 @@ class _BoutonAppelerState extends State<BoutonAppeler> {
     final reduit = Mouvement.reduit(context);
     final surPanneau = widget.variante == VarianteAppel.surPanneau;
     final fiche = widget.variante == VarianteAppel.fiche;
+    final contour = widget.variante == VarianteAppel.contour;
 
-    final repos = surPanneau ? c.appelClair : c.appel;
+    final repos = contour ? c.appel.withValues(alpha: 0) : (surPanneau ? c.appelClair : c.appel);
     // Sur le panneau, pas de jeton « appelClair pressé » : on assombrit d'un voile du texte à 12 %.
-    final presse = surPanneau ? Color.alphaBlend(c.surAppelClair.withValues(alpha: 0.12), c.appelClair) : c.appelPresse;
-    final texte = surPanneau ? c.surAppelClair : c.surAppel;
+    final presse = contour
+        ? c.appel.withValues(alpha: 0.10)
+        : (surPanneau ? Color.alphaBlend(c.surAppelClair.withValues(alpha: 0.12), c.appelClair) : c.appelPresse);
+    final texte = contour ? c.appel : (surPanneau ? c.surAppelClair : c.surAppel);
 
     final contenu = Row(
       mainAxisSize: MainAxisSize.min,
@@ -117,7 +127,11 @@ class _BoutonAppelerState extends State<BoutonAppeler> {
         minWidth: fiche ? double.infinity : PnTaille.largeurAppel,
         minHeight: fiche ? PnTaille.appelFiche : PnTaille.appel,
       ),
-      decoration: BoxDecoration(color: _presse ? presse : repos, borderRadius: BorderRadius.circular(PnRayon.r1)),
+      decoration: BoxDecoration(
+        color: _presse ? presse : repos,
+        borderRadius: BorderRadius.circular(PnRayon.r1),
+        border: contour ? Border.all(color: c.appel, width: traitAppelContour) : null,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: PnEspace.e8),
       child: Center(widthFactor: 1, heightFactor: 1, child: contenu),
     );

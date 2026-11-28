@@ -39,9 +39,6 @@ abstract final class TextesEtats {
   static String releveIncertaine(DateTime premiere, DateTime derniere) =>
       'La garde change aujourd’hui entre ${heure(premiere)} et ${heure(derniere)}';
 
-  /// Ajouté à la ligne d'état dans l'état Calculé (C-18).
-  static const suffixeCalcule = ', calculé';
-
   /// 3 s après un tirer-pour-actualiser sans changement (MOTION § 3.7) : « Aucun changement : liste du 19 mars ».
   /// La formule de MOTION (« … depuis la liste du 19 septembre ») dépasse la ligne de 328 dp pour les mois longs.
   static String aucunChangement(DateTime dateListe) => 'Aucun changement$insecable: liste du ${jourMois(dateListe)}';
@@ -51,7 +48,7 @@ abstract final class TextesEtats {
   static String horsLigneDetail(DateTime dateListe) =>
       '${TextesCommuns.appelezAvant} ${TextesCommuns.listeDu(dateListe)}, dans le téléphone.';
 
-  static const listeNonVerifiee = 'Liste pas encore vérifiée cette semaine.';
+  static const listeNonVerifiee = 'Liste de la semaine pas encore confirmée';
   static const releveEnCours = 'Changement de garde aujourd’hui.';
 
   /// Deuxième ligne quand la première porte un avertissement : « Appelez avant de vous déplacer. Liste du 19 mars 2026. »
@@ -69,7 +66,7 @@ abstract final class TextesEtats {
   /// « De garde du samedi 28 novembre, 13 h au samedi 5 décembre, 13 h ».
   static String periode(DateTime debut, DateTime fin) => 'De garde du ${jourDateHeure(debut)} au ${jourDateHeure(fin)}';
   static String deGardeJusquAu(DateTime fin) => 'De garde ${jusquAu(fin)}';
-  static const calendrierCalcule = 'Calendrier calculé, non confirmé cette semaine';
+  static const calendrierCalcule = 'Calendrier calculé, non confirmé';
   static String plusDeGarde(DateTime depuis) => 'Cette pharmacie n’est plus de garde depuis ${heure(depuis)}';
 
   // --- Programme inconnu (C-19, DESIGN § 5) -------------------------------------------------------
@@ -78,7 +75,8 @@ abstract final class TextesEtats {
   static const voirDerniereListe = 'Voir la dernière liste connue';
   static String derniereListeDetail(DateTime dateListe) => '${TextesCommuns.listeDu(dateListe)}, peut-être dépassée';
   static const signaler = 'Signaler';
-  static const signalerDetail = 'Vous connaissez la garde$fineInsecable? Dites-le-nous.';
+  // Pas de trait d'union : Overpass n'a pas le trait d'union insécable (U+2011), « Dites- / le-nous » se coupait.
+  static const signalerDetail = 'Vous connaissez la garde$fineInsecable? Écrivez à l’équipe.';
   static const partager = 'Partager l’application';
 
   // --- Bande du bas (TC-07, D-18) ----------------------------------------------------------------
@@ -95,6 +93,8 @@ abstract final class TextesEtats {
   static const lectureDeLaListe = 'Lecture de la liste';
   static const actualiser = 'Actualiser la liste';
 
-  /// « 19 mars » : la date de la liste sans l'année (format.dart ne l'expose pas ; demande au lot F).
-  static String jourMois(DateTime d) => dateListe(d).replaceFirst(RegExp(r' \d{4}$'), '');
+  /// « 19 mars » : la date de la liste sans l'année.
+  static String jourMois(DateTime d) => _jourMoisSansAnnee(d);
 }
+
+String _jourMoisSansAnnee(DateTime d) => jourMois(d);

@@ -65,7 +65,7 @@ AndroidNotificationDetails detailsAndroid(DemandeReleve d) {
     styleInformation: InboxStyleInformation(
       d.contenu.lignes,
       contentTitle: d.contenu.titre,
-      summaryText: TextesNotification.nomCanal,
+      summaryText: TextesNotification.resume,
     ),
   );
 }
