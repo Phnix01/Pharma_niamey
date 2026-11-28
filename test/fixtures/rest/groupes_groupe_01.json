@@ -1,0 +1,874 @@
+{
+  "name": "projects/pharma-niamey/databases/(default)/documents/groupes/groupe_01",
+  "fields": {
+    "pharmacies": {
+      "arrayValue": {
+        "values": [
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "Plateau"
+                },
+                "Commune": {
+                  "stringValue": "Niamey I"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie Nouvelle"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                " Commune": {
+                  "stringValue": "Niamey I"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "Grand Marché"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie Populaire\n     "
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                " map_url": {
+                  "stringValue": ""
+                },
+                "Téléphone": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "Askia"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie Askia\n      "
+                },
+                "Commune": {
+                  "stringValue": "Niamey II"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie Ténéré\n     "
+                },
+                "Commune": {
+                  "stringValue": "Niamey III"
+                },
+                "est_ouverte_24h": {
+                  "stringValue": ""
+                },
+                "Téléphone": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "Ténéré"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "Lacouroussou"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": ""
+                },
+                "Commune": {
+                  "stringValue": "Niamey IV"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie Lacouroussou\n      "
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "Téléphone": {
+                  "stringValue": ""
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                " map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "Dar Es Salam"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie Dar Es Salam"
+                },
+                "Commune": {
+                  "stringValue": "Niamey V"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "FRANCOPHONIE"
+                },
+                "Téléphone": {
+                  "stringValue": "95840078"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "nom": {
+                  "stringValue": "Pharmacie AS SAMAD"
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie KARMA"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "97363308"
+                },
+                "quartier": {
+                  "stringValue": "REFERENCE"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie GOROUAL"
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "BOBIEL"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "96337176"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie FASSA"
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "SONUCI"
+                },
+                "Téléphone": {
+                  "stringValue": "91741271"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie GOBI"
+                },
+                "Téléphone": {
+                  "stringValue": "80063126"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "KOIRA KANO"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie PLATEAU 2"
+                },
+                "Téléphone": {
+                  "stringValue": "80065415"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "PLATEAU"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "PLATEAU"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "20722777"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie CHÂTEAU 1"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "KOUBIA"
+                },
+                "Téléphone": {
+                  "stringValue": "20736858"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "nom": {
+                  "stringValue": "Pharmacie 7 THÉRAPIE "
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "YANTALA"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "20755300"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie DES CAMPS"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "91249796"
+                },
+                "quartier": {
+                  "stringValue": "DAR ES SALAM"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie SABO "
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "BOUKOKI"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "21315904"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie ASKIA"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie GAPTCHI"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "quartier": {
+                  "stringValue": "BOBIEL"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "90096656"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "91910429"
+                },
+                "quartier": {
+                  "stringValue": "KALLEY-PLATEAU"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie CHATEAU BI"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": " CITÉ CAISSE"
+                },
+                "Téléphone": {
+                  "stringValue": "90194537"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "nom": {
+                  "stringValue": "Pharmacie CITÉ CAISSE"
+                },
+                "commune": {
+                  "stringValue": "II"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "LAZARET"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "92191396"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie MUTUALISE"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "II"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "commune": {
+                  "stringValue": "II"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie LE REMÈDE"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "80065351"
+                },
+                "quartier": {
+                  "stringValue": "BANIFANDOU 2"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie GRAND MARCHÉ"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "75039825"
+                },
+                "quartier": {
+                  "stringValue": "GRAND MARCHÉ"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie DAN GAO"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "quartier": {
+                  "stringValue": "DAN GAO"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "20740336"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "WADATA"
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie AÏR "
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "ANY KOIRA"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "20735082"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie ANY KOIRA"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "CITÉ FAYÇAL"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "89148855"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie CITÉ FAYÇAL"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "80072766"
+                },
+                "quartier": {
+                  "stringValue": "ABIDJAN"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie NOUR"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie NASSARA"
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "POUDRIÈRE"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "76272817"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie AL FORMA"
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "NIAMEY 2000"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "Téléphone": {
+                  "stringValue": "80066922"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie JURIYA"
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "NIAMEY 2000"
+                },
+                "Téléphone": {
+                  "stringValue": "93885769"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie TADJEJE"
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "AÉROPORT"
+                },
+                "Téléphone": {
+                  "stringValue": "80075393"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie AFZAL"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "quartier": {
+                  "stringValue": "GAMKALEY"
+                },
+                "Téléphone": {
+                  "stringValue": "87875787"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie LAMORDE"
+                },
+                "commune": {
+                  "stringValue": "V"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "LAMORDE"
+                },
+                "Téléphone": {
+                  "stringValue": "92198095"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "V"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie KIRKISSOYE"
+                },
+                "Téléphone": {
+                  "stringValue": "20315140"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "KIRKISSOYE"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie RIVE DROITE"
+                },
+                "quartier": {
+                  "stringValue": "HAROBANDA"
+                },
+                "commune": {
+                  "stringValue": "V"
+                },
+                "Téléphone": {
+                  "stringValue": "80816404"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nom": {
+      "stringValue": "Groupe 01"
+    }
+  },
+  "createTime": "2026-02-20T14:17:39.684834Z",
+  "updateTime": "2026-03-19T22:09:15.982587Z"
+}

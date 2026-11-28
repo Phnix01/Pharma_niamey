@@ -1,0 +1,728 @@
+{
+ "format": 1,
+ "note": "Référentiel initial construit le 2026-11-28 depuis le relevé brut du 28/11 (96 libellés distincts, fiches d’exemple comprises). À faire valider par une personne de Niamey (C-24 CA1).",
+ "valide_par": null,
+ "valide_le": null,
+ "libelles_releves": 96,
+ "quartiers": [
+  {
+   "nom": "Abidjan",
+   "alias": [
+    "abidjan"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Aéroport",
+   "alias": [
+    "aeroport"
+   ],
+   "communes": [
+    4
+   ]
+  },
+  {
+   "nom": "Any Koira",
+   "alias": [
+    "any koira"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Askia",
+   "alias": [
+    "askia"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Balafon",
+   "alias": [
+    "balafon"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Banifandou",
+   "alias": [
+    "banifandou",
+    "banifondou",
+    "banifondu"
+   ],
+   "communes": [
+    1,
+    3
+   ]
+  },
+  {
+   "nom": "Banifandou 2",
+   "alias": [
+    "banifandou 2"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Banizoumbou",
+   "alias": [
+    "banizoumbou"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Banizoumbou 2",
+   "alias": [
+    "banizoumbou 2"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Bassora",
+   "alias": [
+    "bassora"
+   ],
+   "communes": [
+    4
+   ]
+  },
+  {
+   "nom": "Bobiel",
+   "alias": [
+    "bobiel"
+   ],
+   "communes": [
+    1,
+    2
+   ]
+  },
+  {
+   "nom": "Boukoki",
+   "alias": [
+    "boukoki"
+   ],
+   "communes": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "nom": "Château 8",
+   "alias": [
+    "chateau 8"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Cité Airtel",
+   "alias": [
+    "cite airtel"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Cité ASECNA",
+   "alias": [
+    "cite asecna"
+   ],
+   "communes": [
+    4
+   ]
+  },
+  {
+   "nom": "Cité Caisse",
+   "alias": [
+    "cite caisse"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Cité Chinoise",
+   "alias": [
+    "cite chinoise"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Cité Députés",
+   "alias": [
+    "cite deputes"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Cité du Progrès",
+   "alias": [
+    "cite du progres"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Cité Fayçal",
+   "alias": [
+    "cite faycal"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Cité Renaissance",
+   "alias": [
+    "cite renaissance"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Cité SATU",
+   "alias": [
+    "cite satu"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Collège Mariama",
+   "alias": [
+    "college mariama"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Couronne Nord",
+   "alias": [
+    "couronne nord"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Dan Gao",
+   "alias": [
+    "dan gao"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Dar Es Salam",
+   "alias": [
+    "dar es salam"
+   ],
+   "communes": [
+    1,
+    5
+   ]
+  },
+  {
+   "nom": "Deyzeibon",
+   "alias": [
+    "deyzeibon"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Ferraille",
+   "alias": [
+    "ferraille"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Francophonie",
+   "alias": [
+    "francophonie"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Gadafawa",
+   "alias": [
+    "gadafawa"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Gamkaley",
+   "alias": [
+    "gamkaley",
+    "gamkalle",
+    "gamkalley"
+   ],
+   "communes": [
+    4
+   ]
+  },
+  {
+   "nom": "Gawaye",
+   "alias": [
+    "gawaye"
+   ],
+   "communes": [
+    5
+   ]
+  },
+  {
+   "nom": "Goudel",
+   "alias": [
+    "goudel"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Grand Marché",
+   "alias": [
+    "grand marche"
+   ],
+   "communes": [
+    1,
+    3
+   ]
+  },
+  {
+   "nom": "Haini Habou",
+   "alias": [
+    "haini habou"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Harobanda",
+   "alias": [
+    "harobanda"
+   ],
+   "communes": [
+    4,
+    5
+   ]
+  },
+  {
+   "nom": "Issa Beri",
+   "alias": [
+    "issa beri"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Jangorzo",
+   "alias": [
+    "jangorzo"
+   ],
+   "communes": [
+    5
+   ]
+  },
+  {
+   "nom": "Kalley Est",
+   "alias": [
+    "kalley est"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Kalley Nord",
+   "alias": [
+    "kalley nord"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Kalley Plateau",
+   "alias": [
+    "kalley plateau"
+   ],
+   "communes": [
+    1,
+    3
+   ]
+  },
+  {
+   "nom": "Kalley Sud",
+   "alias": [
+    "kalley sud"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Kirkissoye",
+   "alias": [
+    "kirkissoye"
+   ],
+   "communes": [
+    5
+   ]
+  },
+  {
+   "nom": "Koira Kano",
+   "alias": [
+    "koira kano"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Koira Kano Nord",
+   "alias": [
+    "koira kano nord"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Koira Tegui",
+   "alias": [
+    "koira tegui"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Kombo",
+   "alias": [
+    "kombo"
+   ],
+   "communes": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "nom": "Koubia",
+   "alias": [
+    "koubia"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Lacouroussou",
+   "alias": [
+    "lacouroussou",
+    "lacroussou"
+   ],
+   "communes": [
+    3,
+    4
+   ]
+  },
+  {
+   "nom": "Lamorde",
+   "alias": [
+    "lamorde"
+   ],
+   "communes": [
+    5
+   ]
+  },
+  {
+   "nom": "Lazaret",
+   "alias": [
+    "lazaret",
+    "lazeret"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Liberté",
+   "alias": [
+    "liberte"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Losso Goungou",
+   "alias": [
+    "losso goungou"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Madina",
+   "alias": [
+    "madina"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Madina 3",
+   "alias": [
+    "madina 3"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Maison Économique",
+   "alias": [
+    "maison economique"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Niamey 2000",
+   "alias": [
+    "niamey 2000"
+   ],
+   "communes": [
+    4
+   ]
+  },
+  {
+   "nom": "Nordire",
+   "alias": [
+    "nodire",
+    "nordire"
+   ],
+   "communes": [
+    5
+   ]
+  },
+  {
+   "nom": "Nouveau Marché",
+   "alias": [
+    "nouveau marche"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Plateau",
+   "alias": [
+    "plateau"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Poudrière",
+   "alias": [
+    "poudriere"
+   ],
+   "communes": [
+    2,
+    3
+   ]
+  },
+  {
+   "nom": "Recasement",
+   "alias": [
+    "recasement"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Référence",
+   "alias": [
+    "hopital de reference",
+    "hopital de references",
+    "reference",
+    "references"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Route Filingué",
+   "alias": [
+    "route filingue"
+   ],
+   "communes": [
+    4
+   ]
+  },
+  {
+   "nom": "Route Oullam",
+   "alias": [
+    "route ouallam",
+    "route oullam"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Ryad",
+   "alias": [
+    "riyad",
+    "ryad"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Saga",
+   "alias": [
+    "saga"
+   ],
+   "communes": [
+    3,
+    5
+   ]
+  },
+  {
+   "nom": "Saguia",
+   "alias": [
+    "saguia"
+   ],
+   "communes": [
+    5
+   ]
+  },
+  {
+   "nom": "SONUCI",
+   "alias": [
+    "sonuci"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Talladjé",
+   "alias": [
+    "talladje"
+   ],
+   "communes": [
+    4
+   ]
+  },
+  {
+   "nom": "Tawey Tawey",
+   "alias": [
+    "tawey tawey"
+   ],
+   "communes": [
+    2
+   ]
+  },
+  {
+   "nom": "Tchangarey",
+   "alias": [
+    "tchangarey"
+   ],
+   "communes": [
+    1
+   ]
+  },
+  {
+   "nom": "Ténéré",
+   "alias": [
+    "tenere"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Terminus",
+   "alias": [
+    "terminus"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Tourakou",
+   "alias": [
+    "tourakou"
+   ],
+   "communes": [
+    1,
+    2
+   ]
+  },
+  {
+   "nom": "Wadata",
+   "alias": [
+    "wadata"
+   ],
+   "communes": [
+    3
+   ]
+  },
+  {
+   "nom": "Yantala",
+   "alias": [
+    "yantala"
+   ],
+   "communes": [
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,799 @@
+{
+  "name": "projects/pharma-niamey/databases/(default)/documents/groupes/groupe_04",
+  "fields": {
+    "nom": {
+      "stringValue": "Groupe 04"
+    },
+    "pharmacies": {
+      "arrayValue": {
+        "values": [
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie ALHERI TCHANGAREY"
+                },
+                "Téléphone": {
+                  "stringValue": "96294979"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "TCHANGAREY"
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "KOIRA TEGUI"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie IMANE"
+                },
+                "Téléphone": {
+                  "stringValue": "92188742"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "CITÉ CHINOISE"
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie SAHEL"
+                },
+                "Téléphone": {
+                  "stringValue": "70706041"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "BOBIEL"
+                },
+                "Téléphone": {
+                  "stringValue": "91253862"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie SAID"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "BOBIEL"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie ABDOUL-KARIM"
+                },
+                "Téléphone": {
+                  "stringValue": "96850185"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "Téléphone": {
+                  "stringValue": "80059798"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie SONUCI KOUBIA"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "quartier": {
+                  "stringValue": "SONUCI"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "YANTALA"
+                },
+                "Téléphone": {
+                  "stringValue": "20350450"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie ROUTE TILLABERY"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "RECASEMENT"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie 2eme FORAGE"
+                },
+                "Téléphone": {
+                  "stringValue": "20752790"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "Téléphone": {
+                  "stringValue": "20724199"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie POINT D"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "quartier": {
+                  "stringValue": "PLATEAU"
+                },
+                "est_ouverte_24h": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie KÂ-TCHOUNE"
+                },
+                "Téléphone": {
+                  "stringValue": "91142414"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "CITE AIRTEL"
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie KASSEY"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "I"
+                },
+                "quartier": {
+                  "stringValue": "FERRAILLE"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "commune": {
+                  "stringValue": "I"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "BOBIEL"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie DAMBINA"
+                },
+                "Téléphone": {
+                  "stringValue": "81851255"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "LAZERET"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "II"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie ZAM-ZAM"
+                },
+                "Téléphone ": {
+                  "stringValue": "80949909"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "Téléphone": {
+                  "stringValue": "99292824"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie ESPOIR"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "II"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "BANIZOUMBOU 2"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "CITE DU PROGRES"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "commune": {
+                  "stringValue": "II"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie NIIMA "
+                },
+                "Téléphone": {
+                  "stringValue": "82812907"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie COLLÈGE LAKO"
+                },
+                "Téléphone": {
+                  "stringValue": "20733377"
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "BOUKOKI"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie COMPLEXE "
+                },
+                "Téléphone": {
+                  "stringValue": "20741414"
+                },
+                "quartier": {
+                  "stringValue": "HAINI HABOU"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "POUDRIERE"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie OUA"
+                },
+                "Téléphone": {
+                  "stringValue": "20743146"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie NOUVEAU MARCHÉ "
+                },
+                "Téléphone": {
+                  "stringValue": "20741481"
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "NOUVEAU MARCHÉ"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "KOMBO"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "Téléphone": {
+                  "stringValue": "20735454"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie REPUBLIQUE"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "commune": {
+                  "stringValue": "III"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "LACROUSSOU"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "nom": {
+                  "stringValue": "Pharmacie PATIENCE"
+                },
+                "Téléphone": {
+                  "stringValue": "97287275"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "Téléphone": {
+                  "stringValue": "90108610"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie TERMINUS"
+                },
+                "quartier": {
+                  "stringValue": "TERMINUS"
+                },
+                "est-ouverte_24h": {
+                  "booleanValue": false
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "quartier": {
+                  "stringValue": "BANIFONDU"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "III"
+                },
+                "Téléphone": {
+                  "stringValue": "90108610"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie TARAN"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie CITÉ ASECNA"
+                },
+                "Téléphone": {
+                  "stringValue": "96993501"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "CITE ASECNA"
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie ROUTE FILINGUÉ"
+                },
+                "Téléphone": {
+                  "stringValue": "23903730"
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "quartier": {
+                  "stringValue": "ROUTE FILINGUÉ"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie TALLADJÉ EST"
+                },
+                "Téléphone": {
+                  "stringValue": "92424692"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "TALLADJÉ"
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "Pharmacie AR RAHMA"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "NIAMEY 2000"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "IV"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "NIAMEY 2000"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie MARIAM"
+                },
+                "Téléphone": {
+                  "stringValue": "907859"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "GAMKALEY"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "IV"
+                },
+                "Téléphone": {
+                  "stringValue": "82843496"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie FLEUVE NIGER"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "HAROBANDA"
+                },
+                "commune ": {
+                  "stringValue": "V"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "nom": {
+                  "stringValue": "Pharmacie HAROBANDA"
+                },
+                "Téléphone": {
+                  "stringValue": "91268719"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "Téléphone": {
+                  "stringValue": "20317901"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie ROUTE TORODI"
+                },
+                "quartier": {
+                  "stringValue": "HAROBANDA"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "V"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "Téléphone": {
+                  "stringValue": "91268718"
+                },
+                "nom": {
+                  "stringValue": "Pharmacie AMANA GAWAYE"
+                },
+                "map_url": {
+                  "stringValue": ""
+                },
+                "commune": {
+                  "stringValue": "V"
+                },
+                "quartier": {
+                  "stringValue": "GAWAYE"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "nom": {
+                  "stringValue": "GALABI"
+                },
+                "Téléphone": {
+                  "stringValue": "96484545"
+                },
+                "est_ouverte_24h": {
+                  "booleanValue": false
+                },
+                "quartier": {
+                  "stringValue": "SAGUIA"
+                },
+                "commune": {
+                  "stringValue": "V"
+                },
+                "map_url": {
+                  "stringValue": ""
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "createTime": "2026-02-20T16:34:36.077355Z",
+  "updateTime": "2026-03-19T00:13:56.371540Z"
+}

@@ -1,0 +1,1344 @@
+{
+ "groupes_groupe_01": [
+  {
+   "est_ouverte_24": false,
+   "quartier": "Plateau",
+   "Commune": "Niamey I",
+   "nom": "Pharmacie Nouvelle",
+   "map_url": ""
+  },
+  {
+   " Commune": "Niamey I",
+   "est_ouverte_24h": false,
+   "Téléphone": "",
+   "quartier": "Grand Marché",
+   "map_url": "",
+   "nom": "Pharmacie Populaire\n     "
+  },
+  {
+   "est_ouverte_24h": false,
+   " map_url": "",
+   "Téléphone": "",
+   "quartier": "Askia",
+   "nom": "Pharmacie Askia\n      ",
+   "Commune": "Niamey II"
+  },
+  {
+   "map_url": "",
+   "nom": "Pharmacie Ténéré\n     ",
+   "Commune": "Niamey III",
+   "est_ouverte_24h": "",
+   "Téléphone": "",
+   "quartier": "Ténéré"
+  },
+  {
+   "quartier": "Lacouroussou",
+   "est_ouverte_24h": false,
+   "Téléphone": "",
+   "Commune": "Niamey IV",
+   "nom": "Pharmacie Lacouroussou\n      ",
+   "map_url": ""
+  },
+  {
+   "Téléphone": "",
+   "est_ouverte_24h": false,
+   " map_url": "",
+   "quartier": "Dar Es Salam",
+   "nom": "Pharmacie Dar Es Salam",
+   "Commune": "Niamey V"
+  },
+  {
+   "quartier": "FRANCOPHONIE",
+   "Téléphone": "95840078",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie AS SAMAD",
+   "commune": "I",
+   "map_url": ""
+  },
+  {
+   "map_url": "",
+   "commune": "I",
+   "nom": "Pharmacie KARMA",
+   "est_ouverte_24h": false,
+   "Téléphone": "97363308",
+   "quartier": "REFERENCE"
+  },
+  {
+   "nom": "Pharmacie GOROUAL",
+   "commune": "I",
+   "map_url": "",
+   "quartier": "BOBIEL",
+   "est_ouverte_24h": false,
+   "Téléphone": "96337176"
+  },
+  {
+   "nom": "Pharmacie FASSA",
+   "commune": "I",
+   "map_url": "",
+   "quartier": "SONUCI",
+   "Téléphone": "91741271",
+   "est_ouverte_24h": false
+  },
+  {
+   "commune": "I",
+   "map_url": "",
+   "nom": "Pharmacie GOBI",
+   "Téléphone": "80063126",
+   "est_ouverte_24h": false,
+   "quartier": "KOIRA KANO"
+  },
+  {
+   "map_url": "",
+   "commune": "I",
+   "nom": "Pharmacie PLATEAU 2",
+   "Téléphone": "80065415",
+   "est_ouverte_24h": false,
+   "quartier": "PLATEAU"
+  },
+  {
+   "quartier": "PLATEAU",
+   "est_ouverte_24h": false,
+   "Téléphone": "20722777",
+   "nom": "Pharmacie CHÂTEAU 1",
+   "map_url": "",
+   "commune": "I"
+  },
+  {
+   "quartier": "KOUBIA",
+   "Téléphone": "20736858",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie 7 THÉRAPIE ",
+   "commune": "I",
+   "map_url": ""
+  },
+  {
+   "quartier": "YANTALA",
+   "est_ouverte_24h": false,
+   "Téléphone": "20755300",
+   "nom": "Pharmacie DES CAMPS",
+   "map_url": "",
+   "commune": "I"
+  },
+  {
+   "est_ouverte_24h": false,
+   "Téléphone": "91249796",
+   "quartier": "DAR ES SALAM",
+   "map_url": "",
+   "commune": "I",
+   "nom": "Pharmacie SABO "
+  },
+  {
+   "quartier": "BOUKOKI",
+   "est_ouverte_24h": false,
+   "Téléphone": "21315904",
+   "nom": "Pharmacie ASKIA",
+   "map_url": "",
+   "commune": "I"
+  },
+  {
+   "nom": "Pharmacie GAPTCHI",
+   "map_url": "",
+   "commune": "I",
+   "quartier": "BOBIEL",
+   "est_ouverte_24h": false,
+   "Téléphone": "90096656"
+  },
+  {
+   "est_ouverte_24h": false,
+   "Téléphone": "91910429",
+   "quartier": "KALLEY-PLATEAU",
+   "map_url": "",
+   "commune": "I",
+   "nom": "Pharmacie CHATEAU BI"
+  },
+  {
+   "quartier": " CITÉ CAISSE",
+   "Téléphone": "90194537",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie CITÉ CAISSE",
+   "commune": "II",
+   "map_url": ""
+  },
+  {
+   "quartier": "LAZARET",
+   "est_ouverte_24h": false,
+   "Téléphone": "92191396",
+   "nom": "Pharmacie MUTUALISE",
+   "map_url": "",
+   "commune": "II"
+  },
+  {
+   "commune": "II",
+   "map_url": "",
+   "nom": "Pharmacie LE REMÈDE",
+   "est_ouverte_24h": false,
+   "Téléphone": "80065351",
+   "quartier": "BANIFANDOU 2"
+  },
+  {
+   "map_url": "",
+   "commune": "III",
+   "nom": "Pharmacie GRAND MARCHÉ",
+   "est_ouverte_24h": false,
+   "Téléphone": "75039825",
+   "quartier": "GRAND MARCHÉ"
+  },
+  {
+   "nom": "Pharmacie DAN GAO",
+   "map_url": "",
+   "commune": "III",
+   "quartier": "DAN GAO",
+   "est_ouverte_24h": false,
+   "Téléphone": "20740336"
+  },
+  {
+   "est_ouverte_24h": false,
+   "quartier": "WADATA",
+   "commune": "III",
+   "map_url": "",
+   "nom": "Pharmacie AÏR "
+  },
+  {
+   "quartier": "ANY KOIRA",
+   "est_ouverte_24h": false,
+   "Téléphone": "20735082",
+   "nom": "Pharmacie ANY KOIRA",
+   "map_url": "",
+   "commune": "III"
+  },
+  {
+   "quartier": "CITÉ FAYÇAL",
+   "est_ouverte_24h": false,
+   "Téléphone": "89148855",
+   "nom": "Pharmacie CITÉ FAYÇAL",
+   "map_url": "",
+   "commune": "III"
+  },
+  {
+   "est_ouverte_24h": false,
+   "Téléphone": "80072766",
+   "quartier": "ABIDJAN",
+   "map_url": "",
+   "commune": "III",
+   "nom": "Pharmacie NOUR"
+  },
+  {
+   "nom": "Pharmacie NASSARA",
+   "commune": "III",
+   "map_url": "",
+   "quartier": "POUDRIÈRE",
+   "est_ouverte_24h": false,
+   "Téléphone": "76272817"
+  },
+  {
+   "nom": "Pharmacie AL FORMA",
+   "commune": "IV",
+   "map_url": "",
+   "quartier": "NIAMEY 2000",
+   "est_ouverte_24h": false,
+   "Téléphone": "80066922"
+  },
+  {
+   "nom": "Pharmacie JURIYA",
+   "commune": "IV",
+   "map_url": "",
+   "quartier": "NIAMEY 2000",
+   "Téléphone": "93885769",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie TADJEJE",
+   "commune": "IV",
+   "map_url": "",
+   "quartier": "AÉROPORT",
+   "Téléphone": "80075393",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie AFZAL",
+   "map_url": "",
+   "commune": "IV",
+   "quartier": "GAMKALEY",
+   "Téléphone": "87875787",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie LAMORDE",
+   "commune": "V",
+   "map_url": "",
+   "quartier": "LAMORDE",
+   "Téléphone": "92198095",
+   "est_ouverte_24h": false
+  },
+  {
+   "map_url": "",
+   "commune": "V",
+   "nom": "Pharmacie KIRKISSOYE",
+   "Téléphone": "20315140",
+   "est_ouverte_24h": false,
+   "quartier": "KIRKISSOYE"
+  },
+  {
+   "nom": "Pharmacie RIVE DROITE",
+   "quartier": "HAROBANDA",
+   "commune": "V",
+   "Téléphone": "80816404",
+   "map_url": "",
+   "est_ouverte_24h": false
+  }
+ ],
+ "groupes_groupe_02": [
+  {
+   "map_url": "",
+   " Commune": "Niamey IV",
+   "quartier": "Talladjé",
+   "nom": "Pharmacie Talladjé\n      ",
+   "Téléphone": "",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie Saga\n      ",
+   "Téléphone": "",
+   "est_ouverte_24h": false,
+   "Commune": "Niamey V",
+   "quartier": "Saga",
+   "map_url": ""
+  },
+  {
+   "quartier": "KOIRA KANO NORD",
+   "map_url": "",
+   "commune": "I",
+   "Téléphone": "82183214",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie SIRA"
+  },
+  {
+   "commune": "I",
+   "map_url": "",
+   "quartier": "BOBIEL",
+   "nom": "Pharmacie BOBIEL",
+   "est_ouverte_24h": false,
+   "Téléphone": "80059789"
+  },
+  {
+   "est_ouverte_24h": false,
+   "Téléphone": "80075377",
+   "nom ": "Pharmacie CITÉ CHINOISE",
+   "map_url": "",
+   "commune": "I"
+  },
+  {
+   "quartier": "RECASEMENT",
+   "map_url": "",
+   "commune": "I",
+   "est_ouverte_24h": false,
+   "Téléphone": " 20350388",
+   "nom": "Pharmacie RECASEMENT"
+  },
+  {
+   "commune": "I",
+   "quartier": "RYAD",
+   "map_url": "",
+   "nom": "Pharmacie NIAMEY NYALA",
+   "Téléphone": "88010507",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie AVENIR",
+   "Téléphone": "20753869",
+   "est_ouverte_24h": false,
+   "commune": "I",
+   "quartier": "PLATEAU",
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie MOAGA LOSSO",
+   "Téléphone": "92198096",
+   "est_ouverte_24h": false,
+   "commune": "I",
+   "map_url": "",
+   "quartier": "LOSSO GOUNGOU"
+  },
+  {
+   "nom": "Pharmacie SALBAZ",
+   "Téléphone": "92703000",
+   "est_ouverte_24h": false,
+   "commune": "I",
+   "quartier": " TCHANGAREY",
+   "map_url": ""
+  },
+  {
+   "est_ouverte_24h": false,
+   "Téléphone": "88884888",
+   "nom": "Pharmacie ROUTE OUALLAM",
+   "map_url": "",
+   "quartier": "KOIRA TEGUI",
+   "commune": "I"
+  },
+  {
+   "commune": "I",
+   "map_url": "",
+   "quartier": "CITÉ SATU",
+   "nom": "Pharmacie SABARA BANGOU",
+   "Téléphone": "98021792",
+   "est_ouverte_24h": false
+  },
+  {
+   "map_url": "",
+   "Téléphone ": "77304270",
+   "quartier": "KOUBIA",
+   "commune": "I",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie MARHABA"
+  },
+  {
+   "commune": "I",
+   "map_url": "",
+   "quartier": "KOMBO",
+   "nom": "Pharmacie EL NASR",
+   "est_ouverte_24h": false,
+   "Téléphone": "89117400"
+  },
+  {
+   "nom": "Pharmacie CHOUKR-ALLAH",
+   "Téléphone": "90020480",
+   "est_ouverte_24h": false,
+   "commune": "I",
+   "map_url": "",
+   "quartier": "BOBIEL"
+  },
+  {
+   "quartier": "PLATEAU",
+   "map_url": "",
+   "commune": "I",
+   "est_ouverte_24": false,
+   "Téléphone": "20351818",
+   "nom": "Pharmacie 3 AOÛT"
+  },
+  {
+   "map_url": "",
+   "quartier": "PLATEAU",
+   "commune": "I",
+   "est_ouverte_24h": false,
+   "Téléphone": "88538341",
+   "nom": "RIDWANE"
+  },
+  {
+   "nom": "Pharmacie ZANA",
+   "est_ouverte_24h": false,
+   "Téléphone": "91145837",
+   "commune": "I",
+   "map_url": "",
+   "quartier": "BANIFONDOU"
+  },
+  {
+   "est_ouverte_24h": false,
+   "Téléphone": "21887968",
+   "nom": "Pharmacie CENTRE AÉRÉ ",
+   "map_url": "",
+   "quartier": "BOBIEL",
+   "commune": "I"
+  },
+  {
+   "map_url": "",
+   "quartier": "POUDRIÈRE",
+   "commune": "II",
+   "est_ouverte_24h": false,
+   "Téléphone": "93226464",
+   "nom": "Pharmacie ARÈNES"
+  },
+  {
+   "Téléphone ": "21887968",
+   "quartier": "BANIFONDOU",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie CITÉ BCEAO"
+  },
+  {
+   "nom": "Pharmacie LAZARET",
+   "est_ouverte_24h": false,
+   "Téléphone": "90583776",
+   "commune": "II",
+   "quartier": "LAZARET",
+   "map_url": ""
+  },
+  {
+   "Téléphone": "20736790",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie DEYZEIBON",
+   "map_url": "",
+   "quartier": "DEYZEIBON",
+   "commune": "II"
+  },
+  {
+   "commune": "II",
+   "map_url": "",
+   "quartier": "BOUKOKI",
+   "nom": "Pharmacie AREWA",
+   "Téléphone": "2073505",
+   "est_ouverte_24h": false
+  },
+  {
+   "commune": "II",
+   "map_url": "",
+   "quartier": "TOURAKOU",
+   "nom": "Pharmacie TOURAKOU",
+   "Téléphone": "80085451",
+   "est_ouverte_24h": false
+  },
+  {
+   "map_url": "",
+   "quartier": "BANIZOUMBOU",
+   "commune": "II",
+   "Téléphone": "96242504",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie KALLEY 100M"
+  },
+  {
+   "nom": "Pharmacie LAWANERAME",
+   "est_ouverte_24h": false,
+   "Téléphone": "98489220",
+   "commune": "II",
+   "quartier": "BOUKOKI",
+   "map_url": ""
+  },
+  {
+   "quartier": "KALLEY SUD",
+   "map_url": "",
+   "commune": "III",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie TEMPLE"
+  },
+  {
+   "est_ouverte_24h": false,
+   "Téléphone": "20741818",
+   "nom": "Pharmacie CARREFOUR 6EME",
+   "map_url": "",
+   "quartier": "NOUVEAU MARCHÉ",
+   "commune": "III"
+  },
+  {
+   "nom": "Pharmacie DOM",
+   "Téléphone": "80076691",
+   "est_ouverte_24h": false,
+   "commune": "III",
+   "quartier": "KALLEY-NORD",
+   "map_url": ""
+  },
+  {
+   "commune": "IV",
+   "quartier": "BASSORA",
+   "map_url": "",
+   "nom": "Pharmacie DENDI",
+   "Téléphone": "89148882",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie NIAMEY 2000",
+   "Téléphone": "91249798",
+   "est_ouverte_24h": false,
+   "commune": "IV",
+   "quartier": "NIAMEY 2000",
+   "map_url": ""
+  },
+  {
+   "commune": "IV",
+   "map_url": "",
+   "quartier": "AÉROPORT",
+   "nom": "Pharmacie AÉROPORT ",
+   "est_ouverte_24h": false
+  },
+  {
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie POSTE",
+   "quartier": "NIAMEY 2000",
+   "map_url": "",
+   "commune": "IV"
+  },
+  {
+   "quartier": "TALLADJÉ",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "92807623",
+   "commmune": "IV",
+   "nom": "Pharmacie ESCADRILLE"
+  },
+  {
+   "Téléphone": "96620369",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie CITÉ BAKABE",
+   "quartier": "AÉROPORT",
+   "map_url": "",
+   "commune": "IV"
+  },
+  {
+   "nom": "Pharmacie POPULAIRE TALLADJÉ",
+   "est_ouverte_24h": false,
+   "Téléphone": "99180176",
+   "commune": "IV",
+   "quartier": "TALLADJÉ",
+   "map_url": ""
+  },
+  {
+   "commune": "V",
+   "quartier": "HAROBANDA",
+   "map_url": "",
+   "nom": "Pharmacie HAROBANDA",
+   "Téléphone": "91268719",
+   "est_ouverte_24h": false
+  },
+  {
+   "map_url": "",
+   "quartier": " HAROBANDA",
+   "commune": "V",
+   "est_ouverte_24h": false,
+   "Téléphone": "20317907",
+   "nom": "Pharmacie ROUTE TORODI"
+  },
+  {
+   "nom": "Pharmacie AMANA GAWAYE",
+   "est_ouverte_24h": false,
+   "Téléphone": "91268718",
+   "commune": "V",
+   "quartier": "GAWAYE",
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie GALABI",
+   "quartier": "SAGUIA",
+   "commune": "V",
+   "Téléphone": "96484545",
+   "map_url": "",
+   "est_ouverte_24h": false
+  }
+ ],
+ "groupes_groupe_03": [
+  {
+   "nom": "Pharmacie RAWDA",
+   "quartier": "RÉFERENCES ",
+   "commune": "I",
+   "Téléphone": "23023012",
+   "est_ouverte_24h": false,
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie DINE",
+   "commune": "I",
+   "quartier": "RYAD",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "Téléphone": "96182965"
+  },
+  {
+   "nom": "Pharmacie MALOU",
+   "commune": "I",
+   "quartier": "FRANCOPHONIE",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "20320273"
+  },
+  {
+   "Téléphone": "90583835",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "BOBIEL",
+   "commune": "I",
+   "nom": "Pharmacie ZARA"
+  },
+  {
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "Téléphone": "20752402",
+   "commune": "I",
+   "quartier": "CHÂTEAU 8",
+   "nom": "Pharmacie CHÂTEAU 8"
+  },
+  {
+   "Téléphone": "20752439",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "nom": "Pharmacie YANTALA",
+   "quartier": "YANTALA",
+   "commune": "I"
+  },
+  {
+   "Téléphone": "81001000",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "PLATEAU",
+   "commune": "I",
+   "nom": "Pharmacie CONCORDE"
+  },
+  {
+   "nom": "Pharmacie MALI BÉRO ",
+   "quartier": "PLATEAU",
+   "commune": "I",
+   "Téléphone": "90583801",
+   "est_ouverte_24h": false,
+   "map_url": ""
+  },
+  {
+   "Téléphone": "89666995",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "ROUTE OULLAM",
+   "commune": "I",
+   "nom": "Pharmacie RAYAL"
+  },
+  {
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "98946282",
+   "commune": "I",
+   "quartier": "TOURAKOU",
+   "nom": "Pharmacie BELLE VUE"
+  },
+  {
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "80065328",
+   "nom": "Pharmacie GOUDEL",
+   "commune": "I",
+   "quartier": "GOUDEL"
+  },
+  {
+   "Téléphone": "80065416",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "TAWEY TAWEY",
+   "commune": "II",
+   "nom": "Pharmacie AL AFIYA"
+  },
+  {
+   "Téléphone": "92199639",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "LAZARET",
+   "commune": "II",
+   "nom": "Pharmacie BOUMI"
+  },
+  {
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "Téléphone": "81999906",
+   "commune": "II",
+   "quartier": "BOBIEL",
+   "nom": "Pharmacie TAWHID"
+  },
+  {
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "90194526",
+   "commune": "II",
+   "quartier": "COURONNE NORD",
+   "nom": "Pharmacie COURONNE NORD"
+  },
+  {
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "Téléphone": "20741914",
+   "commune": "II",
+   "quartier": "COLLÈGE MARIAMA",
+   "nom": "Pharmacie COLLÈGE MARIAMA"
+  },
+  {
+   "quartier": "LIBERTÉ",
+   "est_ouverte": false,
+   "commune": "II",
+   "nom": "Pharmacie MOSSI",
+   "Téléphone": "76070708",
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie DE LA NATION",
+   "quartier": "KOMBO",
+   "commune": "II",
+   "Téléphone": "93941782",
+   "est_ouverte_24h": false,
+   "map_url": ""
+  },
+  {
+   "quartier": "WADATA",
+   "commune": "III",
+   "nom": "Pharmacie WADATA",
+   "Téléphone": "20742214",
+   "map_url": "",
+   "est_ouverte_24h": false
+  },
+  {
+   "Téléphone": "20330506",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie INDÉPENDANCE",
+   "quartier": "BALAFON",
+   "commune": "III"
+  },
+  {
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "20742898",
+   "nom": "Pharmacie TÉNÉRÉ",
+   "commune": "III",
+   "quartier": "NOUVEAU MARCHÉ"
+  },
+  {
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "Téléphone": "80075380",
+   "nom": "Pharmacie BANIFANDOU",
+   "commune": "III",
+   "quartier": "MADINA 3"
+  },
+  {
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "Téléphone": "89388207",
+   "nom": "Pharmacie CITE PROGRES",
+   "commune": "III",
+   "quartier": "KALLEY PLATEAU"
+  },
+  {
+   "Téléphone": "91010184",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "quartier": "NIAMEY 2000",
+   "commune": "IV",
+   "nom": "Pharmacie AR RAHMA"
+  },
+  {
+   "Téléphone": "90785920",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "quartier": "NIAMEY 2000",
+   "commune": "IV",
+   "nom": "Pharmacie MARIAM"
+  },
+  {
+   "Téléphone": "20340349",
+   "map_url": "",
+   "est_ouverte_24h": "",
+   "nom": "Pharmacie AÉROPORT ",
+   "quartier": "AÉROPORT",
+   "commune": "IV"
+  },
+  {
+   "commune": "IV",
+   "quartier": "GAMKALLEY",
+   "nom": "Pharmacie GAMKALLEY",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "Téléphone": "20337886"
+  },
+  {
+   "Téléphone": "90899546",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "quartier": "TALLADJÉ",
+   "commune": "IV",
+   "nom": "Pharmacie ADOUA"
+  },
+  {
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "20315120",
+   "nom": "Pharmacie LIPTAKO",
+   "commune": "IV",
+   "quartier": "HAROBANDA"
+  },
+  {
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "Téléphone": "80960093",
+   "nom": "Pharmacie SAGUIA",
+   "commune": "V",
+   "quartier": "SAGUIA"
+  },
+  {
+   "Téléphone": "80072773",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "NORDIRE",
+   "commune": "V",
+   "nom": "Pharmacie NORDIRE"
+  }
+ ],
+ "groupes_groupe_04": [
+  {
+   "nom": "Pharmacie ALHERI TCHANGAREY",
+   "Téléphone": "96294979",
+   "est_ouverte_24h": false,
+   "quartier": "TCHANGAREY",
+   "commune": "I",
+   "map_url": ""
+  },
+  {
+   "quartier": "KOIRA TEGUI",
+   "est_ouverte_24h": false,
+   "commune": "I",
+   "map_url": "",
+   "nom": "Pharmacie IMANE",
+   "Téléphone": "92188742"
+  },
+  {
+   "est_ouverte_24h": false,
+   "quartier": "CITÉ CHINOISE",
+   "commune": "I",
+   "map_url": "",
+   "nom": "Pharmacie SAHEL",
+   "Téléphone": "70706041"
+  },
+  {
+   "map_url": "",
+   "commune": "I",
+   "est_ouverte_24h": false,
+   "quartier": "BOBIEL",
+   "Téléphone": "91253862",
+   "nom": "Pharmacie SAID"
+  },
+  {
+   "commune": "I",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "BOBIEL",
+   "nom": "Pharmacie ABDOUL-KARIM",
+   "Téléphone": "96850185"
+  },
+  {
+   "Téléphone": "80059798",
+   "nom": "Pharmacie SONUCI KOUBIA",
+   "map_url": "",
+   "commune": "I",
+   "quartier": "SONUCI",
+   "est_ouverte_24h": false
+  },
+  {
+   "map_url": "",
+   "commune": "I",
+   "est_ouverte_24h": false,
+   "quartier": "YANTALA",
+   "Téléphone": "20350450",
+   "nom": "Pharmacie ROUTE TILLABERY"
+  },
+  {
+   "commune": "I",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "RECASEMENT",
+   "nom": "Pharmacie 2eme FORAGE",
+   "Téléphone": "20752790"
+  },
+  {
+   "Téléphone": "20724199",
+   "nom": "Pharmacie POINT D",
+   "map_url": "",
+   "commune": "I",
+   "quartier": "PLATEAU",
+   "est_ouverte_24h": ""
+  },
+  {
+   "nom": "Pharmacie KÂ-TCHOUNE",
+   "Téléphone": "91142414",
+   "est_ouverte_24h": false,
+   "quartier": "CITE AIRTEL",
+   "commune": "I",
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie KASSEY",
+   "map_url": "",
+   "commune": "I",
+   "quartier": "FERRAILLE",
+   "est_ouverte_24h": false
+  },
+  {
+   "commune": "I",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "BOBIEL",
+   "nom": "Pharmacie DAMBINA",
+   "Téléphone": "81851255"
+  },
+  {
+   "est_ouverte_24h": false,
+   "quartier": "LAZERET",
+   "map_url": "",
+   "commune": "II",
+   "nom": "Pharmacie ZAM-ZAM",
+   "Téléphone ": "80949909"
+  },
+  {
+   "Téléphone": "99292824",
+   "nom": "Pharmacie ESPOIR",
+   "map_url": "",
+   "commune": "II",
+   "est_ouverte_24h": false,
+   "quartier": "BANIZOUMBOU 2"
+  },
+  {
+   "quartier": "CITE DU PROGRES",
+   "est_ouverte_24h": false,
+   "commune": "II",
+   "map_url": "",
+   "nom": "Pharmacie NIIMA ",
+   "Téléphone": "82812907"
+  },
+  {
+   "nom": "Pharmacie COLLÈGE LAKO",
+   "Téléphone": "20733377",
+   "commune": "III",
+   "map_url": "",
+   "quartier": "BOUKOKI",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie COMPLEXE ",
+   "Téléphone": "20741414",
+   "quartier": "HAINI HABOU",
+   "est_ouverte_24h": false,
+   "commune": "III",
+   "map_url": ""
+  },
+  {
+   "quartier": "POUDRIERE",
+   "est_ouverte_24h": false,
+   "commune": "III",
+   "map_url": "",
+   "nom": "Pharmacie OUA",
+   "Téléphone": "20743146"
+  },
+  {
+   "nom": "Pharmacie NOUVEAU MARCHÉ ",
+   "Téléphone": "20741481",
+   "commune": "III",
+   "map_url": "",
+   "est_ouverte_24h": false,
+   "quartier": "NOUVEAU MARCHÉ"
+  },
+  {
+   "est_ouverte_24h": false,
+   "quartier": "KOMBO",
+   "map_url": "",
+   "commune": "III",
+   "Téléphone": "20735454",
+   "nom": "Pharmacie REPUBLIQUE"
+  },
+  {
+   "commune": "III",
+   "map_url": "",
+   "quartier": "LACROUSSOU",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie PATIENCE",
+   "Téléphone": "97287275"
+  },
+  {
+   "Téléphone": "90108610",
+   "nom": "Pharmacie TERMINUS",
+   "quartier": "TERMINUS",
+   "est-ouverte_24h": false,
+   "map_url": "",
+   "commune": "III"
+  },
+  {
+   "quartier": "BANIFONDU",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "commune": "III",
+   "Téléphone": "90108610",
+   "nom": "Pharmacie TARAN"
+  },
+  {
+   "nom": "Pharmacie CITÉ ASECNA",
+   "Téléphone": "96993501",
+   "est_ouverte_24h": false,
+   "quartier": "CITE ASECNA",
+   "commune": "IV",
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie ROUTE FILINGUÉ",
+   "Téléphone": "23903730",
+   "commune": "IV",
+   "map_url": "",
+   "quartier": "ROUTE FILINGUÉ",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "Pharmacie TALLADJÉ EST",
+   "Téléphone": "92424692",
+   "est_ouverte_24h": false,
+   "quartier": "TALLADJÉ",
+   "commune": "IV",
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie AR RAHMA",
+   "est_ouverte_24h": false,
+   "quartier": "NIAMEY 2000",
+   "map_url": "",
+   "commune": "IV"
+  },
+  {
+   "est_ouverte_24h": false,
+   "quartier": "NIAMEY 2000",
+   "map_url": "",
+   "nom": "Pharmacie MARIAM",
+   "Téléphone": "907859"
+  },
+  {
+   "est_ouverte_24h": false,
+   "quartier": "GAMKALEY",
+   "map_url": "",
+   "commune": "IV",
+   "Téléphone": "82843496",
+   "nom": "Pharmacie FLEUVE NIGER"
+  },
+  {
+   "est_ouverte_24h": false,
+   "quartier": "HAROBANDA",
+   "commune ": "V",
+   "map_url": "",
+   "nom": "Pharmacie HAROBANDA",
+   "Téléphone": "91268719"
+  },
+  {
+   "Téléphone": "20317901",
+   "nom": "Pharmacie ROUTE TORODI",
+   "quartier": "HAROBANDA",
+   "est_ouverte_24h": false,
+   "map_url": "",
+   "commune": "V"
+  },
+  {
+   "Téléphone": "91268718",
+   "nom": "Pharmacie AMANA GAWAYE",
+   "map_url": "",
+   "commune": "V",
+   "quartier": "GAWAYE",
+   "est_ouverte_24h": false
+  },
+  {
+   "nom": "GALABI",
+   "Téléphone": "96484545",
+   "est_ouverte_24h": false,
+   "quartier": "SAGUIA",
+   "commune": "V",
+   "map_url": ""
+  }
+ ],
+ "groupes_groupe_05": [
+  {
+   "quartier": "Recasement",
+   "map_url": "",
+   "Commune": "I",
+   "Téléphone": "80949909",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie Amina"
+  },
+  {
+   "nom": "Pharmacie AS'SALAM\n    ",
+   "est_ouverte_24h": false,
+   "Commune": "I",
+   "Téléphone": "80061060",
+   "quartier": "GADAFAWA",
+   "map_url": ""
+  },
+  {
+   "quartier": "CITÉ RENAISSANCE ",
+   "map_url": "",
+   "Téléphone": "84962187",
+   "Commune": "I",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie CITÉ RENNAISSANCE"
+  },
+  {
+   "nom": "Pharmacie SAYE",
+   "est_ouverte_24h": false,
+   "Téléphone": "20352264",
+   "Commune": "I",
+   "map_url": "",
+   "quartier": "GOUDEL"
+  },
+  {
+   "Téléphone": "20322030",
+   "Commune": "|",
+   "map_url": "",
+   "quartier": "FRANCOPHONIE",
+   "nom": "Pharmacie FRANCOPHONIE\n ",
+   "est_ouverte_24h": false
+  },
+  {
+   "est_ouverte_24h": false,
+   "commune": "I",
+   "nom": "PHARMACIE REFERENCES",
+   "map_url": "",
+   "quartier": "HÔPITAL DE REFERENCES",
+   "Téléphone": "20352264"
+  },
+  {
+   "map_url": "",
+   "Téléphone": "92021515",
+   "quartie": "BOBIEL",
+   "est_ouvert_24h": false,
+   "nom": "Pharmacie LES JUMELLES",
+   "commune": "|"
+  },
+  {
+   "commune": "I",
+   "nom": "Pharmacie ROND POINT",
+   "est_ouverte_24h": "",
+   "Téléphone": "20734283",
+   "map_url": "",
+   "quartier": "PLATEAU"
+  },
+  {
+   "map_url": "",
+   "quartier": "BOBIEL",
+   "est_ouvert_24h": false,
+   "Téléphone": "80067825",
+   "commune": "I",
+   "nom": "Pharmacie SANTE PLUS"
+  },
+  {
+   "Téléphone": "80066429",
+   "map_url": "",
+   "quartier": "DAR ES SALAM",
+   "nom": "Pharmacie SOS",
+   "commune": "I",
+   "est_ouverte_24h": false
+  },
+  {
+   "Téléphone": "80686811",
+   "quartier": "RIYAD",
+   "map_url": "",
+   "commune": "I",
+   "nom": "Pharmacie CEG 25 ",
+   "est_ouverte_24h": false
+  },
+  {
+   "map_url": "",
+   "quartier": "ISSA-BERI",
+   "Téléphone": "95507970",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie VOGUE",
+   "commune": "I"
+  },
+  {
+   "est_ouverte_24h": false,
+   "commune": "II",
+   "nom": "Pharmacie KAWSAR",
+   "quartier": "CITE DEPUTÉS",
+   "map_url": "",
+   "Téléphone": "99124999"
+  },
+  {
+   "map_url": "",
+   "quartier": "BOUKOKI",
+   "Téléphone": "20739310",
+   "est_ouverte_24h": false,
+   "commune": "II",
+   "nom": "Pharmacie NOAH"
+  },
+  {
+   "Téléphone": "99197167",
+   "quartier": "BANIZOUMBOU 2",
+   "map_url": "",
+   "commune": "II",
+   "nom": "Pharmacie RENAISSANCE",
+   "est_ouverte_24h": false
+  },
+  {
+   "Téléphone": "20363670",
+   "map_url": "",
+   "quartier": "MADINA",
+   "commune": "III",
+   "nom": "Pharmacie BONKANEY",
+   "est_ouverte_24h": false
+  },
+  {
+   "map_url": "",
+   "quartier": "NOUVEAU MARCHÉ ",
+   "Téléphone": "20743369",
+   "est_ouverte_24h": false,
+   "commune": "III",
+   "nom": "Pharmacie ECOLE CANADA"
+  },
+  {
+   "map_url": "",
+   "quartier": "MAISON ÉCONOMIQUE",
+   "Téléphone": "20739051",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie MAISON ÉCONOMIQUE",
+   "commune": "|||"
+  },
+  {
+   "Téléphone": "80075402",
+   "quartier": "SAGA",
+   "map_url": "",
+   "nom": "Pharmacie SAGA",
+   "commune": "|||",
+   "est_ouverte_24h": false
+  },
+  {
+   "quartier": "CITE FAYÇAL",
+   "map_url": "",
+   "Téléphone": "80347978",
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie VOIE EXPRESS",
+   "commune": "|||"
+  },
+  {
+   "nom": "Pharmacie GRANDE MOSQUÉE",
+   "commune": "|||",
+   "est_ouverte_24h": false,
+   "Téléphone": "88883088",
+   "quartier": "KALLEY-EST",
+   "map_url": ""
+  },
+  {
+   "est_ouverte_24h": false,
+   "commune": "|V",
+   "nom": "Pharmacie BASSORA",
+   "quartier": "BASSORA",
+   "map_url": "",
+   "Téléphone": "90454446"
+  },
+  {
+   "est_ouverte_24h": false,
+   "nom": "Pharmacie RENOUVEAU",
+   "commune": "|V",
+   "quartier": "NIAMEY 2000",
+   "map_url": "",
+   "Téléphone": "80063127"
+  },
+  {
+   "nom": "Pharmacie JANGORZO",
+   "commune": "V",
+   "est_ouverte_24h": false,
+   "Téléphone": "20340468",
+   "quartier": "JANGORZO",
+   "map_url": ""
+  },
+  {
+   "nom": "Pharmacie LIPTAKO",
+   "commune": "V",
+   "est_ouverte_24h": false,
+   "Téléphone": "20315120",
+   "quartier": "HAROBANDA",
+   "map_url": ""
+  },
+  {
+   "est_ouverte_24h": false,
+   "commune": "V",
+   "nom": "Pharmacie SAGUIA",
+   "map_url": "",
+   "quartier": "SAGUIA"
+  },
+  {
+   "map_url": "",
+   "quartier": "NORDIRE",
+   "nom": "Pharmacie NODIRE",
+   "commune": "V",
+   "est_ouverte_24h": false
+  }
+ ]
+}

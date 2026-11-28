@@ -1,0 +1,34 @@
+{
+  "name": "projects/pharma-niamey/databases/(default)/documents/config/rotation",
+  "fields": {
+    "referenceGroupIndex": {
+      "integerValue": "0"
+    },
+    "cycleOrder": {
+      "arrayValue": {
+        "values": [
+          {
+            "integerValue": "1"
+          },
+          {
+            "integerValue": "2"
+          },
+          {
+            "integerValue": "3"
+          },
+          {
+            "integerValue": "4"
+          },
+          {
+            "integerValue": "5"
+          }
+        ]
+      }
+    },
+    "referenceDate": {
+      "timestampValue": "2026-02-21T12:00:00.153Z"
+    }
+  },
+  "createTime": "2026-02-20T13:35:13.513599Z",
+  "updateTime": "2026-02-20T13:35:13.513599Z"
+}
