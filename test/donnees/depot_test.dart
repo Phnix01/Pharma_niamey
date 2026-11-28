@@ -235,13 +235,14 @@ void main() {
 
   testWidgets('bascule automatique à la relève, sans réseau (C-20 CA1)', (tester) async {
     final horloge = HorlogeFixe(DateTime.utc(2026, 11, 28, 11, 59)); // 12 h 59 à Niamey
-    final depot = await tester.runAsync(() => DepotGarde.ouvrir(
-          horloge: horloge,
-          instantane: instantaneEmbarque(),
-          referentiel: referentielDeTest(),
-          demonstration: true,
-        ));
-    expect(depot!.gardeCourante.value.groupe, 5);
+    // Créé dans la zone du test (pas de runAsync) : sa minuterie suit l'horloge simulée de pump().
+    final depot = await DepotGarde.ouvrir(
+      horloge: horloge,
+      instantane: instantaneEmbarque(),
+      referentiel: referentielDeTest(),
+      demonstration: true,
+    );
+    expect(depot.gardeCourante.value.groupe, 5);
     horloge.avancer(const Duration(minutes: 1, seconds: 1));
     await tester.pump(const Duration(minutes: 1, seconds: 1));
     expect(depot.gardeCourante.value.groupe, 1);
