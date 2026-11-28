@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 
 import '../../donnees/heure_niamey.dart';
 import '../../etat/session.dart';
+import '../../notifications/notifications.dart';
 import '../../plateforme/appareil.dart';
 import '../../ui/entree.dart';
 import '../../ui/jetons.dart';
@@ -97,6 +98,7 @@ class _OuvertureState extends State<Ouverture> with SingleTickerProviderStateMix
     super.initState();
     _courante = this;
     Ouverture._enCours.value = true;
+    Notifications.ouverture.addListener(_surNotification);
     // Réponse attendue avant la fin de la tenue ; sinon, version complète (MOTION § 2.5).
     (widget.infosAppareil ?? Appareil.infos)().then((i) => _infos = i, onError: (_) {});
   }
@@ -150,7 +152,7 @@ class _OuvertureState extends State<Ouverture> with SingleTickerProviderStateMix
       _decisionPrise = true;
       final i = _infos;
       final scope = _scope;
-      if (scope?.session.ouvertDepuisNotification ?? false) {
+      if ((scope?.session.ouvertDepuisNotification ?? false) || Notifications.ouverture.value != null) {
         _basculer(VarianteOuverture.notification);
         return;
       }
@@ -188,6 +190,11 @@ class _OuvertureState extends State<Ouverture> with SingleTickerProviderStateMix
   void _accelerer() {
     if (_fini || !_ctl.isAnimating) return;
     _ctl.animateTo(1, duration: Storyboard.dureeAcceleration, curve: Curves.linear);
+  }
+
+  /// Le lot D publie l'ouverture depuis la notification dès qu'il la connaît (après la première image).
+  void _surNotification() {
+    if (Notifications.ouverture.value != null) _depuisNotification();
   }
 
   void _depuisNotification() {
@@ -244,6 +251,7 @@ class _OuvertureState extends State<Ouverture> with SingleTickerProviderStateMix
   void dispose() {
     if (identical(_courante, this)) _courante = null;
     Ouverture._enCours.value = false;
+    Notifications.ouverture.removeListener(_surNotification);
     _finMesure?.cancel();
     if (_mesure != null) SchedulerBinding.instance.removeTimingsCallback(_mesure!);
     _ctl.dispose();

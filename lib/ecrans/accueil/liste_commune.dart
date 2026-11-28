@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../actions/partage.dart';
+import '../../actions/signalement.dart';
 import '../../donnees/depot.dart';
 import '../../donnees/recherche.dart';
 import '../../ecrans/notifications/carte_proposition.dart';
@@ -73,8 +74,35 @@ List<ElementFeuille> lignesCommune(BuildContext context, List<Pharmacie> ps, {bo
       res.add(ElementFeuille(_ligne(context, p, separateur: !premiere), ligne: true));
       premiere = false;
     }
+    // C-06 CA3 : « Signaler le numéro », une fois pour la section (chaque fiche le propose aussi). Sans contact
+    // de signalement dans la configuration, aucune commande qui n'aboutirait pas (C-14 CA3).
+    if (signalementDisponible(context)) res.add(ElementFeuille(_signalerNumero(context, r.sansNumero)));
   }
   return res;
+}
+
+Widget _signalerNumero(BuildContext context, List<Pharmacie> sansNumero) {
+  final c = PnCouleurs.of(context);
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(PnEspace.e4, 0, PnEspace.marge, PnEspace.e8),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: () => signaler(
+          context,
+          pharmacie: sansNumero.length == 1 ? sansNumero.single : null,
+          motif: MotifSignalement.numeroManquant,
+        ),
+        icon: PnIcone.meta(PnIcones.signaler, couleur: c.encre),
+        label: Text(TextesAccueil.signalerNumeroManquant, style: PnTypo.metaDemiGras.copyWith(color: c.encre)),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(PnTaille.cible, PnTaille.cible),
+          splashFactory: NoSplash.splashFactory,
+          overlayColor: c.encre.withValues(alpha: 0.06),
+        ),
+      ),
+    ),
+  );
 }
 
 Widget _ligne(BuildContext context, Pharmacie p, {required bool separateur}) => LignePharmacie(

@@ -50,6 +50,7 @@ class ChampRecherche extends StatelessWidget {
         label: TextesAccueil.champRecherche,
         excludeSemantics: true,
         child: Material(
+          animationDuration: Duration.zero,
           color: c.papier,
           shape: forme,
           clipBehavior: Clip.antiAlias,

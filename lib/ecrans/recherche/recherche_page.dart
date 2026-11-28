@@ -265,6 +265,9 @@ class _LigneQuartier extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = PnCouleurs.of(context);
     final meta = TextesAccueil.blocQuartierMeta(quartier.commune, quartier.nombre);
+    final pile = MediaQuery.textScalerOf(context).scale(1) >= seuilPile;
+    final nom = Text(quartier.quartier, style: PnTypo.corps.copyWith(color: c.encre));
+    final effectif = Text(TextesCommuns.deGarde(quartier.nombre), style: PnTypo.meta.copyWith(color: c.encre2));
     return Semantics(
       button: true,
       label: '${quartier.quartier}, $meta',
@@ -281,9 +284,16 @@ class _LigneQuartier extends StatelessWidget {
             children: [
               PlaqueCommune(commune: quartier.commune, taille: TaillePlaque.petite),
               const SizedBox(width: PnEspace.e12),
-              Expanded(child: Text(quartier.quartier, style: PnTypo.corps.copyWith(color: c.encre))),
-              const SizedBox(width: PnEspace.e12),
-              Text(TextesCommuns.deGarde(quartier.nombre), style: PnTypo.meta.copyWith(color: c.encre2)),
+              // À 130 % et plus, l'effectif passe sous le nom : le nom ne se coupe jamais au milieu d'un mot.
+              Expanded(
+                child: pile
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [nom, effectif],
+                      )
+                    : nom,
+              ),
+              if (!pile) ...[const SizedBox(width: PnEspace.e12), effectif],
             ],
           ),
         ),

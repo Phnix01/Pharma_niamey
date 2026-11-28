@@ -7,6 +7,7 @@ import 'package:pharma_niamey/donnees/depot.dart';
 import 'package:pharma_niamey/ecrans/accueil/accueil_page.dart';
 import 'package:pharma_niamey/ui/composants/bouton_appeler.dart';
 import 'package:pharma_niamey/ui/composants/ligne_pharmacie.dart';
+import 'package:pharma_niamey/ui/entree.dart';
 import 'package:pharma_niamey/ui/schema/schema_niamey.dart';
 import 'package:pharma_niamey/ui/textes/textes.dart';
 
@@ -188,6 +189,54 @@ void main() {
           findsOneWidget);
     }
     poignee.dispose();
+    b.fermer();
+  });
+
+  testWidgets('TA-11 : entrée pendant l\'ouverture ; à entree = 1, rendu identique à l\'accueil sans ouverture',
+      (tester) async {
+    ecranDeReference(tester);
+    final b = await ouvrirBanc(tester, commune: Commune.c5);
+    final entree = AnimationController(vsync: const TestVSync(), duration: const Duration(milliseconds: 1200));
+    await tester.pumpWidget(application(b, accueil: EntreeAccueil(entree: entree, child: const AccueilPage())));
+    for (final v in [0.0, 0.25, 0.5, 0.65, 0.7, 0.8, 0.9, 1.0]) {
+      entree.value = v;
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 'entree = $v');
+    }
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('../goldens/accueil/retour_clair_100.png'));
+    entree.dispose();
+    b.fermer();
+  });
+
+  testWidgets('MOTION § 1.1 : réduire les animations, changer de commune ne lève rien et finit en 150 ms',
+      (tester) async {
+    ecranDeReference(tester);
+    final b = await ouvrirBanc(tester, commune: Commune.c5);
+    await tester.pumpWidget(application(b, reduire: true));
+    await tester.pump();
+    b.session.choisirCommune(Commune.c1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.text('Gaptchi'), findsOneWidget);
+    b.fermer();
+  });
+
+  testWidgets('MOTION § 3.9 : à la relève, la liste bascule seule (fondu), sans exception', (tester) async {
+    ecranDeReference(tester);
+    final b = await ouvrirBanc(tester, commune: Commune.c5);
+    await tester.pumpWidget(application(b));
+    await tester.pump();
+    expect(find.byType(BoutonAppeler), findsWidgets);
+    // Fin de la période confirmée : samedi 5 décembre, 8 h. Aucune période ensuite → programme inconnu.
+    horlogeTest.instant = DateTime.utc(2026, 12, 5, 7, 1);
+    addTearDown(() => horlogeTest.instant = DateTime.utc(2026, 11, 28, 20, 30));
+    b.depot.reevaluer();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text(TextesEtats.rienAAppeler), findsOneWidget);
+    expect(find.byType(BoutonAppeler), findsNothing);
     b.fermer();
   });
 

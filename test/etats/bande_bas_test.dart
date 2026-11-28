@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharma_niamey/donnees/depot.dart';
+import 'package:pharma_niamey/notifications/notifications.dart';
 import 'package:pharma_niamey/ui/composants/bande_bas.dart';
 import 'package:pharma_niamey/ui/format.dart';
 import 'package:pharma_niamey/ui/textes/textes.dart';
@@ -121,7 +122,38 @@ void main() {
     expect(find.text('valeur 3'), findsOneWidget);
   });
 
+  testWidgets('priorité affichée publiée (lot D, E-10 CA7)', (tester) async {
+    final banc = await preparerBanc(tester);
+    await tester.pumpWidget(banc.app(const _Page()));
+    expect(bande(tester).prioriteAffichee.value, isNull);
+    bande(tester).proposer(message(PrioriteBande.listeMiseAJour, 'Liste'));
+    await tester.pumpAndSettle();
+    expect(bande(tester).prioriteAffichee.value, PrioriteBande.listeMiseAJour);
+    bande(tester).proposer(message(PrioriteBande.pasDeReponse, 'Pas de réponse'));
+    expect(bande(tester).prioriteAffichee.value, PrioriteBande.pasDeReponse);
+    bande(tester).retirer(PrioriteBande.pasDeReponse);
+    bande(tester).retirer(PrioriteBande.listeMiseAJour);
+    await tester.pumpAndSettle();
+    expect(bande(tester).prioriteAffichee.value, isNull);
+  });
+
   group('messages du lot C', () {
+    testWidgets('E-09 CA3 : ouverture par la notification alors que la liste a changé', (tester) async {
+      final banc = await preparerBanc(tester, periodes: [periodeConfirmee()]);
+      await tester.pumpWidget(banc.app(const _Page()));
+      Notifications.ouverture.value = const DetailsLancement(listeChangee: true);
+      addTearDown(() => Notifications.ouverture.value = null);
+      await tester.pumpAndSettle();
+      expect(find.text(TextesNotification.listeChangee), findsOneWidget);
+      await tester.pump(dureeNouvelleGarde);
+      await tester.pumpAndSettle();
+      Notifications.ouverture.value = DetailsLancement(releve: DateTime.utc(2026, 11, 28, 12));
+      await tester.pumpAndSettle();
+      expect(find.text('Nouvelle garde depuis 13${insecable}h'), findsOneWidget);
+      await tester.pump(dureeNouvelleGarde);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('E-18 CA4 : « Nouvelle garde depuis 13 h » une seule fois par relève, retirée au défilement',
         (tester) async {
       final banc = await preparerBanc(tester, periodes: [

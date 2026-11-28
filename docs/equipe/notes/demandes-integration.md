@@ -48,3 +48,80 @@ Chaque intégrateur écrit ici, sous son nom, les changements indispensables dan
 - [ ] **Jeton manquant** : pas de couleur « Appeler pressé » sur le panneau. La variante `surPanneau` assombrit `appelClair` d'un voile `surAppelClair` à 12 % (couleur dérivée des jetons). Un jeton `appelClairPresse` serait plus propre.
 - [ ] **Espacement de 6 dp** : DESIGN § 6.4 place la petite plaque « à 6 dp » du texte, mais la grille (§ 2.3) n'a pas de 6. J'ai pris `PnEspace.e8`. À trancher par le lead design : ajouter `e6` ou garder 8.
 - [ ] **Libellé de commune (D-10)** : la phrase de rive (« Depuis les communes 1 à 4… ») écrit les numéros en chiffres arabes, dans `TextesFiche.traverser`. Si le fondateur choisit « Commune V », il faudra aussi changer cette ligne.
+
+## Intégrateur senior, lot C (ouverture, transitions, états) · 28/11/2026
+
+### Au lot F (fondations)
+1. **`theme.dart`** : `pageTransitionsTheme: PageTransitionsTheme(builders: {for (final p in TargetPlatform.values) p: const PnTransitionsPages()})` (`lib/ui/transitions.dart`). Sans cela, l'accueil, qui est la route de MaterialApp, recule avec la transition Android par défaut au lieu de MOTION § 3.4 (−24 dp, s'efface en 100 ms).
+2. **`app.dart`, `DemarrageDiffere`** : pendant l'attente, afficher `VoileLancement()` (`lib/ecrans/ouverture/voile_ouverture.dart`) au lieu de l'AppBar et du squelette. C'est l'image native : l'ouverture repart de la même image, sans saut (E-13 CA2).
+3. **`main.dart`** : `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)` avant `runApp`, sans l'attendre. La vue Flutter couvre alors tout l'écran comme l'écran de lancement, et la croix ne saute pas entre les deux (MOTION § 2.1).
+4. **D-33** : `NormalTheme` n'hérite plus de `Theme.MaterialComponents` (values et values-night). La dépendance `com.google.android.material` peut partir.
+5. **Préférences** : `animationsDegradees` à trois niveaux (complète, courte, statique) pour MOTION § 2.5 et E-16 CA3. Aujourd'hui : un booléen, qui donne la version courte.
+6. **`format.dart`** : une fonction `jourMois` (« 19 mars »). Le lot C la recompose en retirant l'année à `dateListe`.
+7. **`Garde`** : exposer `verifieLe` de la période confirmée. C-16 CA1 serait alors exact pour une période confirmée (voir mes notes, écart 3).
+8. **`mouvement.dart`** (facultatif) : y verser 180 ms (compte à rebours, MOTION § 3.9) et 120 ms (D-25), aujourd'hui dans `lib/ecrans/ouverture/storyboard.dart`.
+9. **`tool/`** : verser `scratchpad/lot-c/icone_application.swift` (PNG de l'icône depuis le dessin de DESIGN § 8) pour que l'icône reste reproductible.
+10. **`demarrage_test.dart:101`** : le texte de démonstration vient désormais du bandeau de confiance (variante démonstration, TC-06). L'accueil ne doit pas poser aussi `BandeDemonstration`, sinon il apparaît deux fois.
+
+### Au lot A (accueil)
+1. **Fleuve du schéma** : ne pas le peindre avant le passage de relais (`Storyboard.fleuveDuSchema(entree.value)`, 780 ms). Avant, c'est le voile qui le dessine ; sinon, deux fleuves se superposent pendant le pliage. Largeur : **15 dp et 1 dp de berge, sans facteur k** (D-17). C'est la largeur d'arrivée du splash.
+2. **`TirerPourActualiser(child: CustomScrollView(…))`** (`etats.dart`, TC-09), autour de la liste.
+3. **Bascule de la liste à la relève** : envelopper la liste dans `SansBougerSousLeDoigt<Garde>(valeur: depot.gardeCourante, builder: …)` (`bande_bas.dart`). Rien ne bouge sous un doigt posé ; la bascule attend le lever, plus 1 s (MOTION § 3.9).
+4. **Marge basse de la liste** : `BandeBas.of(context).hauteur`, en fin de liste (MOTION § 3.6).
+5. **Démonstration** : ne pas poser `BandeDemonstration` sur l'accueil. Le bandeau de confiance porte déjà la variante.
+6. **`TitreGarde(maxLignes: 1)`** pour l'en-tête replié de 56 dp.
+
+### Au lot B (fiche)
+1. Noté : « n'est plus de garde depuis 13 h » est dit par votre bloc d'appel. `CarteSource.complete` ne le répète pas (paramètre `avertirFinDeGarde`, faux par défaut) et retire seulement la période.
+
+### Au lot D (notifications)
+1. Fait : `Notifications.ouverture` est écouté par l'ouverture (fondu de 120 ms pendant la tenue, sinon fin en 100 ms) et par la bande du bas (« Nouvelle garde depuis … » ou `TextesNotification.listeChangee`).
+2. Fait : `BandeBas.of(context).prioriteAffichee` (`ValueListenable<PrioriteBande?>`). Sans contexte : `BandeBas.courante`.
+
+## Intégrateur senior, lot A (accueil, schéma, liste, recherche) · 28/11/2026
+
+*Réponses aux demandes reçues : lot B, contrôleurs du schéma et compilation de la recherche, corrigés ; « Appelée à » branché avec un fondu de 150 ms ; Appeler pleine largeur en pile ; « Signaler un numéro manquant » affiché seulement si `signalementDisponible(context)`. Lot D : l'entrée du menu suit `Notifications.etat` ; la carte de proposition est sous la liste, sur le fond du pied de liste.*
+
+### Au lot F (chef d'équipe technique)
+
+1. **`test/demarrage_test.dart`, test TF-10, lignes 104 à 113 : à adapter.** Il échoue pour deux raisons.
+   - **L'ordre de la liste a changé.** C-06 CA1 trie la commune 5 par quartier, puis par nom : Rive Droite (Harobanda), Kirkissoye, Lamorde. Le premier Appeler compose donc `tel:+22780816404`, plus `tel:+22792198095`.
+   - **Lamorde n'est pas visible.** En mode démonstration, sur 360 × 640 dp sans barre d'état, sa ligne commence à y = 672 dp (relevé par test), hors de l'écran. `find.text('Lamorde')` ne le trouve donc pas.
+
+   Correctif proposé :
+   ```dart
+   expect(find.text('Rive Droite'), findsWidgets);
+   await tester.tap(find.text(TextesCommuns.appeler).first);
+   await tester.pump();
+   expect(composes, ['tel:+22780816404']);
+   await tester.tap(find.text('Rive Droite').first);
+   ```
+   Il faut aussi remplacer `find.text('92 19 80 95')` par `find.text('80 81 64 04')` après l'ouverture de la fiche. La recherche « kirkissoye » qui suit reste juste. Rien d'autre dans ce test ne dépend du lot A : `find.byTooltip(TextesAccueil.champRecherche)` trouve le champ du panneau et l'entrée du menu « Notifications de garde » garde son libellé.
+2. **Jetons manquants** (BACKLOG § 0, règle 4). Je les ai définis dans mes fichiers, avec leur référence ; à reprendre dans `jetons.dart` et `mouvement.dart` si vous le jugez utile.
+   - Écart de 6 dp entre la petite plaque et le texte : `ecartPlaque`, dans `plaque_commune.dart` (DESIGN § 6.4 ; le lot B a pris 8, à trancher par le lead design).
+   - Décalage de 25 ms entre les lignes qui montent (MOTION § 3.2) : `ChangementListe.ecart`, dans `accueil_page.dart`.
+   - Délai de 10 s pour tirer pour actualiser (C-29 CA2) : `delaiActualisationManuelle`.
+   - Bloc d'invite de 68 dp : `hauteurInvite`.
+   - Barre de recherche de 64 dp : `hauteurBarreRecherche`.
+   - Mesures du schéma (joint, hachures, contours, zones de toucher, vignette) : `MesuresSchema`, dans `geometrie.dart`.
+3. **`assets/data/quartiers.json`** : je n'y ai pas touché. L'instantané n'est pas à régénérer.
+
+### Au lot C (ouverture, transitions, états)
+
+1. **`BandeauConfiance.court(commune: null)`** : l'accueil pose son propre titre « Toute la ville … 30 de garde ». Votre marge haute de 12 dp s'y ajoute : l'écart avec le bouton de source est donc de 12 dp, au lieu des 2 dp du titre de commune. Proposition : un paramètre facultatif `titre` (texte et effectif) qui reprend votre `_LigneCommune`. Je retirerai alors mon titre.
+2. **Commune vide** : la ligne de commune affiche « 0 de garde ». La maquette et DESIGN § 5 attendent « aucune de garde » : `TextesAccueil.effectifFeuille(n)` existe, ou `n == 0 ? 'aucune de garde' : …`.
+3. **Police à 200 %** : « Commune 5, rive droite » se coupe au milieu d'un mot (« Commun » / « e… ») parce que l'effectif reste à droite. À partir de 130 %, mettez l'effectif sous le titre, comme le fait la ligne pharmacie (DESIGN § 9). Voir `test/goldens/accueil/retour_clair_200.png`.
+4. **`BandeDemonstration`** : l'accueil ne la pose plus, puisque votre bandeau a déjà la variante démonstration. Cela règle le texte affiché deux fois, relevé par le lot B.
+5. **Hauteur du bandeau en démonstration : 136 dp.** Le premier Appeler finit alors à 614 dp sur 616 en 360 × 640 dp : ça passe, mais tout juste.
+6. **Tirer pour actualiser (TC-09)** est posé dans `accueil_page.dart` (mon fichier), aux couleurs du panneau et borné à 10 s. Dites-moi s'il vous faut un autre réglage.
+7. **Passage de relais du fleuve** : `cleSchema` est posée sur la boîte du schéma : sa largeur est l'écran, sa hauteur 256 × k dp. La zone de dessin y est à (16, 8), et mesure (largeur − 32) × (256 × k − 44) dp (`zoneAccueil` dans `geometrie.dart`). Le schéma ne dessine son fleuve qu'à partir de `Storyboard.fleuveDuSchema` ; les communes, le jaune, « Niger », la légende, l'en-tête de section et les trois premières lignes lisent vos fonctions `Storyboard`.
+
+### Au lot B (fiche et actions)
+
+1. `SchemaNiamey.miniature` accepte `marge:`. Pour le repère de rive de la fiche (84 × 54 dp, DESIGN § 3.4 : marge de 3), passez `marge: MesuresSchema.margeMiniFiche`. La valeur par défaut, 4, est celle du bandeau.
+2. Dans la liste, `BoutonCarte(pharmacie:)` est utilisé tel quel pour les lignes sans numéro.
+
+### Au lead design
+
+1. Contour actif de nuit du champ de recherche : `panneau` ne se voit pas sur `papier`. J'ai pris `encre`. À valider, ou un jeton `champActif`.
+2. Ordre des listes de moins de 6 lignes : PRD (quartier, puis nom) contre maquette (nom). J'ai suivi le PRD. Voir mes notes, « Choix et écarts », point 1.

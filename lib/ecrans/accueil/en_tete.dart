@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../donnees/depot.dart';
+import '../../notifications/notifications.dart';
 import '../../ecrans/ouverture/storyboard.dart';
 import '../../navigation.dart';
 import '../../ui/composants/champ_recherche.dart';
@@ -37,20 +38,34 @@ abstract final class MesuresEnTete {
   static const finChamp = 0.6;
   static const finEtat = 0.5;
   static const debutLoupe = 0.5;
+
+  /// Lignes du titre déplié, au plus : « Garde de cette semaine pas encore reçue » en prend quatre à 200 %.
+  /// L'en-tête mesure le titre et s'allonge d'autant : rien n'est rogné (DESIGN § 9).
+  static const lignesTitre = 6;
 }
 
 /// Hauteurs mesurées une fois par construction de l'accueil, selon la police système et la largeur.
 class HauteursEnTete {
-  const HauteursEnTete({required this.haut, required this.titre, required this.etat, required this.champ});
+  const HauteursEnTete({
+    required this.haut,
+    required this.titre,
+    required this.ligneTitre,
+    required this.etat,
+    required this.champ,
+  });
 
   /// Barre d'état.
   final double haut;
   final double titre;
+
+  /// Hauteur d'une ligne de titre.
+  final double ligneTitre;
   final double etat;
   final double champ;
 
   double get deplie => haut + MesuresEnTete.haut + titre + etat + MesuresEnTete.avantChamp + champ + MesuresEnTete.bas;
-  double get corpsReplie => math.max(MesuresEnTete.replie, titre * MesuresEnTete.reduction + PnEspace.e16);
+  /// Replié, le titre tient sur une ligne (`TitreGarde(maxLignes: 1)`).
+  double get corpsReplie => math.max(MesuresEnTete.replie, ligneTitre * MesuresEnTete.reduction + PnEspace.e16);
   double get replie => haut + corpsReplie;
 
   /// Mesure la place des textes du lot C (titre de garde, ligne d'état) pour les états possibles de [garde].
@@ -73,13 +88,19 @@ class HauteursEnTete {
     final titres = garde.connue
         ? [TextesEtats.deGardeCetteNuit, TextesEtats.deGardeAujourdhui]
         : [TextesEtats.programmeInconnuTitre];
-    final titre = titres.map((t) => hauteur(t, PnTypo.titre, largeurTitre)).reduce(math.max);
+    final titre = titres.map((t) => hauteur(t, PnTypo.titre, largeurTitre, lignes: MesuresEnTete.lignesTitre)).reduce(math.max);
     final etats = garde.connue && garde.fin != null
         ? ['${TextesEtats.jusquAu(garde.fin!)}, calculé']
         : [TextesEtats.programmeInconnuLigne];
     final etat = etats.map((t) => hauteur(t, PnTypo.meta, largeur - 2 * PnEspace.marge, lignes: 2)).reduce(math.max);
     final champ = math.max(PnTaille.cible, scaler.scale(PnTypo.corpsRegulier.fontSize! * PnTypo.corpsRegulier.height!) + PnEspace.e16);
-    return HauteursEnTete(haut: MediaQuery.paddingOf(context).top, titre: titre, etat: etat, champ: champ);
+    return HauteursEnTete(
+      haut: MediaQuery.paddingOf(context).top,
+      titre: titre,
+      ligneTitre: scaler.scale(PnTypo.titre.fontSize! * PnTypo.titre.height!),
+      etat: etat,
+      champ: champ,
+    );
   }
 
   @override
@@ -87,11 +108,12 @@ class HauteursEnTete {
       other is HauteursEnTete &&
       other.haut == haut &&
       other.titre == titre &&
+      other.ligneTitre == ligneTitre &&
       other.etat == etat &&
       other.champ == champ;
 
   @override
-  int get hashCode => Object.hash(haut, titre, etat, champ);
+  int get hashCode => Object.hash(haut, titre, ligneTitre, etat, champ);
 }
 
 class EnTetePanneau extends SliverPersistentHeaderDelegate {
@@ -120,7 +142,7 @@ class EnTetePanneau extends SliverPersistentHeaderDelegate {
     final course = maxExtent - minExtent;
     final t = course <= 0 ? 1.0 : (shrinkOffset / course).clamp(0.0, 1.0);
     final echelle = 1 - (1 - MesuresEnTete.reduction) * t;
-    final hautTitre = h.haut + MesuresEnTete.haut + ((h.corpsReplie - h.titre * MesuresEnTete.reduction) / 2 - MesuresEnTete.haut) * t;
+    final hautTitre = h.haut + MesuresEnTete.haut + ((h.corpsReplie - h.ligneTitre * MesuresEnTete.reduction) / 2 - MesuresEnTete.haut) * t;
     final premiereLigne = MediaQuery.textScalerOf(context).scale(PnTypo.titre.fontSize! * PnTypo.titre.height!);
     final hautMenu = h.haut +
         (MesuresEnTete.haut + premiereLigne / 2 - PnTaille.cible / 2) * (1 - t) +
@@ -141,6 +163,7 @@ class EnTetePanneau extends SliverPersistentHeaderDelegate {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: PnTheme.barreEtatPanneau,
       child: Material(
+        animationDuration: Duration.zero,
         color: c.panneau,
         child: ClipRect(
           child: Stack(
@@ -152,7 +175,8 @@ class EnTetePanneau extends SliverPersistentHeaderDelegate {
                 child: chrome(Transform.scale(
                   scale: echelle,
                   alignment: AlignmentDirectional.topStart,
-                  child: const TitreGarde(),
+                  // Replié (56 dp) : une ligne (lot C). Déplié : le titre entier, mesuré par `HauteursEnTete`.
+                  child: TitreGarde(maxLignes: t >= MesuresEnTete.debutLoupe ? 1 : MesuresEnTete.lignesTitre),
                 )),
               ),
               if (etat > 0)
@@ -232,11 +256,28 @@ class _Menu extends StatelessWidget {
           _Entree.partager => partagerLApplication(context),
           _Entree.aPropos => ouvrirAPropos(context),
         },
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: _Entree.notifications, child: Text(TextesAccueil.menuNotifications)),
-          PopupMenuItem(value: _Entree.sources, child: Text(TextesAccueil.menuSources)),
-          PopupMenuItem(value: _Entree.partager, child: Text(TextesAccueil.menuPartager)),
-          PopupMenuItem(value: _Entree.aPropos, child: Text(TextesAccueil.menuAPropos)),
+        itemBuilder: (context) => [
+          // D-19 : l'entrée porte l'état réel des notifications de relève.
+          PopupMenuItem(
+            value: _Entree.notifications,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(TextesAccueil.menuNotifications),
+                ValueListenableBuilder<EtatNotifications>(
+                  valueListenable: Notifications.etat,
+                  builder: (context, etat, _) => Text(
+                    TextesNotification.etatMenu(etat == EtatNotifications.activees),
+                    style: PnTypo.meta.copyWith(color: PnCouleurs.of(context).encre2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuItem(value: _Entree.sources, child: Text(TextesAccueil.menuSources)),
+          const PopupMenuItem(value: _Entree.partager, child: Text(TextesAccueil.menuPartager)),
+          const PopupMenuItem(value: _Entree.aPropos, child: Text(TextesAccueil.menuAPropos)),
         ],
       );
 }

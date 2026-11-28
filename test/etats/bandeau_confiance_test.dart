@@ -158,13 +158,17 @@ void main() {
         ),
       ]);
       final p = banc.depot.gardeCourante.value.pharmacies.firstWhere((p) => p.appelable);
-      await tester.pumpWidget(banc.composant(CarteSource.complete(pharmacie: p)));
+      await tester.pumpWidget(banc.composant(Column(children: [
+        CarteSource.complete(pharmacie: p),
+        CarteSource.complete(pharmacie: p, avertirFinDeGarde: true),
+      ])));
       expect(find.textContaining('n’est plus de garde'), findsNothing);
       banc.horloge.instant = DateTime.utc(2026, 12, 5, 12, 0, 30);
       banc.depot.reevaluer();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text(i('Cette pharmacie n’est plus de garde depuis 13~h')), findsOneWidget);
+      expect(find.text(i('Cette pharmacie n’est plus de garde depuis 13~h')), findsOneWidget,
+          reason: 'une seule fois : par défaut, c’est le bloc d’appel du lot B qui le dit');
       expect(find.textContaining('De garde du'), findsNothing);
       banc.depot.fermer();
     });

@@ -8,8 +8,6 @@
 // liste monte de 16 dp (4 premières lignes, 25 ms d'écart). Toucher la commune déjà choisie : retour en haut.
 // Entrée de l'accueil pendant l'ouverture : lue sur `EntreeAccueil` (lot C), rien ne se reconstruit après.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -18,6 +16,7 @@ import '../../ecrans/ouverture/storyboard.dart';
 import '../../etat/session.dart';
 import '../../notifications/notifications.dart';
 import '../../ui/composants/bande_bas.dart';
+import '../../ui/composants/etats.dart';
 import '../../ui/entree.dart';
 import '../../ui/jetons.dart';
 import '../../ui/mouvement.dart';
@@ -33,9 +32,6 @@ abstract final class ChangementListe {
   static Duration get total => Mouvement.court + ecart * (lignesAnimees - 1);
 }
 
-/// Tirer pour actualiser s'arrête au plus à 10 s (C-29 CA2, TC-09).
-const delaiActualisationManuelle = Duration(seconds: 10);
-
 class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
 
@@ -49,6 +45,9 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
       AnimationController(vsync: this, duration: ChangementListe.total, value: 1);
   PnScope? _scope;
   Object? _cle;
+
+  /// La garde affichée : celle du dépôt, retenue tant qu'un doigt est posé (MOTION § 3.9, lot C).
+  Garde? _gardeAffichee;
   bool _montee = true;
   bool _derniereOuverte = false;
 
@@ -60,19 +59,19 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     _ecouter(_scope, retirer: true);
     _scope = scope;
     _ecouter(scope);
-    _cle = _cleCourante();
+    _cle = _cleDe(scope.depot.gardeCourante.value);
   }
 
   void _ecouter(PnScope? s, {bool retirer = false}) {
     if (s == null) return;
-    for (final l in <Listenable>[s.depot.gardeCourante, s.depot.source, s.session.commune, s.session.touteLaVille]) {
+    // La garde n'est pas écoutée ici : `SansBougerSousLeDoigt` la transmet au lever du doigt.
+    for (final l in <Listenable>[s.depot.source, s.session.commune, s.session.touteLaVille]) {
       retirer ? l.removeListener(_surChangement) : l.addListener(_surChangement);
     }
   }
 
-  ({Commune? commune, bool tout, Object garde}) _cleCourante() {
+  ({Commune? commune, bool tout, Object garde}) _cleDe(Garde g) {
     final s = _scope!;
-    final g = s.depot.gardeCourante.value;
     final tout = s.session.touteLaVille.value || s.session.commune.value == null;
     return (
       commune: tout ? null : s.session.commune.value,
@@ -81,18 +80,21 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     );
   }
 
+  /// Lance le changement de liste si la liste affichée change (MOTION § 3.2, § 3.7, § 3.9).
+  void _verifierChangement(Garde g) {
+    final cle = _cleDe(g);
+    final avant = _cle as ({Commune? commune, bool tout, Object garde})?;
+    if (cle == avant) return;
+    // Changement de commune : la liste monte. Relève ou mise à jour : fondu seul, sans translation.
+    _montee = avant == null || avant.commune != cle.commune || avant.tout != cle.tout;
+    _cle = cle;
+    _changement.duration = Mouvement.reduit(context) ? Mouvement.fondu : ChangementListe.total;
+    _changement.forward(from: 0);
+  }
+
   void _surChangement() {
     if (!mounted) return;
-    final cle = _cleCourante();
-    final avant = _cle as ({Commune? commune, bool tout, Object garde})?;
-    if (cle != avant) {
-      // Changement de commune : la liste monte. Relève ou mise à jour : fondu seul, sans translation (MOTION § 3.7).
-      _montee = avant == null || avant.commune != cle.commune || avant.tout != cle.tout;
-      _cle = cle;
-      final reduit = Mouvement.reduit(context);
-      _changement.duration = reduit ? Mouvement.fondu : ChangementListe.total;
-      _changement.forward(from: 0);
-    }
+    _verifierChangement(_gardeAffichee ?? _scope!.depot.gardeCourante.value);
     setState(() {});
   }
 
@@ -139,9 +141,6 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     }
   }
 
-  Future<void> _actualiser() =>
-      _scope!.depot.actualiser(manuel: true).timeout(delaiActualisationManuelle, onTimeout: () {});
-
   // --- Construction ----------------------------------------------------------------------------------
   List<ElementFeuille> _elements(BuildContext context, Garde garde, Commune? commune, bool tout) {
     final s = _scope!;
@@ -170,11 +169,19 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SansBougerSousLeDoigt<Garde>(
+        valeur: _scope!.depot.gardeCourante,
+        builder: (context, garde) {
+          _gardeAffichee = garde;
+          _verifierChangement(garde);
+          return _page(context, garde);
+        },
+      );
+
+  Widget _page(BuildContext context, Garde garde) {
     final s = _scope!;
     final c = PnCouleurs.of(context);
     final entree = EntreeAccueil.of(context);
-    final garde = s.depot.gardeCourante.value;
     final commune = s.session.commune.value;
     final tout = s.session.touteLaVille.value;
     final largeur = MediaQuery.sizeOf(context).width;
@@ -214,11 +221,8 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
       },
       child: Scaffold(
         backgroundColor: c.fond,
-        body: RefreshIndicator(
-          onRefresh: _actualiser,
-          color: c.surPanneau,
-          backgroundColor: c.panneau,
-          edgeOffset: hauteurs.deplie,
+        body: TirerPourActualiser(
+          decalageHaut: hauteurs.deplie,
           child: CustomScrollView(
             controller: _defilement,
             physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
@@ -254,6 +258,8 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     Widget w = e.widget;
     if (premier) w = CustomPaint(foregroundPainter: _ArcFeuille(c.trait), child: w);
     w = Material(
+      // Aucune interpolation de couleur ou d'ombre de Material : un élément ne change jamais de fond en fondu.
+      animationDuration: Duration.zero,
       color: e.fond ? c.fond : c.papier,
       shape: premier
           ? const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(PnRayon.r3)))

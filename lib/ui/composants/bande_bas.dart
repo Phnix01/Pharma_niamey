@@ -16,6 +16,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../donnees/depot.dart';
 import '../../etat/session.dart';
+import '../../notifications/notifications.dart';
 import '../jetons.dart';
 import '../mouvement.dart';
 import '../textes/textes.dart';
@@ -84,6 +85,10 @@ abstract class BandeBas {
   /// Message affiché en ce moment (tests et lots qui veulent éviter un doublon).
   MessageBande? get messageAffiche;
 
+  /// Priorité du message affiché, null sans message (lot D : la carte de proposition ne s'efface que devant
+  /// « Pas de réponse ? », E-10 CA7).
+  ValueListenable<PrioriteBande?> get prioriteAffichee;
+
   static BandeBas of(BuildContext context) {
     final h = context.findAncestorStateOfType<_HoteBandeBasState>();
     assert(h != null, 'HoteBandeBas absent au-dessus de ce contexte.');
@@ -116,6 +121,8 @@ class _HoteBandeBasState extends State<HoteBandeBas> implements BandeBas {
   final _messages = <PrioriteBande, MessageBande>{};
   final _hauteur = ValueNotifier<double>(0);
   final _doigt = ValueNotifier<bool>(false);
+  final _priorite = ValueNotifier<PrioriteBande?>(null);
+  DetailsLancement? _ouvertureTraitee;
   final _pointeurs = <int>{};
   Timer? _minuterie;
 
@@ -140,14 +147,53 @@ class _HoteBandeBasState extends State<HoteBandeBas> implements BandeBas {
   ValueListenable<bool> get doigtPose => _doigt;
 
   @override
+  ValueListenable<PrioriteBande?> get prioriteAffichee => _priorite;
+
+  /// Publie la priorité affichée hors de la construction (les auditeurs peuvent se reconstruire).
+  void _publier() {
+    void faire() {
+      if (mounted) _priorite.value = _courant?.priorite;
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => faire());
+    } else {
+      faire();
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
     _courante = this;
     PnRoutes.pagesOuvertes.addListener(_surPages);
+    Notifications.ouverture.addListener(_surOuvertureNotification);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (_scope?.session.ouvertDepuisNotification ?? false) annoncerNouvelleGarde();
+      if (Notifications.ouverture.value != null) {
+        _surOuvertureNotification();
+      } else if (_scope?.session.ouvertDepuisNotification ?? false) {
+        annoncerNouvelleGarde();
+      }
     });
+  }
+
+  /// Ouverture depuis la notification (TD-06, E-09) : « Nouvelle garde depuis … », ou, si la liste a changé
+  /// depuis la notification, « La liste a changé depuis la notification. » (E-09 CA3). Les mots du volet,
+  /// au même ton (MOTION § 5.7).
+  void _surOuvertureNotification() {
+    final d = Notifications.ouverture.value;
+    if (d == null || identical(d, _ouvertureTraitee) || !mounted) return;
+    _ouvertureTraitee = d;
+    if (d.listeChangee) {
+      proposer(MessageBande(
+        priorite: PrioriteBande.nouvelleGarde,
+        titre: TextesNotification.listeChangee,
+        duree: dureeNouvelleGarde,
+      ));
+    } else {
+      annoncerNouvelleGarde();
+    }
   }
 
   @override
@@ -172,6 +218,7 @@ class _HoteBandeBasState extends State<HoteBandeBas> implements BandeBas {
     if (!mounted) return;
     setState(() => _messages[message.priorite] = message);
     _armer();
+    _publier();
   }
 
   @override
@@ -179,6 +226,7 @@ class _HoteBandeBasState extends State<HoteBandeBas> implements BandeBas {
     if (!mounted) return;
     if (_messages.remove(priorite) != null) setState(() {});
     _armer();
+    _publier();
   }
 
   void _armer() {
@@ -242,6 +290,7 @@ class _HoteBandeBasState extends State<HoteBandeBas> implements BandeBas {
       // Appelé aussi pendant la construction (didChangeDependencies) : on ne reconstruit pas à ce moment-là.
       if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
         _messages[message.priorite] = message;
+        _publier();
       } else {
         proposer(message);
       }
@@ -275,11 +324,13 @@ class _HoteBandeBasState extends State<HoteBandeBas> implements BandeBas {
   void dispose() {
     if (identical(_courante, this)) _courante = null;
     PnRoutes.pagesOuvertes.removeListener(_surPages);
+    Notifications.ouverture.removeListener(_surOuvertureNotification);
     _scope?.depot.gardeCourante.removeListener(_surGarde);
     _scope?.depot.miseAJourEnAttente.removeListener(_surAttente);
     _minuterie?.cancel();
     _hauteur.dispose();
     _doigt.dispose();
+    _priorite.dispose();
     super.dispose();
   }
 

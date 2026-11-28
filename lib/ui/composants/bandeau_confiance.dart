@@ -3,7 +3,7 @@
 //
 // Variantes du bandeau, de la plus prioritaire à la moins prioritaire :
 //   hors ligne       cloud_off  « Pas d'internet. Les appels marchent. » / « Appelez avant… Liste du …, dans le téléphone. »
-//   démonstration    history    « Démonstration : garde calculée, non vérifiée » / « Appelez avant… Liste du …. »
+//   démonstration    history    « Démonstration : garde calculée, non vérifiée » / « Appelez avant… Liste du …. » (D-02)
 //   relève en cours  history    « Changement de garde aujourd'hui. » / idem (D-16 : on renforce « Appelez avant »)
 //   non vérifiée     history    « Liste pas encore vérifiée cette semaine. » / idem (C-16 CA1)
 //   normale          info       « Appelez avant de vous déplacer. » / « Liste du 19 mars 2026, non officielle »
@@ -48,7 +48,7 @@ enum VarianteConfiance { normale, nonVerifiee, releveEnCours, demonstration, hor
 
 /// La liste n'a pas été vérifiée pour la période en cours (C-16 CA1) : c'est le cas d'une garde calculée.
 /// Une période confirmée est, par définition, vérifiée pour sa semaine (D-08 : `statut: "confirme"`, `verifie_le`) ;
-/// la date affichée reste celle de la liste (D-06). Voir notes/integrateur-motion.md, question 2.
+/// la date affichée reste celle de la liste (D-06). Voir notes/integrateur-lot-c.md, question 2.
 bool listeNonVerifiee(Garde garde, SourceListe source) => garde.connue && garde.certitude == Certitude.calcule;
 
 VarianteConfiance varianteConfiance({required Garde garde, required SourceListe source, required bool horsLigne}) {
@@ -220,12 +220,14 @@ class _BoutonSource extends StatelessWidget {
 // --- Carte de source de la fiche --------------------------------------------------------------------
 
 /// Forme complète (C-15 CA2) : période, source, date de vérification, lien « D'où vient cette liste ? ».
-/// Si la relève a lieu pendant que la fiche est ouverte, elle ajoute « Cette pharmacie n'est plus de garde
-/// depuis 13 h » par un fondu ; la fiche n'est jamais fermée (MOTION § 3.9).
+/// Si la relève a lieu pendant que la fiche est ouverte (MOTION § 3.9), la période disparaît de la carte ;
+/// « Cette pharmacie n'est plus de garde depuis 13 h » est dit une seule fois, par le bloc d'appel du lot B,
+/// au plus près du numéro. [avertirFinDeGarde] le remet ici si une autre page en a besoin.
 class CarteSource extends StatefulWidget {
-  const CarteSource.complete({super.key, required this.pharmacie});
+  const CarteSource.complete({super.key, required this.pharmacie, this.avertirFinDeGarde = false});
 
   final Pharmacie pharmacie;
+  final bool avertirFinDeGarde;
 
   @override
   State<CarteSource> createState() => _CarteSourceState();
@@ -258,7 +260,7 @@ class _CarteSourceState extends State<CarteSource> {
               children: [
                 AnimatedSwitcher(
                   duration: Mouvement.d(context, Mouvement.fondu, fonduUtile: true),
-                  child: plusDeGarde && garde.debut != null
+                  child: widget.avertirFinDeGarde && plusDeGarde && garde.debut != null
                       ? _LigneAvertie(
                           key: const ValueKey('plus'),
                           texte: TextesEtats.plusDeGarde(garde.debut!),
