@@ -62,8 +62,8 @@ Future<void> main(List<String> args) async {
     // Relevé aplati (pharmacies_live.json) : { "groupes_groupe_01": [ {…}, … ], … }. Pas de date de mise à
     // jour dans ce format : --modifie-le est obligatoire (D-06). La rotation vient de --rotation (fichier REST).
     final modifie = o['modifie-le'];
-    if (modifie == null) _echec('--fichier exige --modifie-le (date de dernière modification des groupes)');
-    final majLe = DateTime.parse(modifie!).toUtc();
+    if (modifie == null || modifie.isEmpty) _echec('--fichier exige --modifie-le (date de dernière modification des groupes)');
+    final majLe = DateTime.parse(modifie).toUtc();
     final brut = (jsonDecode(File(o['fichier']!).readAsStringSync()) as Map).cast<String, Object?>();
     final cles = brut.keys.toList()..sort();
     groupes = [

@@ -489,7 +489,8 @@ class DonneesGarde {
       'groupes': {
         for (final g in cles) '$g': [for (final p in groupes[g]!) p.versJson()],
       },
-      'documents': {for (final d in docs) d: _iso(documents[d])},
+      // Précision complète (microsecondes) : comparée telle quelle aux dates de Firestore (C-29 CA5).
+      'documents': {for (final d in docs) d: documents[d]!.toUtc().toIso8601String()},
     };
   }
 
