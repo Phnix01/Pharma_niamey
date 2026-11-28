@@ -54,6 +54,12 @@ String dateListe(DateTime instant) {
 }
 
 /// Nom du jour seul : « samedi ».
+/// « 19 mars », « 1er décembre » (heure de Niamey), sans l'année (demande du lot C).
+String jourMois(DateTime instant) {
+  final n = enHeureDeNiamey(instant);
+  return '${_quantieme(n.day)}$insecable${_mois[n.month - 1]}';
+}
+
 String nomDuJour(DateTime instant) => _jours[enHeureDeNiamey(instant).weekday - 1];
 
 String _quantieme(int jour) => jour == 1 ? '1er' : '$jour';

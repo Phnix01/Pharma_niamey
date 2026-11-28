@@ -12,8 +12,6 @@ import 'etat/session.dart';
 import 'notifications/notifications.dart';
 import 'plateforme/horloge.dart';
 import 'ui/composants/bande_bas.dart';
-import 'ui/composants/etats.dart';
-import 'ui/jetons.dart';
 import 'ui/textes/textes.dart';
 import 'ui/theme.dart';
 
@@ -91,7 +89,7 @@ class _PharmaNiameyAppState extends State<PharmaNiameyApp> with WidgetsBindingOb
       );
 }
 
-/// Démarrage différé (D-36) : si la lecture locale dépasse 150 ms, `runApp` part tout de suite sur un squelette,
+/// Démarrage différé (D-36) : si la lecture locale dépasse 150 ms, `runApp` part tout de suite sur l'image 0 du splash,
 /// puis l'application complète le remplace dès que les données locales sont prêtes.
 class DemarrageDiffere extends StatelessWidget {
   const DemarrageDiffere({super.key, required this.ouverture, required this.horloge});
@@ -114,13 +112,8 @@ class DemarrageDiffere extends StatelessWidget {
             darkTheme: PnTheme.nuit,
             themeMode: ThemeMode.system,
             themeAnimationDuration: Duration.zero,
-            home: Builder(
-              builder: (context) => Scaffold(
-                backgroundColor: PnCouleurs.of(context).papier,
-                appBar: AppBar(toolbarHeight: PnTaille.enTete),
-                body: const Squelette(),
-              ),
-            ),
+            // E-13 CA2 : l'image 0 du splash, identique à l'écran natif ; l'ouverture repart de la même image.
+            home: const VoileLancement(),
           );
         },
       );

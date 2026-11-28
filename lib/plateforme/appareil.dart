@@ -1,4 +1,5 @@
-// Canal natif `pharma/appareil` (D-27) : sert uniquement à choisir la version courte du splash (lot C).
+// Canal natif `pharma/appareil` (D-27) : version de l'ouverture (lot C), lancement depuis une notification (D-25)
+// et réglages du canal de notification (E-11 CA1, lot D).
 
 import 'package:flutter/services.dart';
 
@@ -24,6 +25,32 @@ class Appareil {
       return rapide;
     } on PlatformException {
       return rapide;
+    }
+  }
+
+  /// Vrai si l'activité a été lancée en touchant une notification (`SELECT_NOTIFICATION`, posée par
+  /// flutter_local_notifications). Lu par le même appel que [infos], sans attendre l'initialisation des
+  /// notifications (D-25). Faux si le canal manque ou échoue.
+  static Future<bool> lanceParNotification() async {
+    try {
+      final m = await canal.invokeMapMethod<String, Object?>('infos');
+      return m?['lanceParNotification'] == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// Ouvre les réglages Android du canal [idCanal] (son, vibration ; API 26+), sinon ceux des notifications
+  /// de l'application, sinon la page de l'application (E-11 CA1). Faux si rien n'a pu s'ouvrir.
+  static Future<bool> ouvrirReglagesCanal(String idCanal) async {
+    try {
+      return await canal.invokeMethod<bool>('ouvrirReglagesCanal', {'idCanal': idCanal}) ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
     }
   }
 }

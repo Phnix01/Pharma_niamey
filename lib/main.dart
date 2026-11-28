@@ -3,6 +3,7 @@
 // Budget de la lecture locale : 150 ms ; au-delà, runApp d'abord sur un squelette.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'app.dart';
@@ -16,6 +17,9 @@ const budgetLectureLocale = Duration(milliseconds: 150);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // MOTION § 2.1 : la vue Flutter couvre tout l'écran, comme l'écran de lancement ; la croix ne saute pas.
+  // Non attendu (D-36).
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final chrono = Stopwatch()..start();
   const horloge = HorlogeSysteme();
 

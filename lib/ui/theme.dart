@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'jetons.dart';
+import 'transitions.dart';
 
 abstract final class PnTheme {
   static ThemeData get clair => _construire(PnCouleurs.clair, Brightness.light);
@@ -167,9 +168,14 @@ abstract final class PnTheme {
         behavior: SnackBarBehavior.floating,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(PnRayon.r2))),
       ),
+      // MOTION § 3.4 : l'accueil, route de MaterialApp, recule comme les autres pages (demande du lot C).
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {for (final p in TargetPlatform.values) p: const PnTransitionsPages()},
+      ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.papier : c.champBord),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.panneau : c.fondAlt),
+        // Piste active en encre : le panneau de nuit (#0F2233) se confond avec le papier (#132230) (demande du lot D).
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.encre : c.fondAlt),
         trackOutlineColor: WidgetStateProperty.all(c.champBord),
       ),
     );

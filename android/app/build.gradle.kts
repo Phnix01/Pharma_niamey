@@ -70,8 +70,7 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    // Gardée tant que values/styles.xml (lot C) hérite de Theme.MaterialComponents (D-33).
-    implementation("com.google.android.material:material:1.11.0")
+    // D-33 : com.google.android.material retirée, aucun style n'hérite plus de Theme.MaterialComponents.
 }
 
 flutter {

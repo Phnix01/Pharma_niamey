@@ -101,22 +101,23 @@ void main() {
     expect(find.text(TextesCommuns.demonstration), findsOneWidget);
     expect(find.text(TextesEtats.deGardeAujourdhui), findsOneWidget);
 
-    // Commune 5 : Lamorde, Kirkissoye, Rive Droite (groupe 1, données du 19 mars 2026).
+    // Commune 5 (groupe 1, données du 19 mars 2026), triée par quartier puis par nom (C-06 CA1) :
+    // Rive Droite (Harobanda), Kirkissoye, Lamorde. Lamorde est sous le pli en 360 × 640 dp.
     session.choisirCommune(Commune.c5);
     await tester.pumpAndSettle();
     expect(prefs.communeMemorisee, Commune.c5);
-    expect(find.text('Lamorde'), findsWidgets);
+    expect(find.text('Rive Droite'), findsWidgets);
 
     // TF-10 CA2 : Appeler ouvre le composeur avec le bon numéro.
     await tester.tap(find.text(TextesCommuns.appeler).first);
     await tester.pump();
-    expect(composes, ['tel:+22792198095']);
+    expect(composes, ['tel:+22780816404']);
 
     // Fiche, puis retour système.
-    await tester.tap(find.text('Lamorde').first);
+    await tester.tap(find.text('Rive Droite').first);
     await tester.pumpAndSettle();
     expect(find.byType(FichePage), findsOneWidget);
-    expect(find.text('92 19 80 95'), findsOneWidget);
+    expect(find.text('80 81 64 04'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(FichePage), findsNothing);
