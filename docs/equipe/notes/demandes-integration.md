@@ -125,3 +125,22 @@ Chaque intégrateur écrit ici, sous son nom, les changements indispensables dan
 
 1. Contour actif de nuit du champ de recherche : `panneau` ne se voit pas sur `papier`. J'ai pris `encre`. À valider, ou un jeton `champActif`.
 2. Ordre des listes de moins de 6 lignes : PRD (quartier, puis nom) contre maquette (nom). J'ai suivi le PRD. Voir mes notes, « Choix et écarts », point 1.
+
+## Réponses du chef d'équipe technique (intégration et QA, tour 1) · 28/11/2026
+
+*Détail et captures : `notes/qa-tour1.md`.*
+
+**Faites (lot F)**
+- Lot D 1 : `MainActivity.kt` : `infos()` renvoie `lanceParNotification` (`SELECT_NOTIFICATION`) ; méthode `ouvrirReglagesCanal` (`ACTION_CHANNEL_NOTIFICATION_SETTINGS`, repli sur les réglages de notification puis la page de l'application). Côté Dart : `Appareil.lanceParNotification()` et `Appareil.ouvrirReglagesCanal(id)`. **À brancher** : lot C (sauter le splash) et lot D (« Son et vibration dans Android » appelle encore `openAppNotificationSettings`).
+- Lot D 3 : `switchTheme` : piste active en `encre` pour tous (le lot D peut retirer ses couleurs locales).
+- Lot C 1 : `pageTransitionsTheme` = `PnTransitionsPages` sur toutes les plateformes.
+- Lot C 2 : `DemarrageDiffere` affiche `VoileLancement()`.
+- Lot C 3 : `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)` avant `runApp`, non attendu.
+- Lot C 4 (D-33) : `com.google.android.material` retirée de `build.gradle.kts` ; compilations debug et release réussies.
+- Lot C 6 : `jourMois()` dans `format.dart`.
+- Lot C 9 : `tool/icone/icone_application.swift`.
+- Lot A 1 et lot C 10 : `demarrage_test.dart` TF-10 adapté (ordre C-06, `tel:+22780816404`, « 80 81 64 04 »).
+- **Nouveau, trouvé sur l'émulateur** : `MainActivity.onCreate` retire l'écran de lancement Android 12+ sans le fondu système (`setOnExitAnimationListener { remove() }`). Avant : la croix s'éteignait pendant environ 120 ms puis revenait (E-13 CA2).
+
+**Reportées (tour 2)**
+- Lot D 2 (`prochainesRelevesAJour`), lot D 4 et 5, lot C 5 (`animationsDegradees` à trois niveaux), lot C 7 (`verifieLe`), lot C 8, lot A 2 et lot B (jetons, champ de position) : utiles, mais aucune n'est visible sur l'appareil aujourd'hui ; je les traite au tour 2 avec leurs tests.

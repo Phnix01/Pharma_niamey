@@ -43,6 +43,15 @@ Détails : rapport du jury et maquettes dans le dossier scratchpad indiqué par 
   (App ID `1:1044645238863:ios:39924880546dadce43323a`). Le fichier GoogleService-Info.plist est gardé hors du dépôt
   par le chef de projet ; il sera intégré pendant la phase iOS, après la refonte. Ne pas modifier la config iOS d'ici là.
 
+- 28/11/2026 : **beaucoup trop de texte** dans l'application. Le polish doit couper fortement : un écran se comprend
+  en un coup d'œil, sans phrase d'explication. Garder les mots qui servent à agir (nom, quartier, appeler) ; déplacer
+  les explications (source, méthode, avertissements longs) vers « D'où vient cette liste ? ». Viser au moins la moitié
+  de texte en moins sur l'accueil et la fiche.
+- 28/11/2026 : **commune détectée automatiquement** (lot G, après la refonte en cours). Les limites réelles des
+  5 communes sont embarquées dans l'app ; on demande la position, on calcule sur le téléphone en quelques millisecondes
+  dans quelle commune on se trouve, et l'accueil s'ouvre directement sur cette commune avec sa liste de pharmacies.
+  La position ne quitte jamais le téléphone. Refus, hors de Niamey ou pas de GPS : on revient au choix sur le schéma.
+
 ## Questions ouvertes pour le fondateur
 
 1. Source officielle de la liste et accord pour la republier (Comité de garde, Ordre des pharmaciens) ?

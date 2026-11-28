@@ -40,6 +40,15 @@
 - La signature sonore doit être originale et doit être un fichier court embarqué. Elle doit être testée dans le bruit, sur un haut-parleur de téléphone d'entrée de gamme, et ne doit ressembler ni à WhatsApp ni au SMS.
 - Le partage « Envoyer à un proche » doit rester sobre : aucune publicité dans le message, au plus le nom de l'application.
 
+## Revue du tour 1 (28/11/2026)
+
+- Revue complète dans `visionnaire-revue-tour1.md` : **12/20, on ne livre pas**. Elle contient 7 points P0, 11 P1 et 8 P2.
+- **Les trois chantiers majeurs** :
+  1. l'état réel (programme inconnu) est une page morte, alors que chaque geste doit avoir une réponse et qu'il doit toujours y avoir un numéro à appeler ;
+  2. la version complète du splash n'est presque jamais jouée à cause du seuil mesuré depuis le processus ;
+  3. le schéma doit devenir reconnaissable (quartiers repères, contours adoucis, jaune sans cerne noir).
+- **Idée de motion retenue** : la croix du splash se pose sur votre commune et devient sa plaque, puis le jaune se diffuse depuis elle. C'est le « vous êtes ici » de VISION, mis en mouvement.
+
 ## Questions pour le fondateur
 
 - Quelle est l'heure de relève officielle (8 h ou 13 h), et combien y a-t-il de groupes en 2026 ?

@@ -41,6 +41,25 @@
 4. **Le polish se juge sur l'appareil (G1), pas sur les maquettes.** La liste à vérifier est DESIGN § 7, MOTION § 6.3, DESIGN § 9 et la barre de VISION.
 5. **La validation du schéma par un habitant de Niamey** : sans elle, pas de publication (C-04 CA5).
 
+## Revue du tour 1 (28/11/2026, soir)
+
+La revue complète est dans `notes/po-revue-tour1.md` : critères ticket par ticket, gestes comptés, honnêteté, points à polir.
+
+- **Note : 12,5 / 20. On ne livre pas.** Sur 59 tickets, 35 sont faits et 24 partiels ; aucun n'est absent.
+- **G0 déclarée franchie a posteriori**, avec trois réserves : TF-01 CA2, TF-03 CA2 et TF-11 CA1 (`ios/` modifié par un commit automatique). La propriété des fichiers est transférée selon BACKLOG § 7.
+- **P0** :
+  1. « Vérifiée le 19 mars 2026 » est faux : il faut écrire « Liste du » tant que `verifie_le` est nul (D-06).
+  2. En programme inconnu, l'application est un cul-de-sac (D-39 proposée, voir plus bas).
+  3. « Signaler » doit être masqué tant qu'aucun contact n'est configuré (D-40).
+  4. Le hors ligne n'est jamais dit en programme inconnu.
+  5. La police à 150-200 % casse l'écran : mot coupé, rognages, chevauchement.
+  6. Le seuil d'1 s fait sauter le splash complet.
+  7. Ouvrir depuis la notification quand une page est ouverte ne mène pas à la liste.
+  8. Le schéma doit être validé par un habitant.
+  9. Il faut une période confirmée.
+- **D-39 (proposée au fondateur)** : « l'annuaire honnête ». En programme inconnu, on montre toutes les pharmacies de la commune, jamais présentées comme « de garde », avec « Nous ne savons pas lesquelles sont de garde. Appelez : elles vous le diront. »
+- **D-40 (validée)** : aucune commande grisée qui n'aboutit pas. Une action dont la donnée manque est masquée.
+
 ## Demandes aux autres rôles
 
 - **Chef d'équipe technique (lot F)** : noter dans ses notes la taille de l'APK avant et après, le poids des polices, le temps de lecture locale avant `runApp`, et la date de G0.

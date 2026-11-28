@@ -57,6 +57,21 @@
   - L'attribution CC BY-SA dans « À propos » lui convient-elle ?
   - Ajoute-t-on les ponts au schéma ?
 
+## Revue du tour 1 (28/11/2026, soir)
+
+Détail : `notes/lead-design-revue-tour1.md`. Note : 12/20, on ne livre pas en l'état.
+
+- **P0 (5 points).**
+  - S1 : la version complète du splash n'est presque jamais jouée.
+  - M1 : le contour jaune est effacé sur les limites partagées.
+  - A1 : en programme inconnu, toucher une commune ne donne aucune réponse.
+  - A2 : hors ligne, l'écran ne le dit pas.
+  - A3 : à 150 %, des textes se chevauchent quand l'en-tête est à mi-repli.
+- **Trois points d'identité à reprendre avant le gel.**
+  - La petite icône de notification se lit « ± ».
+  - L'icône, le splash et la notification ont des fleuves et des croix différents.
+  - Le fleuve du schéma est coupé net au-dessus de la légende.
+
 ## Incertitudes
 
 - La carte Wikimedia date de 2015. Le découpage de 2026 doit être confirmé sur place.
