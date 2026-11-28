@@ -97,13 +97,12 @@ class LigneAction extends StatelessWidget {
     final contenu = Container(
       constraints: const BoxConstraints(minHeight: PnTaille.ligneAction),
       padding: EdgeInsets.symmetric(horizontal: marge, vertical: PnEspace.e8),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.trait))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.trait)),
+      ),
       child: Row(
         children: [
-          if (icone != null) ...[
-            PnIcone(icone!, couleur: c.encre2),
-            const SizedBox(width: PnEspace.e16),
-          ],
+          if (icone != null) ...[PnIcone(icone!, couleur: c.encre2), const SizedBox(width: PnEspace.e16)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,10 +119,7 @@ class LigneAction extends StatelessWidget {
               ],
             ),
           ),
-          if (chevron) ...[
-            const SizedBox(width: PnEspace.e8),
-            PnIcone.meta(PnIcones.ouvrir, couleur: c.encre2),
-          ],
+          if (chevron) ...[const SizedBox(width: PnEspace.e8), PnIcone.meta(PnIcones.ouvrir, couleur: c.encre2)],
         ],
       ),
     );
@@ -184,7 +180,9 @@ class BoutonContour extends StatelessWidget {
                   PnIcone(icone!, taille: compact ? PnTaille.iconeMeta : PnTaille.icone, couleur: c.encre),
                   const SizedBox(width: PnEspace.e8),
                 ],
-                Flexible(child: Text(libelle, style: style, textAlign: TextAlign.center)),
+                Flexible(
+                  child: Text(libelle, style: style, textAlign: TextAlign.center),
+                ),
               ],
             ),
           ),
@@ -222,7 +220,11 @@ class BoutonTexte extends StatelessWidget {
             heightFactor: 1,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: PnEspace.marge, vertical: PnEspace.e8),
-              child: Text(libelle, style: PnTypo.metaDemiGras.copyWith(color: c.encre), textAlign: TextAlign.center),
+              child: Text(
+                libelle,
+                style: PnTypo.metaDemiGras.copyWith(color: c.encre),
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),

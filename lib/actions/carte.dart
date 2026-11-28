@@ -30,8 +30,10 @@ String requeteCarte(Pharmacie p) => [p.nomComplet, if (p.quartier.isNotEmpty) p.
 Uri uriCarte(Pharmacie p) {
   final pos = positionVerifiee(p);
   if (pos != null) {
-    return Uri.parse('geo:${pos.latitude},${pos.longitude}?q=${pos.latitude},${pos.longitude}'
-        '(${Uri.encodeComponent(p.nomComplet)})');
+    return Uri.parse(
+      'geo:${pos.latitude},${pos.longitude}?q=${pos.latitude},${pos.longitude}'
+      '(${Uri.encodeComponent(p.nomComplet)})',
+    );
   }
   return Uri.parse('geo:0,0?q=${Uri.encodeComponent(requeteCarte(p))}');
 }
@@ -74,11 +76,11 @@ class BoutonCarte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BoutonContour(
-        compact: true,
-        icone: PnIcones.carte,
-        libelle: TextesFiche.carte,
-        largeurMin: PnTaille.largeurAppel,
-        libelleSemantique: TextesFiche.carteLibelle(pharmacie.nom),
-        onTap: () => chercherSurLaCarte(context, pharmacie),
-      );
+    compact: true,
+    icone: PnIcones.carte,
+    libelle: TextesFiche.carte,
+    largeurMin: PnTaille.largeurAppel,
+    libelleSemantique: TextesFiche.carteLibelle(pharmacie.nom),
+    onTap: () => chercherSurLaCarte(context, pharmacie),
+  );
 }

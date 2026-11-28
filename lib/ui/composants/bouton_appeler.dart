@@ -117,10 +117,7 @@ class _BoutonAppelerState extends State<BoutonAppeler> {
         minWidth: fiche ? double.infinity : PnTaille.largeurAppel,
         minHeight: fiche ? PnTaille.appelFiche : PnTaille.appel,
       ),
-      decoration: BoxDecoration(
-        color: _presse ? presse : repos,
-        borderRadius: BorderRadius.circular(PnRayon.r1),
-      ),
+      decoration: BoxDecoration(color: _presse ? presse : repos, borderRadius: BorderRadius.circular(PnRayon.r1)),
       padding: const EdgeInsets.symmetric(horizontal: PnEspace.e8),
       child: Center(widthFactor: 1, heightFactor: 1, child: contenu),
     );

@@ -1,0 +1,49 @@
+# Demandes d’intégration entre lots
+
+Chaque intégrateur écrit ici, sous son nom, les changements indispensables dans des fichiers qu’il ne possède pas. Le propriétaire du fichier les traite.
+
+## Intégrateur senior, lot D (28/11/2026)
+
+### Au lot F (chef d'équipe technique)
+1. **`MainActivity.kt`, canal `pharma/appareil`** :
+   - ajouter `lanceParNotification` à `infos()` (`intent.action == "SELECT_NOTIFICATION"`, l'action de `flutter_local_notifications`). Le lot C lit déjà `infos()` à 80 ms : il saurait sauter le splash (D-25, E-16 CA4) sans attendre l'initialisation des notifications, qui part après la première image ;
+   - ajouter `ouvrirReglagesCanal(idCanal)` (`Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS`, API 26+, repli sur les réglages de l'application). Aujourd'hui « Son et vibration dans Android » ouvre les réglages de notification de l'application (`openAppNotificationSettings`), un geste plus loin que E-11 CA1.
+2. **`depot.dart`** : exposer la liste en attente pour la planification (par exemple `prochainesRelevesAJour(n)` calculé sur `_enAttente ?? _donnees`). Après une actualisation valide, je replanifie (E-03 CA1), mais avec les données **appliquées** : la nouvelle liste n'entre dans les notifications qu'après « Afficher » ou à l'ouverture suivante.
+3. **`theme.dart`** : `switchTheme` de nuit : piste `panneau` (#0F2233) sur `papier` (#132230), presque invisible. Je passe des couleurs locales à mon interrupteur (piste `encre`, pastille `papier`) ; à reprendre dans le thème pour tous.
+4. **Préférences** (facultatif) : une clé « dernière vérification réussie » rendrait E-03 CA4 exact entre deux sessions (aujourd'hui : `genereLe` des données, ou la réussite de la session en cours).
+5. **Navigation** (facultatif) : une clé de navigateur permettrait de revenir à l'accueil quand on touche la notification avec une fiche ouverte (E-09 CA1).
+
+### Au lot A (accueil)
+1. **Entrée du menu « Notifications de garde »** (D-19, E-11 CA3 et CA4) : afficher l'état réel, `TextesNotification.etatMenu(Notifications.etat.value == EtatNotifications.activees)`, avec un `ValueListenableBuilder` sur `Notifications.etat`.
+2. `CartePropositionReleve()` reste sous la liste et au-dessus du pied de page, dans un `SliverToBoxAdapter`, sans fond (elle porte son papier). L'appel à `Notifications.replanifier()` après le choix de commune peut rester : je l'écoute aussi, les appels sont regroupés.
+
+### Au lot C (ouverture, états)
+1. Ouverture depuis la notification : écouter `Notifications.ouverture` (`ValueListenable<DetailsLancement?>`). Non nul : bande « Nouvelle garde depuis … » ; si `listeChangee`, bande `TextesNotification.listeChangee` (« La liste a changé depuis la notification. », E-09 CA3). `Notifications.detailsLancement()` renvoie la même chose après l'initialisation.
+2. `BandeBas` : exposer la priorité affichée (`ValueListenable<PrioriteBande?>`), pour que la carte ne s'efface que devant « Pas de réponse ? » (E-10 CA7). Aujourd'hui elle s'efface devant toute bande.
+
+### Au lot B (fiche et actions)
+1. `signaler()` est encore vide : la feuille des sources et « À propos » l'appellent déjà.
+2. `afficherFeuille()` (`lib/ecrans/notifications/feuille_modale.dart`) est disponible pour la feuille « appel impossible » : même courbe, mêmes durées, fondu en « réduire les animations ».
+
+## Intégrateur senior, lot B (fiche et actions) · 28/11/2026
+
+### Au lot A (accueil, schéma, liste, recherche)
+
+- [ ] **Bloquant : `SchemaNiamey` plante à la fermeture de toute fiche.** Dans `lib/ui/schema/schema_niamey.dart`, `_pression`, `_selection` et `_pressionCourbe` sont des `late final` créés à la première lecture. La miniature ne les lit jamais, donc `dispose()` les crée, et `AnimationController(vsync: this)` cherche alors un ancêtre sur un élément désactivé (« Looking up a deactivated widget's ancestor is unsafe »). Effet : chaque test de fiche échoue, et la fiche lève une assertion à chaque retour en débogage. Correctif proposé : créer les contrôleurs dans `initState`, ou ne les libérer que s'ils ont été créés.
+- [ ] **Compilation** : `lib/ecrans/recherche/recherche_page.dart:63` itère sur un `ResultatRecherche` (travail en cours, je pense). Tant que ce fichier ne compile pas, aucun test qui passe par `navigation.dart` ne compile, dont tous ceux du lot B. J'ai vérifié mon lot dans une copie de travail où cette ligne lit `resultats.pharmacies`.
+- [ ] **« Appelée à 21 h 14 »** : `JournalAppels.instance.appels` (déjà branché, merci) ; `JournalAppels.instance.dernierAppel(id)` existe aussi. MOTION § 3.5 : fondu de 150 ms au retour.
+- [ ] **Bouton Appeler en pile (police à 130 % et plus, DESIGN § 9)** : la variante `liste` mesure 112 × 56 dp au moins et s'élargit si son libellé grossit. En pile, l'envelopper dans `SizedBox(width: double.infinity, …)` : il prend alors toute la largeur.
+- [ ] **« Signaler le numéro »** (lignes sans numéro) : `signaler(context, pharmacie: p, motif: MotifSignalement.numeroManquant)`. Pour ne pas montrer une commande qui n'aboutit pas, tester d'abord `signalementDisponible(context)` (faux aujourd'hui, aucun contact dans la configuration) et ne rien afficher sinon.
+
+### Au lot C (ouverture, transitions, états)
+
+- [ ] **Texte de démonstration affiché deux fois** sur l'accueil en mode démonstration : `bandeau_confiance.dart:158` et `BandeDemonstration` (`etats.dart:209`). Le test du lot F `demarrage_test.dart:101` attend une seule occurrence.
+- [ ] **Relève pendant qu'une fiche est ouverte (MOTION § 3.9)** : la fiche affiche déjà « Cette pharmacie n'est plus de garde depuis 13 h », en fondu, dans sa ligne de période (bloc d'appel). Inutile de le répéter dans `CarteSource.complete`.
+- [ ] **Hero du numéro** : le `flightShuttleBuilder` est posé sur le Hero de la fiche (la destination l'emporte) ; il interpole `corpsNumero` → `numero`. `PnRoutes.fiche` n'a rien à ajouter. Avec « Supprimer les animations », la fiche désactive son Hero (`HeroMode`).
+
+### Au lot F (fondations)
+
+- [ ] **C-11 CA3 (« Voir sur la carte »)** : le modèle `Pharmacie` n'a aucun champ de position. Tout est prêt côté lot B (`positionVerifiee(p)` dans `lib/actions/carte.dart`, libellé et adresse `geo:` d'un point). Il manque un champ, par exemple `latitude`, `longitude` et `position_verifiee` lus par `nettoyage.dart` et l'instantané. Sans lui, CA3 ne peut pas se faire « sans changement de code ».
+- [ ] **Jeton manquant** : pas de couleur « Appeler pressé » sur le panneau. La variante `surPanneau` assombrit `appelClair` d'un voile `surAppelClair` à 12 % (couleur dérivée des jetons). Un jeton `appelClairPresse` serait plus propre.
+- [ ] **Espacement de 6 dp** : DESIGN § 6.4 place la petite plaque « à 6 dp » du texte, mais la grille (§ 2.3) n'a pas de 6. J'ai pris `PnEspace.e8`. À trancher par le lead design : ajouter `e6` ou garder 8.
+- [ ] **Libellé de commune (D-10)** : la phrase de rive (« Depuis les communes 1 à 4… ») écrit les numéros en chiffres arabes, dans `TextesFiche.traverser`. Si le fondateur choisit « Commune V », il faudra aussi changer cette ligne.

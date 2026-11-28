@@ -60,26 +60,26 @@ class Banc {
   Pharmacie pharmacie(String nom) => depot.gardeCourante.value.pharmacies.firstWhere((p) => p.nom == nom);
 
   Widget app(Widget accueil, {ThemeMode mode = ThemeMode.light, double police = 1}) => PnScope(
-        depot: depot,
-        session: session,
-        prefs: prefs,
-        horloge: horloge,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: PnTheme.clair,
-          darkTheme: PnTheme.nuit,
-          themeMode: mode,
-          themeAnimationDuration: Duration.zero,
-          locale: const Locale('fr'),
-          supportedLocales: const [Locale('fr')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(police)),
-            child: HoteBandeBas(child: child ?? const SizedBox.shrink()),
-          ),
-          home: accueil,
-        ),
-      );
+    depot: depot,
+    session: session,
+    prefs: prefs,
+    horloge: horloge,
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: PnTheme.clair,
+      darkTheme: PnTheme.nuit,
+      themeMode: mode,
+      themeAnimationDuration: Duration.zero,
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(police)),
+        child: HoteBandeBas(child: child ?? const SizedBox.shrink()),
+      ),
+      home: accueil,
+    ),
+  );
 }
 
 /// Prépare l'écran de référence (360 × 640 dp), les canaux simulés et le dépôt.
@@ -170,19 +170,17 @@ Pharmacie fiche({
   String? telephone = '91000000',
   StatutNumero statut = StatutNumero.appelable,
   int groupe = 1,
-}) =>
-    Pharmacie(
-      id: id,
-      nom: nom,
-      nomComplet: 'Pharmacie $nom',
-      quartier: quartier,
-      commune: commune,
-      communeDeduite: deduite,
-      telephone: telephone,
-      statut: statut,
-      groupe: groupe,
-    );
+}) => Pharmacie(
+  id: id,
+  nom: nom,
+  nomComplet: 'Pharmacie $nom',
+  quartier: quartier,
+  commune: commune,
+  communeDeduite: deduite,
+  telephone: telephone,
+  statut: statut,
+  groupe: groupe,
+);
 
 /// Laisse passer les minuteries de la bande, du verrou d'appel et du dépôt.
 Future<void> laisserFinir(WidgetTester tester) => tester.pump(const Duration(seconds: 20));
-

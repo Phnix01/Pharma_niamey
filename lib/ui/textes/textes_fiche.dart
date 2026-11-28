@@ -52,8 +52,9 @@ abstract final class TextesFiche {
   static const pasDansLaGarde = 'Pas dans la liste de garde de cette semaine.';
 
   /// MOTION § 3.9 : la relève a lieu pendant que la fiche est ouverte.
-  static String plusDeGardeDepuis(DateTime? debut) =>
-      debut == null ? 'Cette pharmacie n’est plus de garde' : 'Cette pharmacie n’est plus de garde depuis ${heure(debut)}';
+  static String plusDeGardeDepuis(DateTime? debut) => debut == null
+      ? 'Cette pharmacie n’est plus de garde'
+      : 'Cette pharmacie n’est plus de garde depuis ${heure(debut)}';
 
   // --- Lignes d'action (DESIGN § 4.7, § 6.8) ----------------------------------------------------
 

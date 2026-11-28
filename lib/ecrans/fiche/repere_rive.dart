@@ -28,7 +28,10 @@ class RepereRive extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: _hauteurRepere),
         padding: const EdgeInsets.symmetric(horizontal: PnEspace.marge, vertical: PnEspace.e12),
-        decoration: BoxDecoration(color: c.fond, border: Border(bottom: BorderSide(color: c.trait))),
+        decoration: BoxDecoration(
+          color: c.fond,
+          border: Border(bottom: BorderSide(color: c.trait)),
+        ),
         child: Row(
           children: [
             SizedBox(

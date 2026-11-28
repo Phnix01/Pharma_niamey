@@ -51,7 +51,10 @@ class _FichePageState extends State<FichePage> {
         body: Column(
           children: [
             // Barre d'état sur le panneau : l'en-tête défile dessous sans que les icônes deviennent illisibles.
-            ColoredBox(color: c.panneau, child: SizedBox(height: media.padding.top, width: double.infinity)),
+            ColoredBox(
+              color: c.panneau,
+              child: SizedBox(height: media.padding.top, width: double.infinity),
+            ),
             Expanded(
               child: MediaQuery.removePadding(
                 context: context,
@@ -165,7 +168,10 @@ class _Actions extends StatelessWidget {
     final depot = PnScope.of(context).depot;
     final (titreCarte, sousTitreCarte) = libellesCarte(p);
     return DecoratedBox(
-      decoration: BoxDecoration(color: c.papier, border: Border(top: BorderSide(color: c.trait))),
+      decoration: BoxDecoration(
+        color: c.papier,
+        border: Border(top: BorderSide(color: c.trait)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

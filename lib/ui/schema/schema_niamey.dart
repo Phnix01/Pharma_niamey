@@ -323,7 +323,8 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: widget.legende,
+                // Le bouton « Toute la ville › » fait 48 dp : il déborde de 4 dp sur la zone de dessin (DESIGN § 3.4).
+                height: widget.legende < PnTaille.cible ? PnTaille.cible : widget.legende,
                 child: _Legende(
                   entree: entree,
                   opacite: etiquettes,

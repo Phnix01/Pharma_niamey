@@ -44,7 +44,10 @@ class EnTeteFeuille extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(titre, style: PnTypo.corps.copyWith(color: c.encre))),
+        Semantics(
+          header: true,
+          child: Text(titre, style: PnTypo.corps.copyWith(color: c.encre)),
+        ),
         if (texte != null) ...[
           const SizedBox(height: PnEspace.e4),
           Text(texte!, style: PnTypo.meta.copyWith(color: c.encre2)),
@@ -70,10 +73,7 @@ Future<bool> confirmerSansReseau(BuildContext context, String titre) async {
       children: [
         EnTeteFeuille(titre: titre, texte: TextesFiche.appelerResteePossible),
         const SizedBox(height: PnEspace.e16),
-        BoutonContour(
-          libelle: TextesFiche.ouvrirQuandMeme,
-          onTap: () => Navigator.of(context).pop(true),
-        ),
+        BoutonContour(libelle: TextesFiche.ouvrirQuandMeme, onTap: () => Navigator.of(context).pop(true)),
         const SizedBox(height: PnEspace.e8),
         BoutonTexte(libelle: TextesCommuns.fermer, onTap: () => Navigator.of(context).pop(false)),
       ],
@@ -84,13 +84,13 @@ Future<bool> confirmerSansReseau(BuildContext context, String titre) async {
 
 /// Une information sans action possible (rare : aucune application pour ouvrir un lien).
 Future<void> informer(BuildContext context, {required String titre, String? texte}) => ouvrirFeuille<void>(
-      context,
-      (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          EnTeteFeuille(titre: titre, texte: texte),
-          const SizedBox(height: PnEspace.e16),
-          BoutonTexte(libelle: TextesCommuns.fermer, onTap: () => Navigator.of(context).pop()),
-        ],
-      ),
-    );
+  context,
+  (context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      EnTeteFeuille(titre: titre, texte: texte),
+      const SizedBox(height: PnEspace.e16),
+      BoutonTexte(libelle: TextesCommuns.fermer, onTap: () => Navigator.of(context).pop()),
+    ],
+  ),
+);

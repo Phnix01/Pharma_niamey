@@ -44,8 +44,9 @@ void main() {
       await laisserFinir(tester);
     });
 
-    testWidgets('ligne fixe (20…) : pas de WhatsApp (C-12 CA1) ; rive gauche : traverser depuis la commune 5',
-        (tester) async {
+    testWidgets('ligne fixe (20…) : pas de WhatsApp (C-12 CA1) ; rive gauche : traverser depuis la commune 5', (
+      tester,
+    ) async {
       final b = await preparerBanc(tester);
       await tester.pumpWidget(b.app(FichePage(pharmacie: b.pharmacie('Kirkissoye'))));
       expect(find.text(TextesFiche.ecrireSurWhatsapp), findsNothing);
@@ -62,15 +63,23 @@ void main() {
       expect(find.textContaining('du fleuve'), findsNothing);
       expect(find.textContaining('traverser'), findsNothing);
       expect(find.text(TextesCommuns.communeAPreciser), findsOneWidget);
-      expect(find.text(TextesFiche.pasDansLaGarde), findsOneWidget, reason: 'pas dans la garde : on ne dit pas « de garde »');
+      expect(
+        find.text(TextesFiche.pasDansLaGarde),
+        findsOneWidget,
+        reason: 'pas dans la garde : on ne dit pas « de garde »',
+      );
       await laisserFinir(tester);
     });
 
     testWidgets('commune déduite du quartier : la fiche le dit (C-24 CA2)', (tester) async {
       final b = await preparerBanc(tester);
-      await tester.pumpWidget(b.app(FichePage(
-        pharmacie: fiche(nom: 'Mariam', quartier: 'Niamey 2000', commune: Commune.c4, deduite: true),
-      )));
+      await tester.pumpWidget(
+        b.app(
+          FichePage(
+            pharmacie: fiche(nom: 'Mariam', quartier: 'Niamey 2000', commune: Commune.c4, deduite: true),
+          ),
+        ),
+      );
       expect(find.text(TextesFiche.communeDeduite), findsOneWidget);
       await laisserFinir(tester);
     });
@@ -216,8 +225,9 @@ void main() {
   });
 
   group('Pas de réponse ? La suivante (TB-09, C-10)', () {
-    testWidgets('retour en moins de 90 s : la bande propose la suivante ; « C’est bon » note la préférence',
-        (tester) async {
+    testWidgets('retour en moins de 90 s : la bande propose la suivante ; « C’est bon » note la préférence', (
+      tester,
+    ) async {
       final b = await preparerBanc(tester);
       await tester.pumpWidget(b.app(FichePage(pharmacie: b.pharmacie('Lamorde'))));
       await tester.tap(find.byType(BoutonAppeler));
@@ -279,7 +289,11 @@ void main() {
       await tester.pump();
       expect(b.lances.last, 'tel:+22720315140');
       await tester.pumpAndSettle();
-      expect(find.text(TextesFiche.essayez('Kirkissoye')), findsNothing, reason: 'la bande laisse la place au nouvel appel');
+      expect(
+        find.text(TextesFiche.essayez('Kirkissoye')),
+        findsNothing,
+        reason: 'la bande laisse la place au nouvel appel',
+      );
       sortirEtRevenir(tester);
       await tester.pumpAndSettle();
       expect(find.text(TextesFiche.essayez('Rive Droite')), findsOneWidget);

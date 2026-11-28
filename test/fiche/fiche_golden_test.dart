@@ -24,18 +24,24 @@ void main() {
             _Cas.bande => b.pharmacie('Lamorde'),
             _Cas.sansNumero => b.pharmacie('Aïr'),
             _Cas.incomplet => fiche(
-                id: 'g4-arewa',
-                nom: 'Arewa',
-                quartier: 'Talladjé',
-                commune: Commune.c4,
-                telephone: '2073505',
-                statut: StatutNumero.incomplet,
-                groupe: 4,
-              ),
+              id: 'g4-arewa',
+              nom: 'Arewa',
+              quartier: 'Talladjé',
+              commune: Commune.c4,
+              telephone: '2073505',
+              statut: StatutNumero.incomplet,
+              groupe: 4,
+            ),
             _Cas.communeAPreciser => fiche(id: 'g2-cite-bceao', nom: 'Cité BCEAO', groupe: 2),
           };
           if (cas == _Cas.appelImpossible) b.reponseLancement = (_) => false;
-          await tester.pumpWidget(b.app(FichePage(pharmacie: p), mode: mode, police: police));
+          await tester.pumpWidget(
+            b.app(
+              FichePage(pharmacie: p),
+              mode: mode,
+              police: police,
+            ),
+          );
           await tester.pump();
           if (cas == _Cas.appelImpossible || cas == _Cas.bande) {
             await tester.ensureVisible(find.byType(BoutonAppeler));

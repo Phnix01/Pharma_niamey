@@ -21,14 +21,14 @@ void main() {
   // Samedi 5 décembre 2026, 8 h à Niamey ; liste du 19 mars 2026.
   final fin = DateTime.utc(2026, 12, 5, 7);
   Garde garde(Certitude c, {bool demo = false}) => Garde(
-        certitude: c,
-        groupe: 1,
-        debut: DateTime.utc(2026, 11, 28, 7),
-        fin: fin,
-        pharmacies: groupe1,
-        demonstration: demo,
-        heuresPossibles: c == Certitude.releveIncertaine ? const [8, 13] : const [],
-      );
+    certitude: c,
+    groupe: 1,
+    debut: DateTime.utc(2026, 11, 28, 7),
+    fin: fin,
+    pharmacies: groupe1,
+    demonstration: demo,
+    heuresPossibles: c == Certitude.releveIncertaine ? const [8, 13] : const [],
+  );
   final source = SourceListe(officielle: false, dateListe: DateTime.utc(2026, 3, 19, 22, 9, 15));
   const sansLien = ConfigApp();
   const avecLien = ConfigApp(lienStore: 'https://play.google.com/store/apps/details?id=com.xnovasystems.pharmaniamey');
@@ -41,7 +41,12 @@ void main() {
 
   group('Envoyer à un proche (C-13)', () {
     test('texte exact, numéro au format +227 (D-11), moins de 320 caractères', () {
-      final t = texteProche(pharmacie: nommee('Rive Droite'), garde: garde(Certitude.confirme), source: source, config: sansLien);
+      final t = texteProche(
+        pharmacie: nommee('Rive Droite'),
+        garde: garde(Certitude.confirme),
+        source: source,
+        config: sansLien,
+      );
       expect(
         t,
         "Pharmacie Rive Droite, de garde jusqu'au samedi 5 décembre, 8 h\n"
@@ -53,7 +58,12 @@ void main() {
     });
 
     test('calendrier calculé : on le dit ; lien du store seulement s’il existe', () {
-      final t = texteProche(pharmacie: nommee('Rive Droite'), garde: garde(Certitude.calcule), source: source, config: avecLien);
+      final t = texteProche(
+        pharmacie: nommee('Rive Droite'),
+        garde: garde(Certitude.calcule),
+        source: source,
+        config: avecLien,
+      );
       expect(t, contains('\n${TextesFiche.envoiCalcule}\n'));
       expect(t, endsWith('Pharma Niamey : ${avecLien.lienStore}'));
       expect(t.length, lessThan(longueurMaxProche));
@@ -61,15 +71,23 @@ void main() {
 
     test('pharmacie hors de la garde, ou garde inconnue : jamais « de garde »', () {
       final autre = fiche(nom: 'Ailleurs', quartier: 'Yantala', commune: Commune.c1, groupe: 3);
-      expect(texteProche(pharmacie: autre, garde: garde(Certitude.confirme), source: source, config: sansLien),
-          isNot(contains('de garde')));
-      expect(texteProche(pharmacie: nommee('Rive Droite'), garde: Garde.inconnue, source: source, config: sansLien),
-          startsWith('Pharmacie Rive Droite\n'));
+      expect(
+        texteProche(pharmacie: autre, garde: garde(Certitude.confirme), source: source, config: sansLien),
+        isNot(contains('de garde')),
+      );
+      expect(
+        texteProche(pharmacie: nommee('Rive Droite'), garde: Garde.inconnue, source: source, config: sansLien),
+        startsWith('Pharmacie Rive Droite\n'),
+      );
     });
 
     test('mode démonstration : le message le dit en tête', () {
       final t = texteProche(
-          pharmacie: nommee('Lamorde'), garde: garde(Certitude.calcule, demo: true), source: source, config: sansLien);
+        pharmacie: nommee('Lamorde'),
+        garde: garde(Certitude.calcule, demo: true),
+        source: source,
+        config: sansLien,
+      );
       expect(t, startsWith(TextesCommuns.demonstration));
     });
   });
@@ -109,8 +127,10 @@ void main() {
       final calc = texteListe(commune: Commune.c5, garde: garde(Certitude.calcule), source: source, config: sansLien)!;
       expect(calc.split('\n')[2], TextesFiche.envoiCalcule);
       expect(texteListe(commune: Commune.c5, garde: Garde.inconnue, source: source, config: sansLien), isNull);
-      expect(texteListe(commune: Commune.c5, garde: garde(Certitude.releveIncertaine), source: source, config: sansLien),
-          isNull);
+      expect(
+        texteListe(commune: Commune.c5, garde: garde(Certitude.releveIncertaine), source: source, config: sansLien),
+        isNull,
+      );
     });
   });
 
@@ -199,7 +219,11 @@ void main() {
 
     test('motifs en un geste (CA1) ; adresses WhatsApp et SMS codées sans « + »', () {
       expect(motifsPour(pharmacie: nommee('Lamorde')).map((m) => m.libelle), [
-        'Numéro faux', 'Pas de réponse', 'Pharmacie fermée', 'Pas de garde cette semaine', 'Autre',
+        'Numéro faux',
+        'Pas de réponse',
+        'Pharmacie fermée',
+        'Pas de garde cette semaine',
+        'Autre',
       ]);
       expect(uriSignalementWhatsapp('22790000000', 'a b').toString(), 'whatsapp://send?phone=22790000000&text=a%20b');
       expect(uriSignalementSms('22790000000', 'a b\nc').toString(), 'sms:+22790000000?body=a%20b%0Ac');
@@ -209,15 +233,22 @@ void main() {
   group('Période sur la fiche', () {
     test('quatre cas, rien d’affirmé que les données ne disent pas', () {
       final p = nommee('Lamorde');
-      expect(lignePeriode(p, garde(Certitude.confirme)), 'De garde jusqu’au samedi 5${insecable}décembre, 8${insecable}h');
+      expect(
+        lignePeriode(p, garde(Certitude.confirme)),
+        'De garde jusqu’au samedi 5${insecable}décembre, 8${insecable}h',
+      );
       expect(lignePeriode(p, garde(Certitude.calcule)), endsWith(TextesFiche.suffixeCalcule));
-      expect(lignePeriode(p, garde(Certitude.releveIncertaine)),
-          'Changement de garde aujourd’hui, entre 8${insecable}h et 13${insecable}h');
+      expect(
+        lignePeriode(p, garde(Certitude.releveIncertaine)),
+        'Changement de garde aujourd’hui, entre 8${insecable}h et 13${insecable}h',
+      );
       expect(lignePeriode(p, Garde.inconnue), TextesFiche.gardeInconnue);
       final ailleurs = fiche(groupe: 3, commune: Commune.c1);
       expect(lignePeriode(ailleurs, garde(Certitude.confirme)), TextesFiche.pasDansLaGarde);
-      expect(lignePeriode(ailleurs, garde(Certitude.confirme), etaitDeGarde: true),
-          'Cette pharmacie n’est plus de garde depuis 8${insecable}h');
+      expect(
+        lignePeriode(ailleurs, garde(Certitude.confirme), etaitDeGarde: true),
+        'Cette pharmacie n’est plus de garde depuis 8${insecable}h',
+      );
     });
   });
 

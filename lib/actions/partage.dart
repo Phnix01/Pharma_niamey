@@ -68,13 +68,14 @@ bool listePartageable(Garde g) =>
     g.connue && g.fin != null && (g.certitude == Certitude.confirme || g.certitude == Certitude.calcule);
 
 /// Pharmacies appelables de la commune, rangées comme la liste : quartier, puis nom (C-06 CA1).
-List<Pharmacie> pharmaciesAEnvoyer(Garde g, Commune c) => [
+List<Pharmacie> pharmaciesAEnvoyer(Garde g, Commune c) =>
+    [
       for (final p in g.dansCommune(c))
         if (p.appelable) p,
     ]..sort((a, b) {
-        final q = cleTexte(a.quartier).compareTo(cleTexte(b.quartier));
-        return q != 0 ? q : cleTexte(a.nom).compareTo(cleTexte(b.nom));
-      });
+      final q = cleTexte(a.quartier).compareTo(cleTexte(b.quartier));
+      return q != 0 ? q : cleTexte(a.nom).compareTo(cleTexte(b.nom));
+    });
 
 /// E-21 CA2 à CA6. Null si la liste ne se partage pas (état, ou aucune pharmacie appelable).
 String? texteListe({
@@ -97,7 +98,9 @@ String? texteListe({
       if (garde.certitude == Certitude.calcule) TextesFiche.envoiCalcule,
       '',
       for (final p in montrees)
-        p.quartier.isEmpty ? '${p.nom} : ${_numero(p.telephone!)}' : '${p.nom} (${p.quartier}) : ${_numero(p.telephone!)}',
+        p.quartier.isEmpty
+            ? '${p.nom} : ${_numero(p.telephone!)}'
+            : '${p.nom} (${p.quartier}) : ${_numero(p.telephone!)}',
       if (reste > 0) TextesFiche.envoiEtAutres(reste),
       '',
       '${TextesFiche.envoiListeDu(texteEnvoye(dateListe(source.dateListe)))} ${TextesFiche.envoiAppelezAvant}',
@@ -115,10 +118,8 @@ String? texteListe({
 }
 
 /// TB-10 : texte sobre ; le lien seulement s'il existe dans la configuration.
-String texteApplication(ConfigApp config) => [
-      TextesFiche.envoiApplication,
-      if (config.lienStore != null) config.lienStore!,
-    ].join('\n');
+String texteApplication(ConfigApp config) =>
+    [TextesFiche.envoiApplication, if (config.lienStore != null) config.lienStore!].join('\n');
 
 Future<void> _partager(String texte) async {
   try {
@@ -131,12 +132,9 @@ Future<void> _partager(String texte) async {
 /// « Envoyer à un proche » depuis la fiche : feuille de partage Android, qui marche sans internet par SMS.
 Future<void> envoyerAUnProche(BuildContext context, Pharmacie p) {
   final depot = PnScope.of(context).depot;
-  return _partager(texteProche(
-    pharmacie: p,
-    garde: depot.gardeCourante.value,
-    source: depot.source.value,
-    config: depot.config.value,
-  ));
+  return _partager(
+    texteProche(pharmacie: p, garde: depot.gardeCourante.value, source: depot.source.value, config: depot.config.value),
+  );
 }
 
 /// Partage sobre de l'application ; lien seulement si `config.lienStore` existe (C-13 CA2).

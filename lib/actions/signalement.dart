@@ -86,11 +86,13 @@ String messageSignalement({
     TextesFiche.envoiSignalementTitre,
     TextesFiche.envoiMotif(motif.libelle),
     if (p != null) ...[
-      TextesFiche.envoiPharmacie([
-        p.nomComplet,
-        if (p.quartier.isNotEmpty) p.quartier,
-        p.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(p.commune!),
-      ].join(', ')),
+      TextesFiche.envoiPharmacie(
+        [
+          p.nomComplet,
+          if (p.quartier.isNotEmpty) p.quartier,
+          p.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(p.commune!),
+        ].join(', '),
+      ),
       p.telephone == null
           ? TextesFiche.envoiSansNumero
           : TextesFiche.envoiNumero(p.appelable ? numeroPartage(p.telephone!) : p.telephone!),
@@ -116,25 +118,24 @@ Uri uriSignalementWhatsapp(String contact, String message) =>
     Uri.parse('whatsapp://send?phone=$contact&text=${Uri.encodeComponent(message)}');
 
 /// `sms:+…?body=…` : marche sans internet.
-Uri uriSignalementSms(String contact, String message) => Uri.parse('sms:+$contact?body=${Uri.encodeComponent(message)}');
+Uri uriSignalementSms(String contact, String message) =>
+    Uri.parse('sms:+$contact?body=${Uri.encodeComponent(message)}');
 
 /// Signaler une erreur. [motif] connu (ex. « Signaler le numéro ») : on ouvre directement le message.
-Future<void> signaler(
-  BuildContext context, {
-  Pharmacie? pharmacie,
-  String? quartier,
-  MotifSignalement? motif,
-}) async {
+Future<void> signaler(BuildContext context, {Pharmacie? pharmacie, String? quartier, MotifSignalement? motif}) async {
   final scope = PnScope.of(context);
   final contact = contactNormalise(scope.depot.config.value.contactSignalement);
   if (contact == null) {
     await informer(context, titre: TextesFiche.signalementBientot, texte: TextesFiche.signalementBientotDetail);
     return;
   }
-  final choisi = motif ??
+  final choisi =
+      motif ??
       await ouvrirFeuille<MotifSignalement>(
         context,
-        (context) => _ChoixMotif(motifs: motifsPour(pharmacie: pharmacie, quartier: quartier)),
+        (context) => _ChoixMotif(
+          motifs: motifsPour(pharmacie: pharmacie, quartier: quartier),
+        ),
       );
   if (choisi == null) return;
   final message = messageSignalement(
@@ -146,7 +147,8 @@ Future<void> signaler(
   );
   // Sans réseau, le SMS passe ; WhatsApp non.
   final parWhatsapp = !sansReseau(scope.depot) && await whatsappInstalle();
-  final ouvert = (parWhatsapp && await _ouvrir(uriSignalementWhatsapp(contact, message))) ||
+  final ouvert =
+      (parWhatsapp && await _ouvrir(uriSignalementWhatsapp(contact, message))) ||
       await _ouvrir(uriSignalementSms(contact, message));
   if (!ouvert && context.mounted) await informer(context, titre: TextesFiche.whatsappIndisponible);
 }
@@ -172,7 +174,9 @@ class _ChoixMotif extends StatelessWidget {
         const EnTeteFeuille(titre: TextesFiche.signalerTitre, texte: TextesFiche.signalerQuestion),
         const SizedBox(height: PnEspace.e8),
         DecoratedBox(
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.trait))),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.trait)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

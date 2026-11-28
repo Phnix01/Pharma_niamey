@@ -44,7 +44,9 @@ void main() {
     await laisserFinir(tester);
   });
 
-  testWidgets('pressé : échelle 0,97 et fond appelPresse ; sans échelle si « Supprimer les animations »', (tester) async {
+  testWidgets('pressé : échelle 0,97 et fond appelPresse ; sans échelle si « Supprimer les animations »', (
+    tester,
+  ) async {
     final b = await preparerBanc(tester);
     await tester.pumpWidget(b.app(page(BoutonAppeler(pharmacie: b.pharmacie('Lamorde')))));
     final geste = await tester.startGesture(tester.getCenter(find.byType(BoutonAppeler)));
@@ -54,10 +56,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1);
 
-    await tester.pumpWidget(b.app(MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
-      child: page(BoutonAppeler(pharmacie: b.pharmacie('Lamorde'))),
-    )));
+    await tester.pumpWidget(
+      b.app(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: page(BoutonAppeler(pharmacie: b.pharmacie('Lamorde'))),
+        ),
+      ),
+    );
     final g2 = await tester.startGesture(tester.getCenter(find.byType(BoutonAppeler)));
     await tester.pump();
     expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1);
@@ -65,21 +71,26 @@ void main() {
     await laisserFinir(tester);
   });
 
-  testWidgets('C-09 CA4 : TalkBack annonce « Appeler Pharmacie Lamorde, 92 19 80 95 » ; cible de 48 dp', (tester) async {
+  testWidgets('C-09 CA4 : TalkBack annonce « Appeler Pharmacie Lamorde, 92 19 80 95 » ; cible de 48 dp', (
+    tester,
+  ) async {
     final b = await preparerBanc(tester);
     final poignee = tester.ensureSemantics();
-    await tester.pumpWidget(b.app(page(Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        BoutonAppeler(pharmacie: b.pharmacie('Lamorde')),
-        const SizedBox(height: 8),
-        BoutonAppeler(pharmacie: b.pharmacie('Lamorde'), variante: VarianteAppel.surPanneau),
-      ],
-    ))));
-    expect(
-      find.bySemanticsLabel('Appeler Pharmacie Lamorde, 92 19 80 95'),
-      findsNWidgets(2),
+    await tester.pumpWidget(
+      b.app(
+        page(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BoutonAppeler(pharmacie: b.pharmacie('Lamorde')),
+              const SizedBox(height: 8),
+              BoutonAppeler(pharmacie: b.pharmacie('Lamorde'), variante: VarianteAppel.surPanneau),
+            ],
+          ),
+        ),
+      ),
     );
+    expect(find.bySemanticsLabel('Appeler Pharmacie Lamorde, 92 19 80 95'), findsNWidgets(2));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     expect(tester.getSize(find.byType(BoutonAppeler).first), const Size(112, 56));
@@ -88,10 +99,20 @@ void main() {
 
   testWidgets('C-09 CA2 : sans numéro de 8 chiffres, pas de bouton', (tester) async {
     final b = await preparerBanc(tester);
-    await tester.pumpWidget(b.app(page(Column(children: [
-      BoutonAppeler(pharmacie: fiche(telephone: null, statut: StatutNumero.absent)),
-      BoutonAppeler(pharmacie: fiche(telephone: '2073505', statut: StatutNumero.incomplet)),
-    ]))));
+    await tester.pumpWidget(
+      b.app(
+        page(
+          Column(
+            children: [
+              BoutonAppeler(pharmacie: fiche(telephone: null, statut: StatutNumero.absent)),
+              BoutonAppeler(
+                pharmacie: fiche(telephone: '2073505', statut: StatutNumero.incomplet),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
     expect(find.text(TextesCommuns.appeler), findsNothing);
   });
 

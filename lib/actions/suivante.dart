@@ -58,13 +58,14 @@ Pharmacie? choisirSuivante({
     return 30 + pc.numero;
   }
 
-  final candidates = [
-    for (final p in garde)
-      if (p.appelable && p.id != appelee.id && !recents.contains(p.id) && !numerosAppeles.contains(p.telephone)) p,
-  ]..sort((a, b) {
-      final r = rang(a).compareTo(rang(b));
-      return r != 0 ? r : cleTexte(a.nom).compareTo(cleTexte(b.nom));
-    });
+  final candidates =
+      [
+        for (final p in garde)
+          if (p.appelable && p.id != appelee.id && !recents.contains(p.id) && !numerosAppeles.contains(p.telephone)) p,
+      ]..sort((a, b) {
+        final r = rang(a).compareTo(rang(b));
+        return r != 0 ? r : cleTexte(a.nom).compareTo(cleTexte(b.nom));
+      });
   return candidates.isEmpty ? null : candidates.first;
 }
 
@@ -146,11 +147,7 @@ class SuiviAppels {
     );
     // Un nouvel appel remplace la proposition précédente.
     bande.retirer(PrioriteBande.pasDeReponse);
-    _ecoute ??= AppLifecycleListener(
-      onHide: _sortie,
-      onPause: _sortie,
-      onResume: _retour,
-    );
+    _ecoute ??= AppLifecycleListener(onHide: _sortie, onPause: _sortie, onResume: _retour);
   }
 
   void _sortie() => _enCours?.sorti = true;
@@ -171,20 +168,22 @@ class SuiviAppels {
       maintenant: maintenant,
     );
     try {
-      a.bande.proposer(messageSuivante(
-        appelee: a.pharmacie,
-        suivante: suivante,
-        onCestBon: () {
-          a.bande.retirer(PrioriteBande.pasDeReponse);
-          a.scope.prefs.noterRetourAppelConfirme();
-        },
-        onToutLaVille: () {
-          a.bande.retirer(PrioriteBande.pasDeReponse);
-          a.scope.session.touteLaVille.value = true;
-          final nav = a.nav;
-          if (nav != null && nav.mounted) nav.popUntil((r) => r.isFirst);
-        },
-      ));
+      a.bande.proposer(
+        messageSuivante(
+          appelee: a.pharmacie,
+          suivante: suivante,
+          onCestBon: () {
+            a.bande.retirer(PrioriteBande.pasDeReponse);
+            a.scope.prefs.noterRetourAppelConfirme();
+          },
+          onToutLaVille: () {
+            a.bande.retirer(PrioriteBande.pasDeReponse);
+            a.scope.session.touteLaVille.value = true;
+            final nav = a.nav;
+            if (nav != null && nav.mounted) nav.popUntil((r) => r.isFirst);
+          },
+        ),
+      );
     } on Object {
       // Hôte de la bande disparu (fin de l'application) : rien à proposer.
     }
