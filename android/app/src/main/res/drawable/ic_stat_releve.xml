@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Petite icône de la notification de relève (MOTION § 5.1, D-30, E-06 CA1).
+     La croix au-dessus du fleuve en S, surfaces pleines, blanc pur sur fond transparent : Android la teinte.
+     Zone utile 20 × 20 dp, marge de 2 dp ; croix de 12 dp, bras de 4 dp, centre (12, 9) ;
+     fleuve d'environ 3,2 dp d'épaisseur, de x = 2 à 22, y de 16 à 22 ; 2,9 dp d'espace sous la croix. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- croix -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10,3h4v4h4v4h-4v4h-4v-4H6V7h4z" />
+    <!-- fleuve -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2,17C6,16 9,16.6 12.5,18S19,19.6 22,18.6V21.8C19,22.6 15.5,22 12,21S5.5,19.4 2,20.4Z" />
+</vector>

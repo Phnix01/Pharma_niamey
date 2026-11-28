@@ -1,0 +1,33 @@
+Schéma des communes de Niamey : attribution et licence
+======================================================
+
+Ce fichier n'est pas embarqué dans l'application. Il accompagne la géométrie du schéma
+(lib/ui/schema/geometrie.dart) dans le dépôt. Les crédits visibles sont dans l'écran
+« À propos » de l'application.
+
+Œuvre d'origine
+---------------
+Cinq cartes « Commune I (Niamey Map).png » à « Commune V (Niamey Map).png »,
+Wikimedia Commons, auteur : DerBorg (utilisateur Wikimedia « DerBorg »), 2015.
+Exemple de page : https://commons.wikimedia.org/wiki/File:Commune_I_(Niamey_Map).png
+Licences proposées par l'auteur, au choix : CC BY-SA 3.0 Unported ou GFDL 1.2 et suivantes.
+Licence retenue ici : Creative Commons Attribution - Partage dans les mêmes conditions 3.0
+non transposée (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/deed.fr
+
+Modifications
+-------------
+Les contours des cinq communes et la ligne médiane du fleuve Niger ont été relevés sur ces
+cartes, fusionnés en sommets partagés, simplifiés à 15 à 25 sommets par commune, puis
+gauchis horizontalement pour élargir la bande centrale (DESIGN.md, § 3.1). Le résultat est
+un schéma, pas une carte : il ne doit pas servir à mesurer des distances ni à s'orienter.
+
+Licence de la géométrie dérivée
+-------------------------------
+La géométrie dérivée (constantes schemaCommunes, schemaFleuvePolyligne, schemaFleuveBezier
+et schemaAncres de lib/ui/schema/geometrie.dart) est publiée sous la même licence,
+CC BY-SA 3.0, avec l'attribution suivante :
+
+    Découpage simplifié d'après les cartes de DerBorg, Wikimedia Commons, CC BY-SA 3.0.
+
+Si un tracé officiel (Institut national de la statistique, Ville de Niamey) est obtenu et
+remplace celui-ci, ce fichier et la mention de « À propos » sont à mettre à jour.

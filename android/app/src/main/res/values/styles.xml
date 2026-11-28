@@ -1,20 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Lot C (TC-01). Thèmes de la fenêtre (MOTION § 2.1, D-26, D-33).
+     LaunchTheme : écran de lancement, identique le jour et la nuit.
+     NormalTheme : fenêtre derrière Flutter, au bleu panneau, pour qu'aucun flash blanc n'apparaisse entre le
+     lancement et la première image. Aucun parent Theme.MaterialComponents : la dépendance material peut partir. -->
 <resources>
-    <!-- Theme applied to the Android Window while the process is starting when the OS's Dark Mode setting is off -->
-    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <!-- Show a splash screen on the activity. Automatically removed when
-             the Flutter engine draws its first frame -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:statusBarColor">@color/panneau</item>
+        <item name="android:navigationBarColor">@color/panneau</item>
     </style>
-    <!-- Theme applied to the Android Window as soon as the process has started.
-         This theme determines the color of the Android Window while your
-         Flutter UI initializes, as well as behind your Flutter UI while its
-         running.
-
-         This Theme is only used starting with V2 of Flutter's Android embedding. -->
-    <style name="NormalTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
-
-
-        <item name="android:windowBackground">?android:colorBackground</item>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/panneau</item>
     </style>
 </resources>

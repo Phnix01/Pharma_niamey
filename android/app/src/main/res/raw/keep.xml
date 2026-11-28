@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E-02 CA7 : ressources nommées seulement depuis Dart (par leur nom, sans R.*) ; le réducteur de ressources
+     de la version release ne doit pas les retirer. Ce fichier lui-même n'est pas embarqué. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_releve,@raw/releve_garde,@drawable/splash_croix" />

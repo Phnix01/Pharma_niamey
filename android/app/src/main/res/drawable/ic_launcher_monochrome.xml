@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot C (TC-02). Calque monochrome des icônes à thème (Android 13 et plus) : mêmes formes, une seule couleur,
+     teintée par le système. La croix et le fleuve restent séparés (8 unités au plus près). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8,54 C24,55 36,58 44,66 C52,74 56,86 58,100" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M57,24h14v11h11v14H71v11H57V49H46V35h11z" />
+</vector>

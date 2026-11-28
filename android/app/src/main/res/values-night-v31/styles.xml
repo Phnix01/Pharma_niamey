@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot C (TC-01). Thèmes de la fenêtre (MOTION § 2.1, D-26, D-33).
+     LaunchTheme : écran de lancement, identique le jour et la nuit.
+     NormalTheme : fenêtre derrière Flutter, au bleu panneau, pour qu'aucun flash blanc n'apparaisse entre le
+     lancement et la première image. Aucun parent Theme.MaterialComponents : la dépendance material peut partir. -->
+<resources>
+    <!-- Android 12 et plus : écran de lancement du système, icône statique (E-13 CA3). Pas de fond d'icône,
+         pas d'image de marque, pas de durée d'animation. Il disparaît à la première image Flutter (E-13 CA4). -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/panneau</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_croix</item>
+        <item name="android:windowBackground">@color/panneau</item>
+        <item name="android:statusBarColor">@color/panneau</item>
+        <item name="android:navigationBarColor">@color/panneau</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/panneau</item>
+    </style>
+</resources>

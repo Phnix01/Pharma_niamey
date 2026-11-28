@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot C (TC-01). La croix seule, éteinte, au centre exact de la fenêtre (MOTION § 2.1, D-26).
+     288 × 288 dp, zone utile de 108 unités (1 unité = 2,667 dp) : croix de 36 unités (96 dp), bras de 12 (32 dp).
+     Point le plus éloigné à 19 unités du centre : dans le cercle de 36 unités qu'Android 12 découpe.
+     Même dessin que la première image Flutter (lib/ecrans/ouverture/fleuve_morph.dart, cheminCroix). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/croix_eteinte"
+        android:pathData="M48,36h12v12h12v12h-12v12h-12v-12h-12v-12h12z" />
+</vector>

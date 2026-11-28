@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot C (TC-01, TC-02). Couleurs natives de l'écran de lancement et de l'icône (MOTION § 2.1, D-26, DESIGN § 8).
+     Identiques à `couleurLancement` et `couleurCroixEteinte` de lib/ui/jetons.dart. -->
+<resources>
+    <!-- Bleu panneau : fond de l'écran de lancement, de la fenêtre et de l'icône. -->
+    <color name="panneau">#FF12263A</color>
+    <!-- Croix « éteinte » de l'écran de lancement ; elle s'allume en blanc côté Flutter. -->
+    <color name="croix_eteinte">#FFC9DCEC</color>
+</resources>

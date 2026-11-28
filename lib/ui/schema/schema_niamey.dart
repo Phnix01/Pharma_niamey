@@ -1,157 +1,443 @@
-// Lot A (après G0). Squelette du lot F : schéma fonctionnel mais sans finition.
-// À faire (TA-01) : ordre de peinture DESIGN § 3.5 complet (hachures, contour intérieur, focus, « Niger » tourné,
-// effectifs et règle de repli), états § 3.6 avec transitions MOTION § 3.2, zones de 56 dp et joints (§ 3.7),
-// sémantique § 3.8, chemins mémoïsés, RepaintBoundary, étiquettes plafonnées à 1,3.
+// Lot A. Le schéma de Niamey (TA-01) : peintre de DESIGN § 3.5, états § 3.6, toucher § 3.7, sémantique § 3.8,
+// transitions de MOTION § 3.2 (couleurs interruptibles), pression de MOTION § 3.1, entrée de MOTION § 2.3 (TA-11)
+// et repli lié au doigt de MOTION § 3.3 (le même dessin se resserre dans la vignette du bandeau).
+//
+// Un contrôleur par chorégraphie (MOTION § 6.2) : un pour la sélection, un pour la pression. Rien ne se
+// reconstruit pendant qu'ils tournent : le peintre les écoute directement.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 
 import '../../donnees/communes.dart';
+import '../../ecrans/ouverture/storyboard.dart';
+import '../icones.dart';
 import '../jetons.dart';
+import '../mouvement.dart';
 import '../textes/textes.dart';
 import 'geometrie.dart';
+import 'schema_painter.dart';
 
-class SchemaNiamey extends StatelessWidget {
-  const SchemaNiamey({super.key, this.choisie, this.effectifs, this.inconnu = false, this.onChoisir})
-      : miniature = false;
+class SchemaNiamey extends StatefulWidget {
+  const SchemaNiamey({
+    super.key,
+    this.choisie,
+    this.effectifs,
+    this.inconnu = false,
+    this.onChoisir,
+    this.onTouteLaVille,
+    this.entree,
+    this.repli = 0,
+    this.legende = PnTaille.legendeSchema,
+  })  : miniature = false,
+        marge = 0;
 
-  /// Repère de rive de la fiche (84 × 54 dp) et bandeau replié (80 × 56 dp) : pas d'étiquettes, pas de toucher.
-  const SchemaNiamey.miniature({super.key, this.choisie})
+  /// Repère de rive de la fiche (84 × 54 dp, marge 3) et vignette du bandeau replié (80 × 56 dp, marge 4) :
+  /// pas d'étiquettes, pas de toucher, pas de sémantique (le texte voisin dit la commune).
+  const SchemaNiamey.miniature({super.key, this.choisie, this.marge = MesuresSchema.margeMini})
       : effectifs = null,
         inconnu = false,
         onChoisir = null,
+        onTouteLaVille = null,
+        entree = null,
+        repli = 0,
+        legende = 0,
         miniature = true;
 
   final Commune? choisie;
+
+  /// Effectifs de garde par commune ; null tant qu'ils ne sont pas connus.
   final Map<Commune, int>? effectifs;
+
+  /// Programme inconnu : ni effectifs ni hachures (DESIGN § 3.6).
   final bool inconnu;
   final ValueChanged<Commune>? onChoisir;
+
+  /// « Toute la ville › » dans la bande de légende (C-04 CA7, un geste). Null : pas de bouton.
+  final VoidCallback? onTouteLaVille;
+
+  /// Animation d'entrée de l'accueil (`EntreeAccueil`) ; null : état final.
+  final Animation<double>? entree;
+
+  /// Repli de 0 (déplié, 256 × k dp) à 1 (vignette du bandeau de 64 dp), piloté par le défilement.
+  final double repli;
+
+  /// Hauteur de la bande de légende sous la zone de dessin (44 dp à l'accueil).
+  final double legende;
   final bool miniature;
+  final double marge;
+
+  @override
+  State<SchemaNiamey> createState() => _SchemaNiameyState();
+}
+
+class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMixin implements VisuelSchema {
+  late final AnimationController _selection = AnimationController(vsync: this, duration: Mouvement.court);
+  late final AnimationController _pression = AnimationController(
+    vsync: this,
+    duration: Mouvement.pression,
+    reverseDuration: Mouvement.relache,
+  );
+  late final CurvedAnimation _pressionCourbe = CurvedAnimation(parent: _pression, curve: Mouvement.sortie);
+  final _textes = CacheTextes();
+  late final _ecoute = Listenable.merge([_selection, _pressionCourbe]);
+
+  // Départ de la transition de couleur en cours (MOTION § 3.2 : on repart de la valeur courante).
+  Map<Commune, Color>? _departRemplissage;
+  Map<Commune, double>? _departContour;
+  Commune? _ancienne;
+  Commune? _pressee;
+  Commune? _focus;
+
+  GeometrieSchema? _geometrie;
+
+  // --- VisuelSchema --------------------------------------------------------------------------------
+  double _t(Commune cm) {
+    final v = _selection.value;
+    if (v >= 1 || _departRemplissage == null) return 1;
+    // La sortie est plus courte que l'entrée : l'ancienne commune quitte le jaune en `fondu`, les autres en `court`.
+    final courbe = cm == _ancienne
+        ? Interval(0, Mouvement.fondu.inMilliseconds / Mouvement.court.inMilliseconds, curve: Mouvement.sortie)
+        : Mouvement.sortie;
+    return courbe.transform(v);
+  }
+
+  @override
+  Color remplissage(Commune cm, PnCouleurs p) {
+    final cible = remplissageCible(cm, widget.choisie, p);
+    final depart = _departRemplissage?[cm];
+    if (depart == null) return cible;
+    return Color.lerp(depart, cible, _t(cm))!;
+  }
+
+  @override
+  double contour(Commune cm) {
+    final cible = cm == widget.choisie ? 1.0 : 0.0;
+    final depart = _departContour?[cm];
+    if (depart == null) return cible;
+    return depart + (cible - depart) * _t(cm);
+  }
+
+  @override
+  Commune? get pressee => _pressee;
+
+  @override
+  double get pression => _pressionCourbe.value;
+
+  @override
+  void addListener(VoidCallback listener) => _ecoute.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => _ecoute.removeListener(listener);
+
+  // --- Cycle de vie ---------------------------------------------------------------------------------
+  @override
+  void didUpdateWidget(SchemaNiamey old) {
+    super.didUpdateWidget(old);
+    if (old.choisie != widget.choisie) {
+      final p = PnCouleurs.of(context);
+      // On fige les valeurs affichées à cet instant (avec l'ancienne cible), puis on repart vers la nouvelle.
+      final ancienneCible = old.choisie;
+      _departRemplissage = {
+        for (final cm in Commune.values)
+          cm: _departRemplissage == null
+              ? remplissageCible(cm, ancienneCible, p)
+              : Color.lerp(_departRemplissage![cm], remplissageCible(cm, ancienneCible, p), _t(cm))!,
+      };
+      _departContour = {
+        for (final cm in Commune.values)
+          cm: _departContour == null
+              ? (cm == ancienneCible ? 1.0 : 0.0)
+              : _departContour![cm]! + ((cm == ancienneCible ? 1.0 : 0.0) - _departContour![cm]!) * _t(cm),
+      };
+      _ancienne = ancienneCible;
+      _selection.duration = Mouvement.d(context, Mouvement.court);
+      _selection.forward(from: 0);
+    }
+    if (old.miniature != widget.miniature) _geometrie = null;
+  }
+
+  @override
+  void dispose() {
+    _pressionCourbe.dispose();
+    _selection.dispose();
+    _pression.dispose();
+    _textes.vider();
+    super.dispose();
+  }
+
+  GeometrieSchema _geo(Rect zone) {
+    final g = _geometrie;
+    if (g != null && g.zone == zone) return g;
+    return _geometrie = GeometrieSchema(zone);
+  }
+
+  // --- Toucher (DESIGN § 3.7) -----------------------------------------------------------------------
+  void _surContact(TapDownDetails d) {
+    final cm = _geometrie?.communeEn(d.localPosition);
+    if (cm == null || cm == widget.choisie) return;
+    _pressee = cm;
+    if (Mouvement.reduit(context)) {
+      _pression.value = 1;
+    } else {
+      _pression.forward();
+    }
+  }
+
+  void _relacher() {
+    if (Mouvement.reduit(context)) {
+      _pression.value = 0;
+    } else {
+      _pression.reverse();
+    }
+  }
+
+  void _surRelache(TapUpDetails d) {
+    _relacher();
+    final cm = _geometrie?.communeEn(d.localPosition);
+    if (cm != null) widget.onChoisir?.call(cm);
+  }
+
+  void _choisirAuClavier(Commune cm) => widget.onChoisir?.call(cm);
 
   @override
   Widget build(BuildContext context) {
     final c = PnCouleurs.of(context);
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: PnTaille.plafondPoliceSchema);
     return LayoutBuilder(builder: (context, contraintes) {
-      final taille = Size(contraintes.maxWidth, contraintes.hasBoundedHeight ? contraintes.maxHeight : PnTaille.schema);
-      final peintre = _PeintreSchema(c: c, choisie: choisie, miniature: miniature);
-      final dessin = CustomPaint(size: taille, painter: peintre);
-      if (miniature) return ExcludeSemantics(child: dessin);
-      return Semantics(
-        label: TextesAccueil.schemaLibelle,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (d) {
-            final cm = peintre.communeEn(taille, d.localPosition);
-            if (cm != null) onChoisir?.call(cm);
-          },
-          child: Stack(
-            children: [
-              ExcludeSemantics(child: dessin),
-              for (final cm in Commune.values)
-                Positioned.fromRect(
-                  rect: Rect.fromCenter(
-                    center: peintre.centrePlaque(taille, cm),
-                    width: PnTaille.appel,
-                    height: PnTaille.appel,
-                  ),
-                  child: Semantics(
-                    button: true,
-                    selected: cm == choisie,
-                    label: '${TextesCommuns.communeParlee(cm)}, ${TextesCommuns.rive(cm.rive)}'
-                        '${inconnu || effectifs == null ? '' : ', ${TextesCommuns.pharmaciesDeGarde(effectifs![cm] ?? 0)}'}',
-                    onTap: onChoisir == null ? null : () => onChoisir!(cm),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-            ],
-          ),
-        ),
+      final taille = Size(
+        contraintes.maxWidth,
+        contraintes.hasBoundedHeight ? contraintes.maxHeight : PnTaille.schema,
       );
+      if (widget.miniature) return ExcludeSemantics(child: _miniature(c, taille, scaler));
+      return _accueil(context, c, taille, scaler);
     });
+  }
+
+  Widget _miniature(PnCouleurs c, Size taille, TextScaler scaler) {
+    final g = _geo(zoneMiniature(taille, marge: widget.marge));
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: taille,
+        painter: PeintreSchema(
+          c: c,
+          g: g,
+          visuel: VisuelFixe(widget.choisie),
+          textes: _textes,
+          textScaler: scaler,
+          choisie: widget.choisie,
+          miniature: true,
+          largeurFleuve: MesuresSchema.fleuveMini,
+          joint: MesuresSchema.jointMini,
+          traitContour: MesuresSchema.traitContour / 2,
+          coupeFleuve: Offset.zero & taille,
+        ),
+      ),
+    );
+  }
+
+  Widget _accueil(BuildContext context, PnCouleurs c, Size taille, TextScaler scaler) {
+    final t = widget.repli.clamp(0.0, 1.0);
+    final deplie = zoneAccueil(taille, widget.legende);
+    final boiteMini = Rect.fromLTWH(
+      MesuresSchema.miniGauche,
+      (PnTaille.schemaReplie - MesuresSchema.miniHauteur) / 2,
+      MesuresSchema.miniLargeur,
+      MesuresSchema.miniHauteur,
+    );
+    final zone = t == 0 ? deplie : Rect.lerp(deplie, zoneMiniature(boiteMini.size).shift(boiteMini.topLeft), t)!;
+    final coupe = Rect.lerp(
+      Rect.fromLTRB(-MesuresSchema.debordFleuve, -MesuresSchema.debordFleuve,
+          taille.width + MesuresSchema.debordFleuve, deplie.bottom + MesuresSchema.coupeFleuve),
+      boiteMini,
+      t,
+    )!;
+    final g = _geo(zone);
+    final etiquettes = (1 - t / MesuresSchema.finEtiquettes).clamp(0.0, 1.0);
+    final entree = widget.entree ?? kAlwaysCompleteAnimation;
+    final actif = t < MesuresSchema.seuilBouton && widget.onChoisir != null;
+
+    final dessin = RepaintBoundary(
+      child: CustomPaint(
+        size: taille,
+        painter: PeintreSchema(
+          c: c,
+          g: g,
+          visuel: this,
+          textes: _textes,
+          textScaler: scaler,
+          choisie: widget.choisie,
+          entree: entree,
+          effectifs: widget.inconnu ? null : widget.effectifs,
+          inconnu: widget.inconnu,
+          focus: actif ? _focus : null,
+          etiquettes: etiquettes,
+          largeurFleuve: MesuresSchema.fleuve + (MesuresSchema.fleuveMini - MesuresSchema.fleuve) * t,
+          joint: MesuresSchema.joint + (MesuresSchema.jointMini - MesuresSchema.joint) * t,
+          traitContour: MesuresSchema.traitContour + (MesuresSchema.traitContour / 2 - MesuresSchema.traitContour) * t,
+          coupeFleuve: coupe,
+        ),
+      ),
+    );
+
+    if (!actif) return ExcludeSemantics(child: dessin);
+
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: TextesAccueil.schemaLibelle,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _surContact,
+        onTapUp: _surRelache,
+        onTapCancel: _relacher,
+        child: Stack(
+          children: [
+            ExcludeSemantics(child: dessin),
+            for (final (rang, cm) in Commune.values.indexed)
+              Positioned.fromRect(
+                rect: Rect.fromCenter(
+                  center: g.plaque(cm),
+                  width: MesuresSchema.zonePrioritaire,
+                  height: MesuresSchema.zonePrioritaire,
+                ),
+                child: _NoeudCommune(
+                  rang: rang,
+                  commune: cm,
+                  choisie: cm == widget.choisie,
+                  libelle: TextesAccueil.communeParlee(cm,
+                      effectif: widget.effectifs?[cm], inconnu: widget.inconnu || widget.effectifs == null),
+                  onActiver: () => _choisirAuClavier(cm),
+                  onTap: () => widget.onChoisir?.call(cm),
+                  onFocus: (f) => setState(() => _focus = f ? cm : (_focus == cm ? null : _focus)),
+                ),
+              ),
+            if (widget.legende > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: widget.legende,
+                child: _Legende(
+                  entree: entree,
+                  opacite: etiquettes,
+                  scaler: scaler,
+                  onTouteLaVille: widget.onTouteLaVille,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-class _PeintreSchema extends CustomPainter {
-  _PeintreSchema({required this.c, required this.choisie, required this.miniature});
+/// Un nœud sémantique et focalisable par commune, sur sa zone prioritaire de 56 dp (DESIGN § 3.8).
+class _NoeudCommune extends StatelessWidget {
+  const _NoeudCommune({
+    required this.rang,
+    required this.commune,
+    required this.choisie,
+    required this.libelle,
+    required this.onActiver,
+    required this.onTap,
+    required this.onFocus,
+  });
 
-  final PnCouleurs c;
-  final Commune? choisie;
-  final bool miniature;
-
-  Rect zone(Size s) => miniature
-      ? Rect.fromLTRB(4, 4, s.width - 4, s.height - 4)
-      : Rect.fromLTRB(16, 8, s.width - 16, s.height - PnTaille.legendeSchema);
-
-  Offset _p(Rect z, Offset n) => Offset(z.left + n.dx * z.width, z.top + n.dy * z.height);
-
-  Path chemin(Size s, Commune cm) =>
-      Path()..addPolygon([for (final n in schemaCommunes['${cm.numero}']!) _p(zone(s), n)], true);
-
-  Offset centrePlaque(Size s, Commune cm) {
-    final a = schemaAncres['${cm.numero}']!;
-    return _p(zone(s), Offset(a.$1, a.$2));
-  }
-
-  Commune? communeEn(Size s, Offset pos) {
-    for (final cm in Commune.values) {
-      if (Rect.fromCenter(center: centrePlaque(s, cm), width: PnTaille.appel, height: PnTaille.appel).contains(pos)) {
-        return cm;
-      }
-    }
-    for (final cm in Commune.values) {
-      if (chemin(s, cm).contains(pos)) return cm;
-    }
-    return null;
-  }
+  final int rang;
+  final Commune commune;
+  final bool choisie;
+  final String libelle;
+  final VoidCallback onActiver;
+  final VoidCallback onTap;
+  final ValueChanged<bool> onFocus;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final z = zone(size);
-    canvas.drawRect(Offset.zero & size, Paint()..color = c.fond);
-    final joint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = miniature ? 1.5 : 3
-      ..strokeJoin = StrokeJoin.round
-      ..color = c.fond;
-    for (final cm in Commune.values) {
-      final p = chemin(size, cm);
-      final remplissage = cm == choisie ? c.ici : (choisie == null ? c.berge : c.bergeEfface);
-      canvas.drawPath(p, Paint()..color = remplissage);
-      canvas.drawPath(p, joint);
-    }
-    final q = [for (final n in schemaFleuveBezier) _p(z, n)];
-    final fleuve = Path()
-      ..moveTo(q[0].dx, q[0].dy)
-      ..cubicTo(q[1].dx, q[1].dy, q[2].dx, q[2].dy, q[3].dx, q[3].dy)
-      ..cubicTo(q[4].dx, q[4].dy, q[5].dx, q[5].dy, q[6].dx, q[6].dy);
-    final largeur = miniature ? 6.0 : 15.0;
-    canvas.save();
-    canvas.clipRect(Rect.fromLTRB(-20, -20, size.width + 20, z.bottom + 4));
-    final trait = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(fleuve, trait..strokeWidth = largeur + 2..color = c.fleuveBord);
-    canvas.drawPath(fleuve, trait..strokeWidth = largeur..color = c.fleuve);
-    canvas.restore();
-    if (miniature) return;
-    for (final cm in Commune.values) {
-      final centre = centrePlaque(size, cm);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: centre, width: PnTaille.plaque, height: PnTaille.plaque),
-          const Radius.circular(PnRayon.r1),
+  Widget build(BuildContext context) => Semantics(
+        sortKey: OrdinalSortKey(rang.toDouble()),
+        button: true,
+        selected: choisie,
+        label: libelle,
+        onTapHint: choisie ? null : TextesAccueil.voirSesPharmacies,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.click,
+          onShowFocusHighlight: onFocus,
+          shortcuts: const {
+            SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+            SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+          },
+          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onActiver())},
+          child: const SizedBox.expand(),
         ),
-        Paint()..color = c.plaque,
       );
-      final tp = TextPainter(
-        text: TextSpan(text: '${cm.numero}', style: PnTypo.corps.copyWith(color: c.surPlaque)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, centre - Offset(tp.width / 2, tp.height / 2 - 1));
-      tp.dispose();
-    }
-  }
+}
+
+/// Bande de légende (DESIGN § 3.4) : « Schéma, pas une carte » à gauche, « Toute la ville › » à droite.
+class _Legende extends StatelessWidget {
+  const _Legende({required this.entree, required this.opacite, required this.scaler, this.onTouteLaVille});
+
+  final Animation<double> entree;
+  final double opacite;
+  final TextScaler scaler;
+  final VoidCallback? onTouteLaVille;
 
   @override
-  bool shouldRepaint(_PeintreSchema o) => o.choisie != choisie || o.c != c || o.miniature != miniature;
+  Widget build(BuildContext context) {
+    final c = PnCouleurs.of(context);
+    Widget contenu = Padding(
+      padding: const EdgeInsets.only(left: PnEspace.marge, right: PnEspace.e8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              TextesAccueil.schemaPasUneCarte,
+              style: PnTypo.meta.copyWith(color: c.encre2),
+              maxLines: 1,
+              overflow: TextOverflow.fade,
+              softWrap: false,
+            ),
+          ),
+          if (onTouteLaVille != null)
+            Semantics(
+              sortKey: const OrdinalSortKey(5),
+              child: TextButton(
+                onPressed: onTouteLaVille,
+                style: TextButton.styleFrom(
+                  foregroundColor: c.encre,
+                  padding: const EdgeInsets.symmetric(horizontal: PnEspace.e8),
+                  minimumSize: const Size(PnTaille.cible, PnTaille.cible),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(TextesAccueil.touteLaVille, style: PnTypo.metaDemiGras.copyWith(color: c.encre)),
+                    PnIcone.meta(PnIcones.ouvrir, couleur: c.encre),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    contenu = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: scaler.scale(1),
+      child: contenu,
+    );
+    if (!entree.isCompleted) {
+      contenu = FadeTransition(
+        opacity: CurvedAnimation(
+          parent: entree,
+          curve: intervalleEntree(Storyboard.debutLegende, Storyboard.finLegende),
+        ),
+        child: contenu,
+      );
+    }
+    if (opacite >= 1) return contenu;
+    return IgnorePointer(
+      ignoring: opacite < 1,
+      child: Opacity(opacity: opacite, child: ExcludeSemantics(excluding: opacite < 1, child: contenu)),
+    );
+  }
 }

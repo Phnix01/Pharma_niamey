@@ -1,51 +1,202 @@
-// Lot B (après G0). Squelette du lot F : fiche minimale (nom, numéro, Appeler, source).
-// À faire (TB-03 à TB-09) : en-tête panneau, repère de rive, bloc d'appel, lignes d'action, Hero du numéro.
+// Lot B. Fiche pharmacie (DESIGN § 4.7, C-08 à C-14, TB-03).
+// Une page, pas une feuille : le retour Android et le retour prédictif y sont naturels.
+// De haut en bas : en-tête panneau, repère de rive, bloc d'appel, lignes d'action, carte de source (lot C).
+// Ordre des actions (PRD cœur § 3) : Appeler, Chercher sur la carte, Écrire sur WhatsApp, Envoyer à un proche,
+// Signaler une erreur. Aucune distance, aucun horaire propre, aucun « 24 h/24 ».
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import '../../donnees/modeles.dart';
+import '../../actions/carte.dart';
+import '../../actions/partage.dart';
+import '../../actions/signalement.dart';
+import '../../actions/whatsapp.dart';
+import '../../donnees/depot.dart';
+import '../../etat/session.dart';
+import '../../ui/composants/bande_bas.dart';
 import '../../ui/composants/bandeau_confiance.dart';
-import '../../ui/composants/bouton_appeler.dart';
-import '../../ui/entree.dart';
+import '../../ui/composants/ligne_action.dart';
+import '../../ui/composants/plaque_commune.dart';
+import '../../ui/icones.dart';
 import '../../ui/jetons.dart';
 import '../../ui/textes/textes.dart';
+import '../../ui/theme.dart';
+import 'bloc_appel.dart';
+import 'repere_rive.dart';
 
-class FichePage extends StatelessWidget {
+class FichePage extends StatefulWidget {
   const FichePage({super.key, required this.pharmacie});
+
+  final Pharmacie pharmacie;
+
+  @override
+  State<FichePage> createState() => _FichePageState();
+}
+
+class _FichePageState extends State<FichePage> {
+  /// La pharmacie était-elle de garde à l'ouverture ? Si la relève passe pendant la lecture, la fiche reste
+  /// ouverte et le dit (MOTION § 3.9).
+  late final bool _etaitDeGarde = estDeGarde(widget.pharmacie, PnScope.of(context).depot.gardeCourante.value);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PnCouleurs.of(context);
+    final p = widget.pharmacie;
+    final media = MediaQuery.of(context);
+    final bande = BandeBas.of(context).hauteur;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: PnTheme.barreEtatPanneau,
+      child: Scaffold(
+        backgroundColor: c.papier,
+        body: Column(
+          children: [
+            // Barre d'état sur le panneau : l'en-tête défile dessous sans que les icônes deviennent illisibles.
+            ColoredBox(color: c.panneau, child: SizedBox(height: media.padding.top, width: double.infinity)),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: ValueListenableBuilder<double>(
+                  valueListenable: bande,
+                  builder: (context, hauteurBande, enfant) => SingleChildScrollView(
+                    // Tant que la bande du bas est visible, la fin de la fiche reste atteignable (MOTION § 3.6).
+                    padding: EdgeInsets.only(bottom: PnEspace.e32 + hauteurBande + media.padding.bottom),
+                    child: enfant,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _EnTete(pharmacie: p),
+                      if (p.commune != null) RepereRive(commune: p.commune!),
+                      BlocAppel(pharmacie: p, etaitDeGarde: _etaitDeGarde),
+                      _Actions(pharmacie: p),
+                      CarteSource.complete(pharmacie: p),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// En-tête panneau : retour 48 dp, nom en `titre` (sans ellipse : il passe à la ligne et n'est jamais rogné),
+/// puis « Harobanda, [5] Commune 5 » en `meta` `panneau2`.
+class _EnTete extends StatelessWidget {
+  const _EnTete({required this.pharmacie});
 
   final Pharmacie pharmacie;
 
   @override
   Widget build(BuildContext context) {
     final c = PnCouleurs.of(context);
-    return Scaffold(
-      backgroundColor: c.papier,
-      appBar: AppBar(title: Text(pharmacie.nomComplet, maxLines: 2)),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(PnEspace.marge),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (pharmacie.telephone != null)
-                  Hero(
-                    tag: heroNumero(pharmacie.id),
-                    child: Text(numeroAffiche(pharmacie), style: PnTypo.numero.copyWith(color: c.encre)),
-                  ),
-                if (!pharmacie.appelable)
-                  Text(
-                    pharmacie.statut == StatutNumero.incomplet ? TextesCommuns.numeroIncomplet : TextesCommuns.numeroAbsent,
-                    style: PnTypo.meta.copyWith(color: c.encre2),
-                  ),
-                const SizedBox(height: PnEspace.e16),
-                BoutonAppeler(pharmacie: pharmacie, variante: VarianteAppel.fiche),
-                const SizedBox(height: PnEspace.e12),
-                Text(TextesCommuns.appelezAvant, style: PnTypo.meta.copyWith(color: c.encre2)),
-              ],
+    final p = pharmacie;
+    final style = PnTypo.meta.copyWith(color: c.panneau2);
+    return ColoredBox(
+      color: c.panneau,
+      child: Padding(
+        // Le bouton de 48 dp déborde de 12 dp dans la marge : son icône s'aligne sur le texte (maquette v2).
+        padding: const EdgeInsets.fromLTRB(PnEspace.e4, 0, PnEspace.marge, PnEspace.marge),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconButton(
+              tooltip: TextesCommuns.retour,
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: PnIcone(PnIcones.retour, couleur: c.surPanneau),
             ),
+            Padding(
+              padding: const EdgeInsets.only(left: PnEspace.e12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(p.nomComplet, style: PnTypo.titre.copyWith(color: c.surPanneau)),
+                  ),
+                  const SizedBox(height: PnEspace.e4),
+                  Text.rich(
+                    TextSpan(
+                      style: style,
+                      children: [
+                        if (p.quartier.isNotEmpty) TextSpan(text: '${p.quartier}, '),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: PnEspace.e8),
+                            child: PlaqueCommune(commune: p.commune, taille: TaillePlaque.petite, surPanneau: true),
+                          ),
+                        ),
+                        TextSpan(
+                          text: p.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(p.commune!),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (p.communeDeduite && p.commune != null) Text(TextesFiche.communeDeduite, style: style),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lignes d'action (DESIGN § 6.8). Chacune n'existe que si elle peut tenir sa promesse.
+class _Actions extends StatelessWidget {
+  const _Actions({required this.pharmacie});
+
+  final Pharmacie pharmacie;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PnCouleurs.of(context);
+    final p = pharmacie;
+    final depot = PnScope.of(context).depot;
+    final (titreCarte, sousTitreCarte) = libellesCarte(p);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.papier, border: Border(top: BorderSide(color: c.trait))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LigneAction(
+            icone: PnIcones.carte,
+            titre: titreCarte,
+            sousTitre: sousTitreCarte,
+            onTap: () => chercherSurLaCarte(context, p),
           ),
-          CarteSource.complete(pharmacie: pharmacie),
+          if (whatsappPossible(p))
+            LigneAction(
+              icone: PnIcones.whatsapp,
+              titre: TextesFiche.ecrireSurWhatsapp,
+              sousTitre: TextesFiche.whatsappSousTitre,
+              onTap: () => ecrireSurWhatsapp(context, p),
+            ),
+          if (p.appelable)
+            LigneAction(
+              icone: PnIcones.partager,
+              titre: TextesFiche.envoyerAUnProche,
+              sousTitre: TextesFiche.procheSousTitre,
+              onTap: () => envoyerAUnProche(context, p),
+            ),
+          ValueListenableBuilder<ConfigApp>(
+            valueListenable: depot.config,
+            builder: (context, _, _) => signalementDisponible(context)
+                ? LigneAction(
+                    icone: PnIcones.signaler,
+                    titre: TextesFiche.signalerUneErreur,
+                    sousTitre: TextesFiche.signalerSousTitre,
+                    chevron: true,
+                    onTap: () => signaler(context, pharmacie: p),
+                  )
+                // C-14 CA3 : pas de contact, pas de bouton qui échoue.
+                : const LigneAction(icone: PnIcones.signaler, titre: TextesFiche.signalementBientot),
+          ),
         ],
       ),
     );
