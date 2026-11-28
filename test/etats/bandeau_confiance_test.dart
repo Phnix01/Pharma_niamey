@@ -52,7 +52,8 @@ void main() {
     final debut = DateTime.utc(2026, 11, 28, 12);
     Garde g(Certitude c, {bool demo = false}) =>
         Garde(certitude: c, groupe: 1, debut: debut, fin: debut.add(const Duration(days: 7)), demonstration: demo);
-    expect(varianteConfiance(garde: g(Certitude.confirme), source: source, horsLigne: false), VarianteConfiance.normale);
+    expect(varianteConfiance(garde: g(Certitude.confirme), source: source, horsLigne: false), VarianteConfiance.normale,
+        reason: 'une période confirmée est vérifiée pour sa semaine');
     expect(varianteConfiance(garde: g(Certitude.calcule), source: source, horsLigne: false),
         VarianteConfiance.nonVerifiee);
     expect(varianteConfiance(garde: g(Certitude.releveIncertaine), source: source, horsLigne: false),
@@ -165,6 +166,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text(i('Cette pharmacie n’est plus de garde depuis 13~h')), findsOneWidget);
       expect(find.textContaining('De garde du'), findsNothing);
+      banc.depot.fermer();
     });
   });
 }

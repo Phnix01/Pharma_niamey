@@ -70,7 +70,7 @@ void main() {
       possibles: [DateTime.utc(2026, 12, 5, 12), DateTime.utc(2026, 12, 5, 7)],
     );
     expect(texte(etatLigne(g, DateTime.utc(2026, 12, 5, 9))),
-        'Changement de garde aujourd’hui, entre 8${insecable}h et 13${insecable}h');
+        'La garde change aujourd’hui entre 8${insecable}h et 13${insecable}h');
     expect(texte(etatLigne(Garde.inconnue, releve)), TextesEtats.programmeInconnuLigne);
   });
 
@@ -126,6 +126,7 @@ void main() {
     expect(hauteurs, {20.0});
     expect(find.text('40'), findsNothing);
     expect(find.text('30'), findsOneWidget, reason: 'le compte à rebours affiche le nombre seul dans sa case');
+    banc.depot.fermer();
   });
 
   testWidgets('le titre passe de « aujourd’hui » à « cette nuit » à 19 h, sans réseau ni redémarrage', (tester) async {
@@ -137,6 +138,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text(TextesEtats.deGardeCetteNuit), findsOneWidget);
     expect(find.text(TextesEtats.deGardeAujourdhui), findsNothing);
+    banc.depot.fermer();
   });
 
   testWidgets('tirer pour actualiser sans changement : « Aucun changement… » pendant 3 s', (tester) async {
@@ -144,12 +146,15 @@ void main() {
     await tester.pumpWidget(banc.composant(const ColoredBox(color: Colors.black, child: LigneEtat())));
     final attendu = TextesEtats.aucunChangement(banc.depot.source.value.dateListe);
     expect(attendu, 'Aucun changement depuis la liste du 19${insecable}mars');
-    await tester.runAsync(() => banc.depot.actualiser(manuel: true));
-    await tester.pump();
+    banc.depot.actualiser(manuel: true);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text(attendu), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text(attendu), findsNothing);
+    banc.depot.fermer();
   });
 }

@@ -242,7 +242,11 @@ class _LigneEtatState extends State<LigneEtat> with _Minuterie {
     final scope = PnScope.of(context);
     final c = PnCouleurs.of(context);
     final style = PnTypo.meta.copyWith(color: c.panneau2);
-    final hauteur = MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    // Une ligne à la taille de police par défaut ; deux au-delà (DESIGN § 9). La hauteur ne dépend que de la
+    // police choisie, jamais du texte affiché.
+    final echelle = MediaQuery.textScalerOf(context);
+    final lignes = echelle.scale(1) > 1 ? 2 : 1;
+    final hauteur = lignes * echelle.scale(style.fontSize!) * style.height!;
     return SizedBox(
       height: hauteur,
       width: double.infinity,
@@ -257,7 +261,7 @@ class _LigneEtatState extends State<LigneEtat> with _Minuterie {
                 ? LigneTexte(TextesEtats.aucunChangement(source.dateListe))
                 : etatLigne(garde, maintenant);
             final Widget contenu = switch (etat) {
-              LigneTexte(:final texte) => Text(texte, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+              LigneTexte(:final texte) => Text(texte, style: style, maxLines: lignes, overflow: TextOverflow.ellipsis),
               LigneCompte(:final minutes, :final calcule) => _Compte(minutes: minutes, calcule: calcule, style: style),
             };
             return AnimatedSwitcher(

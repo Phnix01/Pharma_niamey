@@ -109,7 +109,13 @@ class LigneAction extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(titre, style: PnTypo.metaExtraGras.copyWith(color: c.encre)),
+                // Sans commande, la ligne n'a pas l'air d'un bouton : `meta` 400 en `encre2`.
+                Text(
+                  titre,
+                  style: onTap == null
+                      ? PnTypo.meta.copyWith(color: c.encre2)
+                      : PnTypo.metaExtraGras.copyWith(color: c.encre),
+                ),
                 if (sousTitre != null) Text(sousTitre!, style: PnTypo.meta.copyWith(color: c.encre2)),
               ],
             ),

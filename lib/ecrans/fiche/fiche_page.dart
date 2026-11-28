@@ -118,20 +118,25 @@ class _EnTete extends StatelessWidget {
                     child: Text(p.nomComplet, style: PnTypo.titre.copyWith(color: c.surPanneau)),
                   ),
                   const SizedBox(height: PnEspace.e4),
-                  Text.rich(
-                    TextSpan(
-                      style: style,
+                  // « Harobanda, [5] Commune 5 ». La plaque et son libellé ne se séparent jamais, même à 200 %.
+                  MergeSemantics(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: PnEspace.e4,
                       children: [
-                        if (p.quartier.isNotEmpty) TextSpan(text: '${p.quartier}, '),
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: PnEspace.e8),
-                            child: PlaqueCommune(commune: p.commune, taille: TaillePlaque.petite, surPanneau: true),
-                          ),
-                        ),
-                        TextSpan(
-                          text: p.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(p.commune!),
+                        if (p.quartier.isNotEmpty) Text('${p.quartier},', style: style),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PlaqueCommune(commune: p.commune, taille: TaillePlaque.petite, surPanneau: true),
+                            const SizedBox(width: PnEspace.e8),
+                            Flexible(
+                              child: Text(
+                                p.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(p.commune!),
+                                style: style,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

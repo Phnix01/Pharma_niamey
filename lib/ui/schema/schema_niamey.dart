@@ -72,15 +72,21 @@ class SchemaNiamey extends StatefulWidget {
 }
 
 class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMixin implements VisuelSchema {
-  late final AnimationController _selection = AnimationController(vsync: this, duration: Mouvement.court);
-  late final AnimationController _pression = AnimationController(
-    vsync: this,
-    duration: Mouvement.pression,
-    reverseDuration: Mouvement.relache,
-  );
-  late final CurvedAnimation _pressionCourbe = CurvedAnimation(parent: _pression, curve: Mouvement.sortie);
+  // Créés dans initState (jamais paresseusement : un contrôleur créé pendant dispose chercherait un ancêtre).
+  late final AnimationController _selection;
+  late final AnimationController _pression;
+  late final CurvedAnimation _pressionCourbe;
+  late final Listenable _ecoute;
   final _textes = CacheTextes();
-  late final _ecoute = Listenable.merge([_selection, _pressionCourbe]);
+
+  @override
+  void initState() {
+    super.initState();
+    _selection = AnimationController(vsync: this, duration: Mouvement.court, value: 1);
+    _pression = AnimationController(vsync: this, duration: Mouvement.pression, reverseDuration: Mouvement.relache);
+    _pressionCourbe = CurvedAnimation(parent: _pression, curve: Mouvement.sortie);
+    _ecoute = Listenable.merge([_selection, _pressionCourbe]);
+  }
 
   // Départ de la transition de couleur en cours (MOTION § 3.2 : on repart de la valeur courante).
   Map<Commune, Color>? _departRemplissage;

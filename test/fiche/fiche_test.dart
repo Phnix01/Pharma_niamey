@@ -21,7 +21,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Pharmacie Rive Droite'), findsOneWidget);
-      expect(find.textContaining('Harobanda, ', findRichText: true), findsOneWidget);
+      expect(find.text('Harobanda,'), findsOneWidget);
       expect(find.text(TextesFiche.riveDuFleuve(Rive.droite)), findsOneWidget);
       expect(find.text('Depuis les communes 1 à 4, il faut traverser le fleuve.'), findsOneWidget);
       expect(find.text('80${nbsp}81${nbsp}64${nbsp}04'), findsOneWidget);
@@ -61,7 +61,7 @@ void main() {
       await tester.pumpWidget(b.app(FichePage(pharmacie: fiche())));
       expect(find.textContaining('du fleuve'), findsNothing);
       expect(find.textContaining('traverser'), findsNothing);
-      expect(find.textContaining(TextesCommuns.communeAPreciser, findRichText: true), findsOneWidget);
+      expect(find.text(TextesCommuns.communeAPreciser), findsOneWidget);
       expect(find.text(TextesFiche.pasDansLaGarde), findsOneWidget, reason: 'pas dans la garde : on ne dit pas « de garde »');
       await laisserFinir(tester);
     });

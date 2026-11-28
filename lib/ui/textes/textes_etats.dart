@@ -33,9 +33,11 @@ abstract final class TextesEtats {
   static const changeDansApres = '${insecable}min';
   static String changeDans(int minutes) => '$changeDansAvant$minutes$changeDansApres';
 
-  /// Relève à l'heure incertaine (D-16) : « Changement de garde aujourd’hui, entre 8 h et 13 h ».
+  /// Relève à l'heure incertaine (D-16) : « La garde change aujourd’hui entre 8 h et 13 h ».
+  /// La formule de D-16 (« Changement de garde aujourd’hui, entre … ») mesure 346 dp et ne tient pas sur la ligne
+  /// d'état de 328 dp : même sens, même ton que « La garde change aujourd’hui à 13 h ».
   static String releveIncertaine(DateTime premiere, DateTime derniere) =>
-      'Changement de garde aujourd’hui, entre ${heure(premiere)} et ${heure(derniere)}';
+      'La garde change aujourd’hui entre ${heure(premiere)} et ${heure(derniere)}';
 
   /// Ajouté à la ligne d'état dans l'état Calculé (C-18).
   static const suffixeCalcule = ', calculé';

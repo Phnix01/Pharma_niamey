@@ -46,11 +46,10 @@ bool _estHorsLigne(EtatSynchro s, bool avant) => switch (s) {
 /// Variante du bandeau.
 enum VarianteConfiance { normale, nonVerifiee, releveEnCours, demonstration, horsLigne }
 
-/// La liste n'a pas été vérifiée pour la période en cours (C-16 CA1) : garde calculée, ou date de la liste
-/// antérieure au début de la période.
-bool listeNonVerifiee(Garde garde, SourceListe source) =>
-    garde.connue &&
-    (garde.certitude == Certitude.calcule || (garde.debut != null && source.dateListe.isBefore(garde.debut!)));
+/// La liste n'a pas été vérifiée pour la période en cours (C-16 CA1) : c'est le cas d'une garde calculée.
+/// Une période confirmée est, par définition, vérifiée pour sa semaine (D-08 : `statut: "confirme"`, `verifie_le`) ;
+/// la date affichée reste celle de la liste (D-06). Voir notes/integrateur-motion.md, question 2.
+bool listeNonVerifiee(Garde garde, SourceListe source) => garde.connue && garde.certitude == Certitude.calcule;
 
 VarianteConfiance varianteConfiance({required Garde garde, required SourceListe source, required bool horsLigne}) {
   if (horsLigne) return VarianteConfiance.horsLigne;
@@ -172,7 +171,7 @@ class _BoutonSource extends StatelessWidget {
       key: ValueKey((variante, ligne2)),
       children: [
         PnIcone.meta(icone, couleur: couleurIcone),
-        const SizedBox(width: PnEspace.e12),
+        const SizedBox(width: PnEspace.e8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,7 +182,7 @@ class _BoutonSource extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: PnEspace.e8),
+        const SizedBox(width: PnEspace.e4),
         PnIcone.meta(PnIcones.ouvrir, couleur: c.encre2),
       ],
     );
