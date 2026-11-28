@@ -274,6 +274,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       sortirEtRevenir(tester);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300)); // entrée de la bande (MOTION § 3.6)
       await tester.tap(find.byType(BoutonAppeler).last);
       await tester.pump();
       expect(b.lances.last, 'tel:+22720315140');

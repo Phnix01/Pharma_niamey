@@ -121,7 +121,7 @@ class _CartePropositionReleveState extends State<CartePropositionReleve> {
     final contenu = switch (_phase) {
       _Phase.confirmee => _confirmation(c),
       _Phase.bloquee => _bloquee(),
-      _ => _proposition(c),
+      _ => _proposition(c, grandePolice: MediaQuery.textScalerOf(context).scale(10) >= 13),
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e16, PnEspace.marge, 0),
@@ -138,14 +138,17 @@ class _CartePropositionReleveState extends State<CartePropositionReleve> {
     );
   }
 
-  Widget _proposition(PnCouleurs c) => Column(
+  /// À 130 % et plus, l'icône (décorative) laisse sa place au texte (DESIGN § 9).
+  Widget _proposition(PnCouleurs c, {required bool grandePolice}) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PnIcone(PnIcones.notifications, couleur: c.encre2),
-              const SizedBox(width: PnEspace.e12),
+              if (!grandePolice) ...[
+                PnIcone(PnIcones.notifications, couleur: c.encre2),
+                const SizedBox(width: PnEspace.e12),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

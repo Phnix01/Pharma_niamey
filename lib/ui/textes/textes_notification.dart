@@ -77,7 +77,7 @@ abstract final class TextesNotification {
 
   /// « Prochaine notification : samedi 12 décembre, vers 13 h » (« vers » : alarme inexacte, D-28).
   static String prochaineNotification(DateTime instant) =>
-      'Prochaine notification$insecable: ${jourDate(instant)}, vers ${heure(instant)}';
+      'Prochaine notification$insecable: ${jourDate(instant)}, vers$insecable${heure(instant)}';
   static const aucuneProchaine = 'Aucune$insecable: calendrier pas encore confirmé';
   static const sonEtVibration = 'Son et vibration dans Android';
   static const sonEtVibrationDetail = 'Réglages du téléphone';

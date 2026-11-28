@@ -83,8 +83,12 @@ class HauteursEnTete {
   }
 
   @override
-  bool operator ==(Object o) =>
-      o is HauteursEnTete && o.haut == haut && o.titre == titre && o.etat == etat && o.champ == champ;
+  bool operator ==(Object other) =>
+      other is HauteursEnTete &&
+      other.haut == haut &&
+      other.titre == titre &&
+      other.etat == etat &&
+      other.champ == champ;
 
   @override
   int get hashCode => Object.hash(haut, titre, etat, champ);
