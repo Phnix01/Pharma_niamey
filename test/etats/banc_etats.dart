@@ -30,7 +30,7 @@ Periode periodeConfirmee({DateTime? debut, DateTime? fin}) => Periode(
       statut: 'confirme',
     );
 
-enum ModeSource { silencieuse, horsLigne, sansChangement }
+enum ModeSource { silencieuse, horsLigne, sansChangement, changement }
 
 /// Une source réglable : elle ne répond jamais, échoue comme sans réseau, ou répond « rien n'a changé ».
 class SourceReglable implements SourceDistante {
@@ -46,11 +46,21 @@ class SourceReglable implements SourceDistante {
       ModeSource.silencieuse => Completer<Map<String, DateTime>>().future,
       ModeSource.horsLigne => Future.error(const ErreurSource('hors ligne', horsLigne: true)),
       ModeSource.sansChangement => Future.value(documents),
+      ModeSource.changement => Future.value({...documents, 'groupes/groupe_01': dateChangement}),
     };
   }
 
+  /// Nouvelle date de `groupes/groupe_01` en mode [ModeSource.changement] (même contenu, liste relue).
+  static final dateChangement = DateTime.utc(2026, 11, 28, 9);
+
   @override
-  Future<DocumentDistant?> lire(String chemin) => Future.error(const ErreurSource('hors ligne', horsLigne: true));
+  Future<DocumentDistant?> lire(String chemin) {
+    if (mode != ModeSource.changement || chemin != 'groupes/groupe_01') {
+      return Future.error(const ErreurSource('hors ligne', horsLigne: true));
+    }
+    final d = docRest('groupes_groupe_01.json');
+    return Future.value(DocumentDistant(chemin: d.chemin, majLe: dateChangement, champs: d.champs));
+  }
 
   @override
   Future<List<DocumentDistant>> lireCollection(String c) =>

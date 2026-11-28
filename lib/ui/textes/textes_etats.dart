@@ -42,8 +42,9 @@ abstract final class TextesEtats {
   /// Ajouté à la ligne d'état dans l'état Calculé (C-18).
   static const suffixeCalcule = ', calculé';
 
-  /// 3 s après un tirer-pour-actualiser sans changement (MOTION § 3.7) : « Aucun changement depuis la liste du 19 mars ».
-  static String aucunChangement(DateTime dateListe) => 'Aucun changement depuis la liste du ${jourMois(dateListe)}';
+  /// 3 s après un tirer-pour-actualiser sans changement (MOTION § 3.7) : « Aucun changement : liste du 19 mars ».
+  /// La formule de MOTION (« … depuis la liste du 19 septembre ») dépasse la ligne de 328 dp pour les mois longs.
+  static String aucunChangement(DateTime dateListe) => 'Aucun changement$insecable: liste du ${jourMois(dateListe)}';
 
   // --- Bandeau de confiance (TC-06, DESIGN § 6.3, § 5) --------------------------------------------
   static const horsLigne = 'Pas d’internet. Les appels marchent.';

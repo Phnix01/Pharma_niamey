@@ -145,7 +145,7 @@ void main() {
     final banc = await preparerBanc(tester, periodes: [periodeConfirmee()], source: ModeSource.sansChangement);
     await tester.pumpWidget(banc.composant(const ColoredBox(color: Colors.black, child: LigneEtat())));
     final attendu = TextesEtats.aucunChangement(banc.depot.source.value.dateListe);
-    expect(attendu, 'Aucun changement depuis la liste du 19${insecable}mars');
+    expect(attendu, 'Aucun changement$insecable: liste du 19${insecable}mars');
     banc.depot.actualiser(manuel: true);
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 10));
