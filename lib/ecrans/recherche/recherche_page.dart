@@ -152,7 +152,7 @@ class _Resultats extends StatelessWidget {
     if (annuaire) {
       enfants.add(const Padding(
         padding: EdgeInsets.only(top: PnEspace.e12),
-        child: MentionAnnuaire(commune: null),
+        child: MentionAnnuaire(),
       ));
     }
     if (saisie.trim().isEmpty) {

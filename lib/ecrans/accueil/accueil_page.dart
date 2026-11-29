@@ -167,7 +167,7 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
           ? feuilleCommuneVide(context, commune, garde)
           : feuilleCommune(context, commune, ps, partage: true));
     }
-    return [...corps, ...piedDeFeuille(context, s.depot.source.value)];
+    return [...corps, ...piedDeFeuille(context, s.depot.source.value, date: garde.connue)];
   }
 
   @override

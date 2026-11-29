@@ -21,8 +21,8 @@ import '../../ui/textes/textes.dart';
 /// Nombre de lignes à partir duquel la liste d'une commune est rangée sous des intertitres de quartier (DESIGN § 4.4).
 const seuilIntertitres = 6;
 
-/// Hauteur du bloc d'invite du premier lancement (DESIGN § 4.2).
-const hauteurInvite = 68.0;
+/// Hauteur du bloc d'invite du premier lancement (DESIGN § 4.2) : une ligne, « Touchez votre commune ».
+const hauteurInvite = 48.0;
 
 /// Un élément de la feuille : le widget, sa surface (papier ou fond) et son rôle pour les animations.
 class ElementFeuille {
@@ -157,19 +157,33 @@ List<ElementFeuille> feuilleCommuneVide(BuildContext context, Commune commune, G
   final voisines = traverser
       ? [for (final v in commune.autreRive) if (garde.dansCommune(v).isNotEmpty) v]
       : memeRive.take(2).toList();
-  final phrase =
-      '${TextesAccueil.communeVide(commune)} ${traverser ? TextesAccueil.ilFautTraverser : TextesAccueil.lesPlusProchesMemeRive}';
+  // Deux lignes courtes : « Aucune de garde ici », puis où aller (« Les plus proches, même rive : »).
   return [
     ElementFeuille(BandeauConfiance.court(commune: commune)),
     ElementFeuille(
       Padding(
-        padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e12, PnEspace.marge, PnEspace.e12),
+        padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e8, PnEspace.marge, PnEspace.e12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PnIcone.meta(PnIcones.info, couleur: c.encre2),
-            const SizedBox(width: PnEspace.e12),
-            Expanded(child: Text(phrase, style: PnTypo.meta.copyWith(color: c.encre))),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: PnIcone.meta(PnIcones.info, couleur: c.encre2),
+            ),
+            const SizedBox(width: PnEspace.e8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(TextesAccueil.communeVide, style: PnTypo.metaDemiGras.copyWith(color: c.encre)),
+                  Text(
+                    traverser ? TextesAccueil.ilFautTraverser : TextesAccueil.lesPlusProchesMemeRive,
+                    style: PnTypo.meta.copyWith(color: c.encre2),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -201,16 +215,9 @@ List<ElementFeuille> feuilleToutLaVille(
           constraints: const BoxConstraints(minHeight: hauteurInvite),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e12, PnEspace.marge, PnEspace.e8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(TextesAccueil.touchezVotreCommune, style: PnTypo.corps.copyWith(color: c.encre)),
-                ),
-                Text(TextesAccueil.invitePremierLancement, style: PnTypo.meta.copyWith(color: c.encre2)),
-              ],
+            child: Semantics(
+              header: true,
+              child: Text(TextesAccueil.touchezVotreCommune, style: PnTypo.corps.copyWith(color: c.encre)),
             ),
           ),
         ),
@@ -254,8 +261,8 @@ const annuaireEnProgrammeInconnu = true;
 
 /// Programme inconnu (C-19, DESIGN § 5, TA-10, D-39 « l'annuaire honnête »). Jamais un cul-de-sac :
 /// - rien de choisi : « Touchez votre commune », la dernière liste connue s'il y en a une, Signaler ;
-/// - une commune : « Commune 5, rive droite · 12 pharmacies », « Annuaire, pas la garde », puis toutes ses
-///   pharmacies avec un Appeler à contour, jamais le vert plein ni le mot « de garde » ;
+/// - une commune : « Commune 5, rive droite, 12 pharmacies », le signal « Garde non confirmée, appelez avant »,
+///   puis toutes ses pharmacies avec un Appeler à contour, jamais le vert plein ni le mot « de garde » ;
 /// - toute la ville : la même chose, rangée par commune ;
 /// - la dernière liste connue ouverte : avec « peut-être dépassée » en tête, sans « de garde » dans les titres.
 /// Le bandeau de confiance est en tête dans tous les cas : il porte la variante hors ligne (DESIGN § 5, D-17).
@@ -314,7 +321,6 @@ List<ElementFeuille> feuilleProgrammeInconnu(
     final ps = de(commune);
     return [
       ElementFeuille(BandeauConfiance.court(commune: commune, annuaire: ps.length)),
-      ElementFeuille(MentionAnnuaire(commune: commune)),
       if (annuaireEnProgrammeInconnu) ...lignesCommune(context, ps, annuaire: true),
       if (onDerniere != null) ElementFeuille(_lienDerniereListe(onDerniere, derniere)),
     ];
@@ -322,7 +328,6 @@ List<ElementFeuille> feuilleProgrammeInconnu(
   return [
     ElementFeuille(_titreToutLaVille(context, null)),
     const ElementFeuille(BandeauConfiance.court()),
-    const ElementFeuille(MentionAnnuaire(commune: null)),
     if (annuaireEnProgrammeInconnu)
       for (final cm in [...Commune.values, null])
         if (de(cm).isNotEmpty) ...[
@@ -352,44 +357,16 @@ Widget _lienDerniereListe(VoidCallback onTap, Garde? derniere) {
   );
 }
 
-/// « Annuaire, pas la garde » : une icône d'avertissement et deux lignes courtes, au-dessus des lignes (D-39).
+/// Hors de l'accueil (recherche en programme inconnu) : le même signal que le bandeau, « Garde non confirmée,
+/// appelez avant » (D-39). Sur l'accueil, le bandeau de la feuille le porte déjà : il n'est pas répété.
 class MentionAnnuaire extends StatelessWidget {
-  const MentionAnnuaire({super.key, required this.commune});
-
-  final Commune? commune;
+  const MentionAnnuaire({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final c = PnCouleurs.of(context);
-    return Semantics(
-      label: TextesAccueil.annuaireParle(commune),
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(PnEspace.marge, 0, PnEspace.marge, PnEspace.e12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // L'icône s'aligne sur la première ligne (compensation optique de 2 dp).
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: PnIcone.meta(PnIcones.historique, couleur: c.avert),
-            ),
-            const SizedBox(width: PnEspace.e8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(TextesAccueil.annuaireTitre, style: PnTypo.metaDemiGras.copyWith(color: c.encre)),
-                  Text(TextesAccueil.annuaireDetail, style: PnTypo.meta.copyWith(color: c.encre2)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: PnEspace.marge),
+        child: SignalConfiance(variante: VarianteConfiance.inconnue),
+      );
 }
 
 /// « Toute la ville » et, si la garde est connue, son effectif.
@@ -416,22 +393,23 @@ Widget _titreToutLaVille(BuildContext context, int? deGarde, {bool invite = fals
   );
 }
 
-/// Pied de liste (DESIGN § 4.4) : source, date, « Appelez avant de vous déplacer. », puis la proposition de
-/// notification (lot D), sous les pharmacies, jamais au-dessus du premier Appeler (E-10 CA2).
-List<ElementFeuille> piedDeFeuille(BuildContext context, SourceListe source) {
+/// Pied de liste (DESIGN § 4.4) : la date de la liste, puis la proposition de notification (lot D), sous les
+/// pharmacies, jamais au-dessus du premier Appeler (E-10 CA2). La source et la méthode sont dans « D'où vient cette
+/// liste ? » (demande du fondateur, 28/11). En programme inconnu, la date est déjà dans l'en-tête : [date] faux.
+List<ElementFeuille> piedDeFeuille(BuildContext context, SourceListe source, {bool date = true}) {
   final c = PnCouleurs.of(context);
-  final libelle = source.libelle ?? TextesCommuns.sourceNonOfficielle;
   return [
-    ElementFeuille(
-      Padding(
-        padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e16, PnEspace.marge, PnEspace.e16),
-        child: Text(
-          TextesAccueil.piedDeListe(libelle, source.dateListe, verifiee: source.verifiee),
-          style: PnTypo.meta.copyWith(color: c.encre2),
+    if (date)
+      ElementFeuille(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e16, PnEspace.marge, PnEspace.e16),
+          child: Text(
+            TextesAccueil.piedDeListe(source.dateListe, verifiee: source.verifiee),
+            style: PnTypo.meta.copyWith(color: c.encre2),
+          ),
         ),
+        fond: true,
       ),
-      fond: true,
-    ),
     const ElementFeuille(CartePropositionReleve(), fond: true),
   ];
 }
