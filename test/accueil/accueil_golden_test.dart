@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharma_niamey/donnees/depot.dart';
 import 'package:pharma_niamey/ecrans/recherche/recherche_page.dart';
+import 'package:pharma_niamey/ui/composants/champ_recherche.dart';
+import 'package:pharma_niamey/ui/composants/ligne_etat.dart';
 
 import '../fixtures/aides.dart';
 import 'aides_accueil.dart';
@@ -48,6 +50,40 @@ void main() {
         });
       }
     }
+  }
+
+  // Revue du tour 1 (P0) : à mi-repli, la ligne d'état ne passe jamais sur le champ, à 100, 150 et 200 %.
+  for (final police in [1.0, 1.5, 2.0]) {
+    testWidgets('en-tête à mi-repli, police ${(police * 100).round()} % : la ligne d’état ne touche jamais le champ',
+        (tester) async {
+      ecranDeReference(tester);
+      final b = await ouvrirBanc(tester);
+      await tester.pumpWidget(application(b, police: police));
+      await tester.pumpAndSettle();
+      for (var pas = 0; pas < 12; pas++) {
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -12));
+        await tester.pump();
+        final etat = find.byType(LigneEtat);
+        final champ = find.byType(ChampRecherche);
+        if (etat.evaluate().isEmpty || champ.evaluate().isEmpty) continue;
+        final r1 = tester.getRect(etat), r2 = tester.getRect(champ);
+        expect(r1.overlaps(r2), isFalse, reason: 'pas $pas : ligne d’état $r1, champ $r2');
+      }
+      b.fermer();
+    });
+  }
+  for (final police in [1.5, 2.0]) {
+    final nom = 'mi_repli_clair_${(police * 100).round()}';
+    testWidgets('accueil : $nom', (tester) async {
+      ecranDeReference(tester);
+      final b = await ouvrirBanc(tester);
+      await tester.pumpWidget(application(b, police: police));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -48));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../goldens/accueil/$nom.png'));
+      b.fermer();
+    });
   }
 
   final recherches = {'recherche_vide': '', 'recherche_bobi': 'bobi', 'recherche_aucun': 'zzzz'};

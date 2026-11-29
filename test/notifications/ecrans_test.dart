@@ -149,7 +149,11 @@ void main() {
       expect(find.text(TextesNotification.methode), findsOneWidget);
       expect(find.text(TextesNotification.periodeCalculee), findsOneWidget);
       expect(find.text(TextesCommuns.appelezAvant), findsOneWidget);
-      expect(find.text(TextesNotification.signalerErreur), findsOneWidget);
+      // D-40 : sans contact de signalement, pas de bouton qui n'aboutirait pas.
+      expect(find.text(TextesNotification.signalerErreur), findsNothing);
+      // Ce que l'accueil et la fiche ne disent plus en toutes lettres (demande du fondateur).
+      expect(find.text(TextesNotification.carteExplique), findsOneWidget);
+      expect(find.text(TextesNotification.whatsappExplique), findsOneWidget);
       expect(find.text(TextesNotification.confidentialite), findsNothing, reason: 'pas de lien dans les données');
       await accessible(tester);
     });

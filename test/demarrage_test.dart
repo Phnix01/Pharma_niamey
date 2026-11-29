@@ -98,7 +98,7 @@ void main() {
     final session = Session(prefs: prefs);
     await tester.pumpWidget(PharmaNiameyApp(depot: depot, session: session, prefs: prefs, horloge: horloge));
     await tester.pump();
-    expect(find.text(TextesCommuns.demonstration), findsOneWidget);
+    expect(find.text(TextesEtats.demonstration), findsOneWidget);
     expect(find.text(TextesEtats.deGardeAujourdhui), findsOneWidget);
 
     // Commune 5 (groupe 1, données du 19 mars 2026), triée par quartier puis par nom (C-06 CA1) :

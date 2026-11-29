@@ -16,7 +16,7 @@ abstract final class TextesEtats {
 
   /// Programme inconnu (D-39, provisoire) : l'accueil montre l'annuaire. Le titre ne dit pas « de garde » ;
   /// le doute est dit une seule fois, par le signal de la feuille (demande du fondateur, 28/11 : moins de texte).
-  static const programmeInconnuTitre = 'Pharmacies de Niamey';
+  static const programmeInconnuTitre = 'Pharmacies';
 
   // --- Ligne d'état (TC-05, E-18, D-16) ----------------------------------------------------------
   /// Programme inconnu sans date de liste connue (repli) ; sinon la ligne dit « Liste du 19 mars 2026 ».
@@ -57,6 +57,9 @@ abstract final class TextesEtats {
   static const gardeNonConfirmee = 'Garde non confirmée, appelez avant';
   static const listeNonVerifiee = gardeNonConfirmee;
   static const releveEnCours = 'Relève aujourd’hui, appelez avant';
+
+  /// Mode démonstration (D-02, débogage et profil seulement) : le mot reste visible en permanence.
+  static const demonstration = 'Démonstration, garde non confirmée';
 
   static const dOuVientLaListe = 'D’où vient cette liste$fineInsecable?';
   static const indiceSources = 'voir d’où vient la liste';

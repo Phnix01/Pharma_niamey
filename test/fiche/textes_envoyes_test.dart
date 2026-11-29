@@ -248,7 +248,7 @@ void main() {
       expect(lignePeriode(ailleurs, garde(Certitude.confirme)), TextesFiche.pasDansLaGarde);
       expect(
         lignePeriode(ailleurs, garde(Certitude.confirme), etaitDeGarde: true),
-        'Cette pharmacie n’est plus de garde depuis 8${insecable}h',
+        'Plus de garde depuis 8${insecable}h',
       );
     });
   });
@@ -256,7 +256,7 @@ void main() {
   test('repère de rive : la phrase d’un voisin, sans distance', () {
     expect(TextesFiche.traverser(Commune.c5), 'Depuis les communes 1 à 4, il faut traverser le fleuve.');
     expect(TextesFiche.traverser(Commune.c2), 'Depuis la commune 5, il faut traverser le fleuve.');
-    expect(TextesFiche.riveDuFleuve(Rive.droite), 'Rive droite du fleuve');
+    expect(TextesFiche.riveDuFleuve(Rive.droite), 'Rive droite');
   });
 
   test('numéro copié : +227, espaces ordinaires', () {

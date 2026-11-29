@@ -6,7 +6,8 @@
 // Variantes, de la plus prioritaire à la moins prioritaire :
 //   hors ligne                      cloud_off  « Pas d'internet, appels possibles »
 //   programme inconnu (D-39)        history    « Garde non confirmée, appelez avant »
-//   démonstration, garde calculée   history    « Garde non confirmée, appelez avant » (C-16 CA1, D-02)
+//   démonstration (D-02)            history    « Démonstration, garde non confirmée »
+//   garde calculée (C-16 CA1)       history    « Garde non confirmée, appelez avant »
 //   relève en cours (D-16)          history    « Relève aujourd'hui, appelez avant »
 //   garde confirmée                 check      « Garde confirmée »
 // L'icône d'avertissement est en `avert`, la phrase en `encre`, sur `papier` : jamais un fond jaune (DESIGN § 2.1).
@@ -67,9 +68,9 @@ VarianteConfiance varianteConfiance({required Garde garde, required SourceListe 
 /// jamais un fond jaune (DESIGN § 2.1).
 ({IconData icone, Color couleur, String texte}) signalConfiance(PnCouleurs c, VarianteConfiance v) => switch (v) {
       VarianteConfiance.horsLigne => (icone: PnIcones.horsLigne, couleur: c.encre2, texte: TextesEtats.horsLigne),
-      VarianteConfiance.inconnue ||
-      VarianteConfiance.demonstration ||
-      VarianteConfiance.nonVerifiee =>
+      VarianteConfiance.demonstration =>
+        (icone: PnIcones.historique, couleur: c.avert, texte: TextesEtats.demonstration),
+      VarianteConfiance.inconnue || VarianteConfiance.nonVerifiee =>
         (icone: PnIcones.historique, couleur: c.avert, texte: TextesEtats.gardeNonConfirmee),
       VarianteConfiance.releveEnCours =>
         (icone: PnIcones.historique, couleur: c.avert, texte: TextesEtats.releveEnCours),
@@ -144,7 +145,14 @@ class _LigneCommune extends StatelessWidget {
         : (annuaire != null ? TextesCommuns.pharmacies(annuaire!) : null);
     // À partir de 130 % de police, l'effectif passe sous la commune : aucun mot n'est coupé (« Commu / ne 1 »).
     final pile = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
-    final titre = Text(TextesCommuns.communeEtRive(commune), style: PnTypo.corps.copyWith(color: c.encre));
+    // « Commune 3 » en corps, « , rive gauche » en méta : la ligne tient en 360 dp à côté de l'effectif.
+    final titre = Text.rich(
+      TextSpan(
+        text: TextesCommuns.commune(commune),
+        style: PnTypo.corps.copyWith(color: c.encre),
+        children: [TextSpan(text: ', ${TextesCommuns.rive(commune.rive)}', style: PnTypo.meta.copyWith(color: c.encre2))],
+      ),
+    );
     final meta = nombre == null ? null : Text(nombre, style: PnTypo.meta.copyWith(color: c.encre2));
     return Semantics(
       header: true,
@@ -167,7 +175,7 @@ class _LigneCommune extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Expanded(child: titre),
-                      if (meta != null) ...[const SizedBox(width: PnEspace.e12), meta],
+                      if (meta != null) ...[const SizedBox(width: PnEspace.e8), meta],
                     ],
                   ),
           ),

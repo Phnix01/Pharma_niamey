@@ -208,6 +208,9 @@ class _Texte extends StatelessWidget {
                 child: Text(numero!, style: PnTypo.corpsNumero.copyWith(color: c.encre), softWrap: false),
               ),
               second: quartier.isNotEmpty || appelee != null ? second : null,
+              // Largeur à prévoir à côté du numéro : le quartier, ou « Appelée à 21 h 14 » et son icône.
+              texteSecond: appelee != null ? TextesAccueil.appeleeA(appelee!) : quartier,
+              iconeSecond: appelee != null,
             )
           else ...[
             if (etat != null) Text(etat!, style: meta),
@@ -221,10 +224,17 @@ class _Texte extends StatelessWidget {
 
 /// Le numéro (20 sp) et le quartier (15 sp) sur la même ligne de base ; le quartier passe dessous s'il ne tient pas.
 class _NumeroEtQuartier extends StatelessWidget {
-  const _NumeroEtQuartier({required this.numero, required this.second});
+  const _NumeroEtQuartier({
+    required this.numero,
+    required this.second,
+    this.texteSecond = '',
+    this.iconeSecond = false,
+  });
 
   final Widget numero;
   final Widget? second;
+  final String texteSecond;
+  final bool iconeSecond;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +251,18 @@ class _NumeroEtQuartier extends StatelessWidget {
         )..layout();
         final largeurNumero = tp.width;
         tp.dispose();
-        if (contraintes.maxWidth - largeurNumero < _largeurQuartierMin) {
+        // Le quartier tient-il entier sur la ligne ? Sinon il passe dessous, entier : jamais « Francopho / nie »
+        // (un mot coupé, golden liste_repliee du tour 2).
+        final tq = TextPainter(
+          text: TextSpan(text: texteSecond, style: PnTypo.meta),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final largeurSecond = tq.width + (iconeSecond ? PnTaille.iconeMeta + PnEspace.e4 : 0);
+        tq.dispose();
+        final place = contraintes.maxWidth - largeurNumero - PnEspace.e12;
+        if (place < _largeurQuartierMin || place < largeurSecond) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,

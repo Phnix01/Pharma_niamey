@@ -6,6 +6,7 @@ import 'package:pharma_niamey/donnees/calendrier.dart';
 import 'package:pharma_niamey/donnees/modeles.dart';
 import 'package:pharma_niamey/notifications/notifications.dart';
 import 'package:pharma_niamey/notifications/planificateur.dart';
+import 'package:pharma_niamey/ui/textes/textes.dart';
 import 'package:timezone/data/latest_10y.dart' as base_fuseaux;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -86,7 +87,7 @@ void main() {
         expect(p[i].instant.difference(p[i - 1].instant), const Duration(days: 7));
       }
       expect(p.every((x) => x.certitude == Certitude.calcule), isTrue);
-      expect(p.first.contenu.texte, 'Calendrier calculé, pas encore confirmé. Touchez pour voir la liste.');
+      expect(p.first.contenu.texte, TextesNotification.calculeNonConfirme);
     });
 
     test('Relève incertaine : planifiée à la DERNIÈRE heure possible, jamais avant', () {
@@ -99,7 +100,7 @@ void main() {
       expect(p.first.releve, DateTime.utc(2026, 12, 5, 7)); // la garde change dès 8 h
       expect(p.first.instant, DateTime.utc(2026, 12, 5, 12)); // la notification part à 13 h
       expect(p.first.certitude, Certitude.releveIncertaine);
-      expect(p.first.contenu.texte, startsWith('Calendrier calculé'));
+      expect(p.first.contenu.texte, startsWith('Garde non confirmée'));
       expect(p.first.duree, const Duration(days: 7) - const Duration(hours: 5));
     });
 
@@ -143,7 +144,7 @@ void main() {
     final p = plan(d, donneesDu: DateTime.utc(2026, 11, 28));
     expect(p.map((x) => x.instant), [DateTime.utc(2026, 12, 5, 12), DateTime.utc(2027, 1, 2, 12)]);
     expect(p[0].contenu.texte, isNot(startsWith('Calendrier')));
-    expect(p[1].contenu.texte, startsWith('Calendrier calculé')); // 35 jours après les données
+    expect(p[1].contenu.texte, startsWith('Garde non confirmée')); // 35 jours après les données
   });
 
   test('E-02 CA2 et D-09 : l’instant est calculé à Niamey, quel que soit le fuseau du téléphone', () {
@@ -202,7 +203,7 @@ void main() {
     expect(f.enAttente.keys, unorderedEquals([idEssai, id]));
     expect(f.enAttente[id]!.charge.groupe, 1);
     expect(f.enAttente[id]!.contenu.texte, isNot(texteAvant));
-    expect(f.enAttente[id]!.contenu.texte, startsWith('Kirkissoye, Lamorde, Rive Droite.'));
+    expect(f.enAttente[id]!.contenu.texte, startsWith('Rive Droite, Kirkissoye, Lamorde.'));
 
     await appliquerPlan(f, const []); // fonction coupée (E-11 CA2)
     expect(f.enAttente.keys, [idEssai]);

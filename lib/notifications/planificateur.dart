@@ -77,9 +77,10 @@ class ChargeUtile {
   /// Une garde devenue inconnue est aussi une différence. Une charge incomplète ne suffit pas (capture 37).
   bool differeDe(Garde garde) {
     if (!garde.connue) return true;
+    // Un autre groupe est toujours une autre liste, même sous le même identifiant de période (période corrigée).
+    if (groupe != null && garde.groupe != null && groupe != garde.groupe) return true;
     final a = periodeId, b = garde.periodeId;
     if (a != null && b != null) return a != b;
-    if (groupe != null && garde.groupe != null && groupe != garde.groupe) return true;
     return garde.debut != null && garde.debut != releve;
   }
 }

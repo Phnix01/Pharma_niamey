@@ -32,6 +32,9 @@ abstract final class ChangementListe {
   static Duration get total => Mouvement.court + ecart * (lignesAnimees - 1);
 }
 
+/// Au retour, remplacer le champ de recherche par une loupe dans l'en-tête (revue du tour 1, P2) : prêt, désactivé.
+const champEnLoupeAuRetour = false;
+
 class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
 
@@ -51,8 +54,10 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
   bool _montee = true;
   bool _derniereOuverte = false;
 
-  /// Commune mémorisée à l'ouverture de l'accueil : le champ de recherche devient une loupe (revue du tour 1).
+  /// Commune mémorisée à l'ouverture de l'accueil : le champ de recherche devient une loupe (revue du tour 1, P2).
   /// Fixé une fois : choisir sa première commune ne fait pas sauter l'en-tête sous le doigt.
+  /// Désactivé ([champEnLoupeAuRetour]) : avec la loupe à côté du menu, « De garde aujourd'hui » passe sur deux
+  /// lignes en 360 dp et l'en-tête se creuse. À reprendre avec un titre plus court (notes/polish.md).
   bool? _sansChamp;
 
   @override
@@ -64,7 +69,7 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     _scope = scope;
     _ecouter(scope);
     _cle = _cleDe(scope.depot.gardeCourante.value);
-    _sansChamp ??= scope.session.commune.value != null;
+    _sansChamp ??= champEnLoupeAuRetour && scope.session.commune.value != null;
   }
 
   void _ecouter(PnScope? s, {bool retirer = false}) {
@@ -172,7 +177,9 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
           ? feuilleCommuneVide(context, commune, garde)
           : feuilleCommune(context, commune, ps, partage: true));
     }
-    return [...corps, ...piedDeFeuille(context, s.depot.source.value, date: garde.connue)];
+    // Plus de date en pied (demande du fondateur, moitié moins de texte) : garde connue, la période est dans
+    // l'en-tête et le signal mène aux sources ; garde inconnue, la date de la liste est déjà dans l'en-tête.
+    return [...corps, ...piedDeFeuille(context, s.depot.source.value, date: false)];
   }
 
   @override

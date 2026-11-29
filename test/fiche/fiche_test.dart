@@ -26,8 +26,8 @@ void main() {
       expect(find.text('Depuis les communes 1 à 4, il faut traverser le fleuve.'), findsOneWidget);
       expect(find.text('80${nbsp}81${nbsp}64${nbsp}04'), findsOneWidget);
       expect(find.textContaining('De garde jusqu’au samedi'), findsOneWidget);
-      // Un seul signal de certitude (demande du fondateur) : « Garde non confirmée, appelez avant », une fois.
-      expect(find.text(TextesEtats.gardeNonConfirmee), findsOneWidget);
+      // Un seul signal de certitude (demande du fondateur), une fois ; ici en démonstration (D-02).
+      expect(find.text(TextesEtats.demonstration), findsOneWidget);
       expect(find.textContaining('calculé'), findsNothing);
       expect(find.text(TextesCommuns.appelezAvant), findsNothing);
       expect(find.byType(BoutonAppeler), findsOneWidget);
@@ -37,7 +37,7 @@ void main() {
       // Envoyer à un proche juste sous Appeler, puis le signal, puis la carte et WhatsApp, sans sous-titre.
       final ordre = [
         TextesFiche.envoyerAUnProche,
-        TextesEtats.gardeNonConfirmee,
+        TextesEtats.demonstration,
         TextesFiche.chercherSurLaCarte,
         TextesFiche.ecrireSurWhatsapp,
       ].map((t) => tester.getTopLeft(find.text(t)).dy).toList();

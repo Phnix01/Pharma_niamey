@@ -399,13 +399,24 @@ class _Legende extends StatelessWidget {
       child: Row(
         children: [
           // Chaque libellé est posé sur une pastille `fond` : le fleuve passe dessous sans gêner la lecture.
-          Flexible(
-            child: _Pastille(
-              couleur: c.fond,
-              child: Text(TextesAccueil.schemaPasUneCarte, style: PnTypo.meta.copyWith(color: c.encre2)),
+          // Toute la place restante (un Flexible et un Spacer se la partageaient : « Schéma, pas / une carte » dès
+          // 100 %). La bande a une hauteur fixe (géométrie du schéma, lot G) : au-delà de 130 %, le libellé est
+          // plafonné pour n'être jamais rogné (revue du tour 1, P0 grande police).
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _Pastille(
+                couleur: c.fond,
+                child: Text(
+                  TextesAccueil.schemaPasUneCarte,
+                  style: PnTypo.meta.copyWith(color: c.encre2),
+                  textScaler: scaler.clamp(maxScaleFactor: 1.3),
+                  maxLines: 2,
+                ),
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: PnEspace.e8),
           if (onTouteLaVille != null)
             Semantics(
               sortKey: const OrdinalSortKey(5),

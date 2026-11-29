@@ -99,7 +99,11 @@ void main() {
   });
 
   testWidgets('E-16 CA3 : appareil à faible mémoire → version courte, décidée à la fin de la tenue', (tester) async {
-    final banc = await preparerBanc(tester);
+    // Hier : ce n'est pas le premier lancement (qui joue toujours la complète, revue du tour 1).
+    final hier = DateTime.utc(2026, 11, 27, 7);
+    final banc = await preparerBanc(tester, prefsInitiales: {
+      Preferences.cleDateDerniereOuvertureComplete: hier.toIso8601String(),
+    });
     await tester.pumpWidget(banc.app(Ouverture(
       infosAppareil: () async => (faibleMemoire: true, msDepuisDemarrage: 400),
       child: const AccueilTemoin(),
@@ -108,16 +112,29 @@ void main() {
     await tester.pump();
     expect(tester.widget<CustomPaint>(voile).painter,
         isA<PeintreVoile>().having((p) => p.variante, 'variante', VarianteOuverture.courte));
-    expect(banc.prefs.dateDerniereOuvertureComplete, isNull, reason: 'la complète n’a pas été jouée');
+    expect(banc.prefs.dateDerniereOuvertureComplete, hier, reason: 'la complète n’a pas été jouée');
     await tester.pump(const Duration(milliseconds: 281));
     await tester.pump();
     expect(voile, findsNothing);
   });
 
-  testWidgets('E-16 CA3 : première image plus d’1 s après le lancement → version courte', (tester) async {
-    final banc = await preparerBanc(tester);
+  testWidgets('revue du tour 1 : 1,4 s depuis le lancement ne suffit plus à couper la complète ; 2,6 s, si', (tester) async {
+    final hier = DateTime.utc(2026, 11, 27, 7).toIso8601String();
+    var banc = await preparerBanc(tester, prefsInitiales: {Preferences.cleDateDerniereOuvertureComplete: hier});
     await tester.pumpWidget(banc.app(Ouverture(
       infosAppareil: () async => (faibleMemoire: false, msDepuisDemarrage: 1400),
+      child: const AccueilTemoin(),
+    )));
+    await tester.pump(const Duration(milliseconds: 81));
+    await tester.pump();
+    expect(tester.widget<CustomPaint>(voile).painter,
+        isA<PeintreVoile>().having((p) => p.variante, 'variante', VarianteOuverture.complete));
+    await tester.pumpAndSettle();
+
+    banc = await preparerBanc(tester, prefsInitiales: {Preferences.cleDateDerniereOuvertureComplete: hier});
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(banc.app(Ouverture(
+      infosAppareil: () async => (faibleMemoire: false, msDepuisDemarrage: 2600),
       child: const AccueilTemoin(),
     )));
     await tester.pump(const Duration(milliseconds: 81));
@@ -127,8 +144,24 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('revue du tour 1 : premier lancement après installation → complète, même à faible mémoire', (tester) async {
+    final banc = await preparerBanc(tester);
+    await tester.pumpWidget(banc.app(Ouverture(
+      infosAppareil: () async => (faibleMemoire: true, msDepuisDemarrage: 3000),
+      child: const AccueilTemoin(),
+    )));
+    await tester.pump(const Duration(milliseconds: 81));
+    await tester.pump();
+    expect(tester.widget<CustomPaint>(voile).painter,
+        isA<PeintreVoile>().having((p) => p.variante, 'variante', VarianteOuverture.complete));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('animations dégradées mémorisées → version courte, même au premier démarrage du jour', (tester) async {
-    final banc = await preparerBanc(tester, prefsInitiales: {Preferences.cleAnimationsDegradees: true});
+    final banc = await preparerBanc(tester, prefsInitiales: {
+      Preferences.cleAnimationsDegradees: true,
+      Preferences.cleDateDerniereOuvertureComplete: DateTime.utc(2026, 11, 27, 7).toIso8601String(),
+    });
     await tester.pumpWidget(banc.app(Ouverture(infosAppareil: rapide, child: const AccueilTemoin())));
     expect(tester.widget<CustomPaint>(voile).painter,
         isA<PeintreVoile>().having((p) => p.variante, 'variante', VarianteOuverture.courte));

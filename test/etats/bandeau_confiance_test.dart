@@ -83,7 +83,8 @@ void main() {
     final banc = await preparerBanc(tester, periodes: [periodeConfirmee()], source: ModeSource.horsLigne);
     await tester.pumpWidget(banc.composant(BandeauConfiance.court(commune: Commune.c3)));
     final hauteur = tester.getSize(find.byType(BandeauConfiance)).height;
-    expect(hauteur, lessThanOrEqualTo(96), reason: 'plus court qu’au tour 1 : une ligne au lieu de deux');
+    // 12 + commune (26) + signal (48) + 4 : 90 dp, contre 96 au tour 1 (une ligne de signal au lieu de deux).
+    expect(hauteur, 90, reason: 'plus court qu’au tour 1 : une ligne au lieu de deux');
     expect(find.text(TextesEtats.gardeConfirmee), findsOneWidget);
     expect(find.text(TextesCommuns.communeEtRive(Commune.c3)), findsOneWidget);
     expect(find.textContaining('officielle'), findsNothing, reason: 'la source est dans « D’où vient cette liste ? »');

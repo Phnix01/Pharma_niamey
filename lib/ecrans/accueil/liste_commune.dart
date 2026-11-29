@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../actions/partage.dart';
 import '../../actions/signalement.dart';
 import '../../donnees/depot.dart';
+import '../../donnees/nettoyage.dart' show cleTexte;
 import '../../donnees/recherche.dart';
 import '../../ecrans/notifications/carte_proposition.dart';
 import '../../navigation.dart';
@@ -316,7 +317,14 @@ List<ElementFeuille> feuilleProgrammeInconnu(
     ];
   }
 
-  List<Pharmacie> de(Commune? cm) => [for (final p in annuaire) if (p.commune == cm) p];
+  // Une pharmacie inscrite dans deux groupes (4 cas dans les données du 19 mars, à signaler au fondateur) n'apparaît
+  // qu'une fois dans l'annuaire : même nom et même numéro.
+  final vues = <String>{};
+  final uniques = [
+    for (final p in annuaire)
+      if (vues.add('${cleTexte(p.nom)}|${p.telephone ?? p.id}')) p,
+  ];
+  List<Pharmacie> de(Commune? cm) => [for (final p in uniques) if (p.commune == cm) p];
   if (!tout) {
     final ps = de(commune);
     return [

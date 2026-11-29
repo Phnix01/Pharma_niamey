@@ -180,7 +180,7 @@ class _Resultats extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(PnEspace.marge, 0, PnEspace.marge, PnEspace.e12),
               child: Text(
                 '${annuaire ? TextesAccueil.quartierSansPharmacie(b.quartier) : TextesAccueil.quartierSansGarde(b.quartier)}'
-                '${cm == null ? '' : ' ${TextesAccueil.dansLaCommune(cm)}'}',
+                '${cm == null ? '' : '. ${TextesAccueil.dansLaCommune(cm)}'}',
                 style: PnTypo.meta.copyWith(color: c.encre),
               ),
             ));
