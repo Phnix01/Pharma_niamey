@@ -1,22 +1,50 @@
-// Lot A. Le schéma de Niamey (TA-01) : peintre de DESIGN § 3.5, états § 3.6, toucher § 3.7, sémantique § 3.8,
-// transitions de MOTION § 3.2 (couleurs interruptibles), pression de MOTION § 3.1, entrée de MOTION § 2.3 (TA-11)
-// et repli lié au doigt de MOTION § 3.3 (le même dessin se resserre dans la vignette du bandeau).
+// Lot A, repris par le lot G. Le schéma de Niamey (TA-01) : peintre de DESIGN § 3.5, états § 3.6, toucher § 3.7,
+// sémantique § 3.8, transitions de MOTION § 3.2 (couleurs interruptibles), pression de MOTION § 3.1, entrée de
+// MOTION § 2.3 (TA-11) et repli lié au doigt de MOTION § 3.3 (le même dessin se resserre dans la vignette du bandeau).
 //
-// Un contrôleur par chorégraphie (MOTION § 6.2) : un pour la sélection, un pour la pression. Rien ne se
-// reconstruit pendant qu'ils tournent : le peintre les écoute directement.
+// Lot G (commune détectée) :
+// - le point « vous êtes ici » ; quand la commune vient de la détection, il se pose puis le jaune se diffuse depuis
+//   lui dans la commune (300 ms au plus ; « réduire les animations » : tout est immédiat) ;
+// - le bouton discret « me localiser » (icône, 48 dp, coin haut droit, hors de la ville) ;
+// - près d'une limite, la puce « Ou [2] ? » (coin haut gauche, hors de la ville) qui propose la commune voisine.
+//
+// Correctif « position précise » (QA tour 2, § 4.4) :
+// - position moins précise que 300 m : un cercle de précision léger, à l'échelle du schéma, remplace le point net ;
+// - commune pas sûre (le cercle touche plusieurs communes, ou les deux rives) : rien n'est sélectionné, une colonne
+//   de puces « [1] ? », « [5] ? » (coin haut gauche, hors de la ville) propose les communes possibles ;
+// - « Me localiser » hors de Niamey : « Hors de Niamey », une ligne, à gauche du bouton, 2 s.
+//
+// Un contrôleur par chorégraphie (MOTION § 6.2) : sélection, pression, point. Rien ne se reconstruit pendant
+// qu'ils tournent : le peintre les écoute directement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
+import 'dart:math' as math;
+
 import '../../donnees/communes.dart';
 import '../../ecrans/ouverture/storyboard.dart';
+import '../../geo/localisateur.dart' show LocalisateurCommunes;
+import '../composants/plaque_commune.dart';
 import '../icones.dart';
 import '../jetons.dart';
 import '../mouvement.dart';
 import '../textes/textes.dart';
 import 'geometrie.dart';
 import 'schema_painter.dart';
+
+/// Lot G : une position à montrer sur le schéma (jamais stockée), la commune où elle tombe (null si elle n'est pas
+/// sûre : TalkBack ne dit alors « vous êtes ici » nulle part) et son rayon de précision en mètres.
+typedef PointIci = ({double latitude, double longitude, Commune? commune, double precisionM});
+
+/// Lot G : le geste de la commune détectée (MOTION § 3.2 adapté) : le point se pose en 120 ms, le jaune se diffuse
+/// de 80 à 300 ms, le contour arrive sur les 100 dernières ms. Total : `Mouvement.max`.
+abstract final class GesteDetection {
+  static const pose = Duration(milliseconds: 120);
+  static const debutJaune = 80 / 300;
+  static const debutContour = 200 / 300;
+}
 
 class SchemaNiamey extends StatefulWidget {
   const SchemaNiamey({
@@ -29,6 +57,14 @@ class SchemaNiamey extends StatefulWidget {
     this.entree,
     this.repli = 0,
     this.legende = PnTaille.legendeSchema,
+    this.ici,
+    this.diffuserDepuisIci = false,
+    this.voisine,
+    this.candidates = const [],
+    this.onVoisine,
+    this.onLocaliser,
+    this.localisationEnCours = false,
+    this.retourLocaliser,
   })  : miniature = false,
         marge = 0;
 
@@ -42,6 +78,14 @@ class SchemaNiamey extends StatefulWidget {
         entree = null,
         repli = 0,
         legende = 0,
+        ici = null,
+        diffuserDepuisIci = false,
+        voisine = null,
+        candidates = const [],
+        onVoisine = null,
+        onLocaliser = null,
+        localisationEnCours = false,
+        retourLocaliser = null,
         miniature = true;
 
   final Commune? choisie;
@@ -67,6 +111,31 @@ class SchemaNiamey extends StatefulWidget {
   final bool miniature;
   final double marge;
 
+  /// Lot G : le point « vous êtes ici » (position détectée, en mémoire seulement) ; null : pas de point.
+  final PointIci? ici;
+
+  /// Lot G : vrai si le dernier changement de [choisie] vient de la détection : le jaune se diffuse depuis [ici].
+  final bool diffuserDepuisIci;
+
+  /// Lot G : commune voisine proposée près d'une limite (puce « Ou [n] ? ») ; null : pas de puce.
+  final Commune? voisine;
+
+  /// Lot G, position imprécise : les communes possibles (puces « [n] ? »), la plus probable d'abord ; vide : aucune.
+  /// Autant que la hauteur en permet (4 au plus à 360 dp de large).
+  final List<Commune> candidates;
+
+  /// Toucher une puce, voisine ou commune possible.
+  final ValueChanged<Commune>? onVoisine;
+
+  /// Lot G : bouton « me localiser » ; null : pas de bouton (pas de service de position).
+  final VoidCallback? onLocaliser;
+
+  /// Lot G : une détection est en cours (bouton inactif, sans indicateur qui tourne : MOTION § 3.7).
+  final bool localisationEnCours;
+
+  /// Lot G : retour d'une ligne après un toucher sur « me localiser » (« Hors de Niamey ») ; null : rien.
+  final String? retourLocaliser;
+
   @override
   State<SchemaNiamey> createState() => _SchemaNiameyState();
 }
@@ -75,6 +144,7 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
   // Créés dans initState (jamais paresseusement : un contrôleur créé pendant dispose chercherait un ancêtre).
   late final AnimationController _selection;
   late final AnimationController _pression;
+  late final AnimationController _ici;
   late final CurvedAnimation _pressionCourbe;
   late final Listenable _ecoute;
   final _textes = CacheTextes();
@@ -85,7 +155,8 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
     _selection = AnimationController(vsync: this, duration: Mouvement.court, value: 1);
     _pression = AnimationController(vsync: this, duration: Mouvement.pression, reverseDuration: Mouvement.relache);
     _pressionCourbe = CurvedAnimation(parent: _pression, curve: Mouvement.sortie);
-    _ecoute = Listenable.merge([_selection, _pressionCourbe]);
+    _ici = AnimationController(vsync: this, duration: GesteDetection.pose, value: 1);
+    _ecoute = Listenable.merge([_selection, _pressionCourbe, _ici]);
   }
 
   // Départ de la transition de couleur en cours (MOTION § 3.2 : on repart de la valeur courante).
@@ -95,6 +166,9 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
   Commune? _pressee;
   Commune? _focus;
 
+  /// Lot G : la commune dont le jaune se diffuse depuis le point (null hors du geste de détection).
+  Commune? _diffusee;
+
   GeometrieSchema? _geometrie;
 
   // --- VisuelSchema --------------------------------------------------------------------------------
@@ -102,9 +176,12 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
     final v = _selection.value;
     if (v >= 1 || _departRemplissage == null) return 1;
     // La sortie est plus courte que l'entrée : l'ancienne commune quitte le jaune en `fondu`, les autres en `court`.
+    final duree = _selection.duration!.inMilliseconds;
     final courbe = cm == _ancienne
-        ? Interval(0, Mouvement.fondu.inMilliseconds / Mouvement.court.inMilliseconds, curve: Mouvement.sortie)
-        : Mouvement.sortie;
+        ? Interval(0, (Mouvement.fondu.inMilliseconds / duree).clamp(0.0, 1.0), curve: Mouvement.sortie)
+        : (cm == _diffusee
+            ? const Interval(GesteDetection.debutContour, 1, curve: Mouvement.sortie)
+            : Interval(0, (Mouvement.court.inMilliseconds / duree).clamp(0.0, 1.0), curve: Mouvement.sortie));
     return courbe.transform(v);
   }
 
@@ -125,6 +202,19 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
   }
 
   @override
+  ({Color depart, double avancement})? diffusion(Commune cm, PnCouleurs p) {
+    if (cm != _diffusee || _selection.value >= 1) return null;
+    final depart = _departRemplissage?[cm] ?? p.berge;
+    return (
+      depart: depart,
+      avancement: const Interval(GesteDetection.debutJaune, 1, curve: Mouvement.sortie).transform(_selection.value),
+    );
+  }
+
+  @override
+  double get apparitionIci => Mouvement.sortie.transform(_ici.value);
+
+  @override
   Commune? get pressee => _pressee;
 
   @override
@@ -140,6 +230,7 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
   @override
   void didUpdateWidget(SchemaNiamey old) {
     super.didUpdateWidget(old);
+    final reduit = Mouvement.reduit(context);
     if (old.choisie != widget.choisie) {
       final p = PnCouleurs.of(context);
       // On fige les valeurs affichées à cet instant (avec l'ancienne cible), puis on repart vers la nouvelle.
@@ -157,8 +248,23 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
               : _departContour![cm]! + ((cm == ancienneCible ? 1.0 : 0.0) - _departContour![cm]!) * _t(cm),
       };
       _ancienne = ancienneCible;
-      _selection.duration = Mouvement.d(context, Mouvement.court);
+      // Lot G : commune détectée, le point se pose puis le jaune se diffuse depuis lui (300 ms au plus).
+      final detectee = widget.diffuserDepuisIci && widget.ici != null && widget.choisie != null && !reduit;
+      _diffusee = detectee ? widget.choisie : null;
+      _selection.duration = detectee ? Mouvement.max : Mouvement.d(context, Mouvement.court);
       _selection.forward(from: 0);
+      if (detectee) _ici.forward(from: 0);
+    }
+    final ici = widget.ici, avant = old.ici;
+    if (ici != null &&
+        (avant == null || avant.latitude != ici.latitude || avant.longitude != ici.longitude) &&
+        _diffusee == null) {
+      // Nouveau point sans changement de commune : il se pose seul.
+      if (reduit) {
+        _ici.value = 1;
+      } else {
+        _ici.forward(from: 0);
+      }
     }
     if (old.miniature != widget.miniature) _geometrie = null;
   }
@@ -168,6 +274,7 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
     _pressionCourbe.dispose();
     _selection.dispose();
     _pression.dispose();
+    _ici.dispose();
     _textes.vider();
     super.dispose();
   }
@@ -254,7 +361,7 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
     final zone = t == 0 ? deplie : Rect.lerp(deplie, zoneMiniature(boiteMini.size).shift(boiteMini.topLeft), t)!;
     final coupe = Rect.lerp(
       Rect.fromLTRB(-MesuresSchema.debordFleuve, -MesuresSchema.debordFleuve,
-          // Le fleuve sort par le bas de la boîte et passe sous la légende (revue du tour 1).
+          // Le fleuve sort par le bas de la boîte et passe sous la légende, puis sous la feuille (revue du tour 1).
           taille.width + MesuresSchema.debordFleuve, taille.height),
       boiteMini,
       t,
@@ -263,6 +370,7 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
     final etiquettes = (1 - t / MesuresSchema.finEtiquettes).clamp(0.0, 1.0);
     final entree = widget.entree ?? kAlwaysCompleteAnimation;
     final actif = t < MesuresSchema.seuilBouton && widget.onChoisir != null;
+    final ici = widget.ici;
 
     final dessin = RepaintBoundary(
       child: CustomPaint(
@@ -282,12 +390,22 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
           largeurFleuve: MesuresSchema.fleuve + (MesuresSchema.fleuveMini - MesuresSchema.fleuve) * t,
           joint: MesuresSchema.joint + (MesuresSchema.jointMini - MesuresSchema.joint) * t,
           traitContour: MesuresSchema.traitContour + (MesuresSchema.traitContour / 2 - MesuresSchema.traitContour) * t,
+          ici: ici == null ? null : g.projeter(ici.latitude, ici.longitude),
+          rayonIci: ici == null || !(ici.precisionM > LocalisateurCommunes.precisionFineM)
+              ? null
+              : (ici.precisionM * g.dpParMetre).clamp(MesuresSchema.haloIciMin, MesuresSchema.haloIciMax),
           coupeFleuve: coupe,
         ),
       ),
     );
 
     if (!actif) return ExcludeSemantics(child: dessin);
+
+    // Lot G : les commandes de position n'apparaissent qu'à la fin de l'entrée, et s'effacent avec les étiquettes.
+    final commandes = etiquettes >= 1;
+    // Colonne des communes possibles : autant de puces de 48 dp que la hauteur au-dessus de la légende en permet.
+    final placePuces = ((taille.height - widget.legende - PnEspace.e4) / PnTaille.cible).floor();
+    final candidates = widget.candidates.take(math.max(0, placePuces)).toList();
 
     return Semantics(
       container: true,
@@ -301,24 +419,28 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
         child: Stack(
           children: [
             ExcludeSemantics(child: dessin),
-            for (final (rang, cm) in Commune.values.indexed)
-              Positioned.fromRect(
-                rect: Rect.fromCenter(
-                  center: g.plaque(cm),
-                  width: MesuresSchema.zonePrioritaire,
-                  height: MesuresSchema.zonePrioritaire,
+            if (!g.vide)
+              for (final (rang, cm) in Commune.values.indexed)
+                Positioned.fromRect(
+                  rect: Rect.fromCenter(
+                    center: g.plaque(cm),
+                    width: MesuresSchema.zonePrioritaire,
+                    height: MesuresSchema.zonePrioritaire,
+                  ),
+                  child: _NoeudCommune(
+                    rang: rang,
+                    commune: cm,
+                    choisie: cm == widget.choisie,
+                    libelle: [
+                      TextesAccueil.communeParlee(cm,
+                          effectif: widget.effectifs?[cm], inconnu: widget.inconnu || widget.effectifs == null),
+                      if (ici != null && ici.commune == cm) TextesAccueil.vousEtesIci,
+                    ].join(', '),
+                    onActiver: () => _choisirAuClavier(cm),
+                    onTap: () => widget.onChoisir?.call(cm),
+                    onFocus: (f) => setState(() => _focus = f ? cm : (_focus == cm ? null : _focus)),
+                  ),
                 ),
-                child: _NoeudCommune(
-                  rang: rang,
-                  commune: cm,
-                  choisie: cm == widget.choisie,
-                  libelle: TextesAccueil.communeParlee(cm,
-                      effectif: widget.effectifs?[cm], inconnu: widget.inconnu || widget.effectifs == null),
-                  onActiver: () => _choisirAuClavier(cm),
-                  onTap: () => widget.onChoisir?.call(cm),
-                  onFocus: (f) => setState(() => _focus = f ? cm : (_focus == cm ? null : _focus)),
-                ),
-              ),
             if (widget.legende > 0)
               Positioned(
                 left: 0,
@@ -333,11 +455,72 @@ class _SchemaNiameyState extends State<SchemaNiamey> with TickerProviderStateMix
                   onTouteLaVille: widget.onTouteLaVille,
                 ),
               ),
+            if (commandes && widget.onLocaliser != null)
+              Positioned(
+                top: PnEspace.e4,
+                right: MesuresSchema.margeDroite - PnEspace.e4,
+                child: _ApresEntree(
+                  entree: entree,
+                  child: _BoutonLocaliser(enCours: widget.localisationEnCours, onTap: widget.onLocaliser!),
+                ),
+              ),
+            if (commandes && widget.onLocaliser != null)
+              Positioned(
+                top: PnEspace.e4,
+                right: MesuresSchema.margeDroite - PnEspace.e4 + PnTaille.cible,
+                height: PnTaille.cible,
+                child: _RetourLocaliser(texte: widget.retourLocaliser),
+              ),
+            if (commandes && candidates.isNotEmpty && widget.onVoisine != null)
+              Positioned(
+                top: PnEspace.e4,
+                left: MesuresSchema.margeGauche - PnEspace.e4,
+                child: _ApresEntree(
+                  entree: entree,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final (rang, cm) in candidates.indexed)
+                        _PuceVoisine(
+                          commune: cm,
+                          candidate: true,
+                          rang: rang,
+                          onTap: () => widget.onVoisine!(cm),
+                        ),
+                    ],
+                  ),
+                ),
+              )
+            else if (commandes && widget.voisine != null && widget.onVoisine != null)
+              Positioned(
+                top: PnEspace.e4,
+                left: MesuresSchema.margeGauche - PnEspace.e4,
+                child: _ApresEntree(
+                  entree: entree,
+                  child: _PuceVoisine(commune: widget.voisine!, onTap: () => widget.onVoisine!(widget.voisine!)),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Lot G : montre [child] une fois l'entrée de l'accueil finie (rien ne s'ajoute pendant l'ouverture).
+class _ApresEntree extends StatelessWidget {
+  const _ApresEntree({required this.entree, required this.child});
+  final Animation<double> entree;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => entree.isCompleted
+      ? child
+      : AnimatedBuilder(
+          animation: entree,
+          builder: (context, _) => entree.isCompleted ? child : const SizedBox.shrink(),
+        );
 }
 
 /// Un nœud sémantique et focalisable par commune, sur sa zone prioritaire de 56 dp (DESIGN § 3.8).
@@ -382,6 +565,193 @@ class _NoeudCommune extends StatelessWidget {
       );
 }
 
+/// Lot G : « me localiser », une icône dans un rond de 40 dp (papier, contour `champBord` à 3:1), cible de 48 dp.
+/// Pendant une détection, il est inactif et son icône passe en `encre2` : rien ne tourne (MOTION § 3.7).
+class _BoutonLocaliser extends StatelessWidget {
+  const _BoutonLocaliser({required this.enCours, required this.onTap});
+
+  final bool enCours;
+  final VoidCallback onTap;
+
+  static const _rond = 40.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PnCouleurs.of(context);
+    return Semantics(
+      sortKey: const OrdinalSortKey(6),
+      button: true,
+      enabled: !enCours,
+      label: TextesAccueil.meLocaliser,
+      excludeSemantics: true,
+      onTap: enCours ? null : onTap,
+      child: Tooltip(
+        message: TextesAccueil.meLocaliser,
+        excludeFromSemantics: true,
+        child: SizedBox.square(
+          dimension: PnTaille.cible,
+          child: Center(
+            child: Material(
+              color: c.papier,
+              animationDuration: Duration.zero,
+              shape: CircleBorder(side: BorderSide(color: c.champBord)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: enCours ? null : onTap,
+                customBorder: const CircleBorder(),
+                child: SizedBox.square(
+                  dimension: _rond,
+                  child: Center(
+                    child: CustomPaint(
+                      size: const Size.square(PnTaille.iconeMeta),
+                      painter: _IconeLocaliser(enCours ? c.encre2 : c.encre),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// L'icône « position » de Material Symbols (my_location) redessinée : un cercle, quatre traits et un point.
+/// Dessinée plutôt qu'ajoutée à la police PnSymboles, dont la source n'est pas dans le dépôt (tool/polices/).
+class _IconeLocaliser extends CustomPainter {
+  const _IconeLocaliser(this.couleur);
+  final Color couleur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 24;
+    final centre = size.center(Offset.zero);
+    final trait = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * s
+      ..strokeCap = StrokeCap.round
+      ..color = couleur;
+    canvas
+      ..drawCircle(centre, 7 * s, trait)
+      ..drawCircle(centre, 3 * s, Paint()..color = couleur);
+    for (final d in const [Offset(0, -1), Offset(0, 1), Offset(-1, 0), Offset(1, 0)]) {
+      canvas.drawLine(centre + d * 9.5 * s, centre + d * 11 * s, trait);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_IconeLocaliser o) => o.couleur != couleur;
+}
+
+/// Lot G : le retour d'une ligne de « me localiser » (« Hors de Niamey »), à gauche du bouton, sur une pastille
+/// `papier` au contour `champBord`. Fondu `fondu` (immédiat avec « réduire les animations ») ; TalkBack l'annonce.
+class _RetourLocaliser extends StatelessWidget {
+  const _RetourLocaliser({required this.texte});
+  final String? texte;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PnCouleurs.of(context);
+    final t = texte;
+    return AnimatedSwitcher(
+      duration: Mouvement.d(context, Mouvement.fondu),
+      switchInCurve: Mouvement.sortie,
+      switchOutCurve: Mouvement.sortie,
+      child: t == null
+          ? const SizedBox.shrink()
+          : Semantics(
+              key: ValueKey(t),
+              container: true,
+              liveRegion: true,
+              label: t,
+              excludeSemantics: true,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: PnTaille.plafondPoliceSchema,
+                child: Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.papier,
+                      borderRadius: BorderRadius.circular(PnRayon.r1),
+                      border: Border.all(color: c.champBord),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: PnEspace.e8, vertical: PnEspace.e4),
+                      child: Text(t, style: PnTypo.meta.copyWith(color: c.encre), maxLines: 1),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+/// Lot G : près d'une limite, « Ou [2] ? » : la plaque dit la commune voisine ; un toucher la choisit.
+/// Position imprécise ([candidate]) : « [2] ? », une puce par commune possible, sans « Ou ».
+class _PuceVoisine extends StatelessWidget {
+  const _PuceVoisine({required this.commune, required this.onTap, this.candidate = false, this.rang = 0});
+
+  final Commune commune;
+  final VoidCallback onTap;
+  final bool candidate;
+  final int rang;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PnCouleurs.of(context);
+    final style = PnTypo.metaDemiGras.copyWith(color: c.encre);
+    return Semantics(
+      sortKey: OrdinalSortKey(7 + rang / 10),
+      button: true,
+      label: candidate ? TextesAccueil.candidateParlee(commune) : TextesAccueil.voisineParlee(commune),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: PnTaille.plafondPoliceSchema,
+        child: ConstrainedBox(
+          // « [2] ? » seul fait 47,7 dp de large : la cible garde 48 dp dans les deux sens.
+          constraints: const BoxConstraints(
+            minWidth: PnTaille.cible,
+            minHeight: PnTaille.cible,
+            maxHeight: PnTaille.cible,
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Material(
+              color: c.papier,
+              animationDuration: Duration.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(PnRayon.r1),
+                side: BorderSide(color: c.champBord),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: PnEspace.e8, vertical: PnEspace.e4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!candidate) ...[
+                        Text(TextesAccueil.ou, style: style),
+                        const SizedBox(width: PnEspace.e4),
+                      ],
+                      PlaqueCommune(commune: commune, taille: TaillePlaque.petite),
+                      const SizedBox(width: PnEspace.e4),
+                      Text(TextesAccueil.pointInterrogation, style: style),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Bande de légende (DESIGN § 3.4) : « Schéma, pas une carte » à gauche, « Toute la ville › » à droite.
 class _Legende extends StatelessWidget {
   const _Legende({required this.entree, required this.opacite, required this.scaler, this.onTouteLaVille});
@@ -400,8 +770,8 @@ class _Legende extends StatelessWidget {
         children: [
           // Chaque libellé est posé sur une pastille `fond` : le fleuve passe dessous sans gêner la lecture.
           // Toute la place restante (un Flexible et un Spacer se la partageaient : « Schéma, pas / une carte » dès
-          // 100 %). La bande a une hauteur fixe (géométrie du schéma, lot G) : au-delà de 130 %, le libellé est
-          // plafonné pour n'être jamais rogné (revue du tour 1, P0 grande police).
+          // 100 %). La bande a une hauteur fixe : au-delà de 130 %, le libellé est plafonné pour n'être jamais
+          // rogné (revue du tour 1, P0 grande police).
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,

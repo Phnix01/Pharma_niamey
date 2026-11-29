@@ -70,6 +70,7 @@ Fichier : `pubspec.yaml` (à coordonner avec l'architecte de la refonte).
 | `firebase_messaging` | 15.2.7 | **retiré** (voir étape 2) | Pas de push en V1. |
 | `firebase_storage` | 12.4.7 | **retiré s'il n'est pas utilisé** | Aucun appel dans `lib/` ; il ajoute du poids et des SDK à déclarer. |
 | `google_fonts` | 6.3.3 | **retiré** ; police Overpass embarquée (VISION) | Il télécharge la police au lancement, ce qui fait une requête vers Google à déclarer et n'est pas compatible avec l'usage hors ligne. |
+| `geolocator` (lot G) | 14.1.2 (`geolocator_apple` 2.4.3) | inchangé | Commune détectée : position précise demandée (la personne peut n'accorder que l'approximative), au premier plan. Voir § 10 bis (Info.plist, Podfile, App Privacy). |
 | `share_plus` (si la refonte l'ajoute) | — | dernière version compatible | Sur iPad, la feuille de partage exige `sharePositionOrigin`, sinon l'app plante. À tester même si l'app est « iPhone seul » (voir étape 12). |
 
 Vérification : `flutter pub get`, puis `cd ios && pod install --repo-update` sans erreur. `flutter build ios --release --no-codesign` doit réussir.
@@ -258,12 +259,65 @@ Fichier : `ios/Runner/Info.plist`. On ajoute, ou on corrige, les clés suivantes
 - **Orientation** : portrait seul sur iPhone. Le paysage n'apporte rien au schéma des communes. **À tester sur le simulateur iPhone Duo** (Xcode 27.2), dont l'écran intérieur est presque carré : l'app doit s'y redimensionner sans être coupée (étape 12).
 - `CADisableMinimumFrameDurationOnPhone` et `UIApplicationSupportsIndirectInputEvents` restent en place.
 
-**Libellés de permission.** La V1 n'utilise ni localisation, ni appareil photo, ni photos, ni contacts, ni micro. **Aucune clé `NS…UsageDescription` n'est donc nécessaire**, et il ne faut pas en ajouter « au cas où » : la revue demanderait à quoi elles servent. La boîte de permission des notifications est rédigée par iOS et ne se personnalise pas : c'est pourquoi la carte en contexte (E-10 CA3) l'annonce avant. Si Apple renvoie après l'envoi un courriel ITMS-90683 (un plugin qui référence une API protégée), ou si une fonction future l'exige, on utilisera ces textes en français :
+**Libellés de permission.** *Mis à jour par l'intégrateur du lot G, 29/11/2026 : la V1 utilise désormais la position (commune détectée, décision du fondateur du 28/11/2026 ; position précise depuis le correctif du 29/11/2026). Voir le § 10 bis : la clé `NSLocationWhenInUseUsageDescription` est **obligatoire**.* La V1 n'utilise ni appareil photo, ni photos, ni contacts, ni micro. Aucune autre clé `NS…UsageDescription` n'est nécessaire, et il ne faut pas en ajouter « au cas où » : la revue demanderait à quoi elles servent. La boîte de permission des notifications est rédigée par iOS et ne se personnalise pas : c'est pourquoi la carte en contexte (E-10 CA3) l'annonce avant. Si Apple renvoie après l'envoi un courriel ITMS-90683 (un plugin qui référence une API protégée), ou si une fonction future l'exige, on utilisera ces textes en français :
 
 | Clé | Texte proposé |
 |---|---|
-| `NSLocationWhenInUseUsageDescription` (V2 seulement, si des positions vérifiées existent) | « Votre position sert seulement à trier les pharmacies de garde de la plus proche à la plus éloignée. Elle reste dans votre téléphone. » |
+| `NSLocationWhenInUseUsageDescription` | **Obligatoire depuis le lot G** : texte au § 10 bis. |
 | `NSPhotoLibraryAddUsageDescription` (si l'on enregistre un jour l'image d'une liste) | « Pour enregistrer la liste des pharmacies de garde dans vos photos. » |
+
+---
+
+## 10 bis. Position : commune détectée (lot G)
+
+*Ajouté par l'intégrateur du lot G, 29/11/2026. Rien n'a été modifié dans `ios/` : tout ce qui suit est à faire pendant la phase iOS.*
+
+*Correctif « position précise », 29/11/2026 (QA tour 2, § 4.4, décision du chef de projet).* La position approximative (environ 2 km) ouvrait la commune de l'autre rive : l'app demande maintenant la position **précise**, et la personne garde le choix « approximative » dans la boîte du système (iOS 14 et plus : interrupteur « Position exacte »). Ce qui change pour iOS : **retirer `NSLocationDefaultAccuracyReduced`** (point 1), et nommer la position « précise » dans les réponses de confidentialité (points 4 à 6). Le texte de `NSLocationWhenInUseUsageDescription` ne change pas : il dit à quoi sert la position et qu'elle ne part pas, ce qui reste vrai.
+
+**Ce que fait l'app.** Au premier arrivage sur l'accueil, elle demande la position (« pendant l'utilisation » seulement), sans écran d'explication avant (demande du fondateur). Elle lit la dernière position connue si elle a moins de 30 min et une précision de 300 m ou mieux, sinon une position actuelle en précision moyenne (`LocationAccuracy.medium`, soit `kCLLocationAccuracyHundredMeters` sur iOS ; 4 s au plus). Elle calcule sur le téléphone dans laquelle des 5 communes elle tombe. Si la précision est de 300 m ou mieux, ou si tout le cercle de précision tient dans une seule commune, elle ouvre l'accueil sur cette commune. Sinon, et toujours quand le cercle touche les deux rives, elle ne sélectionne rien et propose les communes possibles. **La position ne quitte jamais le téléphone et n'est jamais écrite** : seul le numéro de la commune (1 à 5) est mémorisé dans les préférences. Code : `lib/geo/` (paquet `geolocator` 14.1.2, dont `geolocator_apple` 2.4.3).
+
+**1. `ios/Runner/Info.plist`** :
+
+```xml
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Votre position sert seulement à trouver votre commune, sur le téléphone. Elle n'est ni gardée ni envoyée.</string>
+```
+
+- **Pas** de `NSLocationDefaultAccuracyReduced` (correctif « position précise ») : à `true`, iOS donnerait d'office la position approximative, celle qui ouvrait la commune de l'autre rive. Sans la clé, la boîte propose « Position exacte » activé, et la personne peut le désactiver.
+- **Pas** de `NSLocationTemporaryUsageDescriptionDictionary` : l'app ne demande jamais la précision exacte « pour cette fois » (`requestTemporaryFullAccuracy`). Si la personne a choisi l'approximative, l'app fait avec : pas de sélection d'office quand le cercle touche plusieurs communes.
+- **Pas** de `NSLocationAlwaysAndWhenInUseUsageDescription`, ni de `NSLocationAlwaysUsageDescription`, ni de mode d'arrière-plan `location`.
+- La boîte système affiche ce texte sous « Autoriser « Pharma Niamey » à utiliser votre position ? ». Il est court et dit la seule chose qui compte : à quoi elle sert, et qu'elle ne part pas. À faire relire par le fondateur.
+
+**2. `ios/Podfile`** : retirer de `geolocator_apple` le code de l'autorisation « toujours », pour qu'Apple ne demande pas la clé « Always » (ITMS-90683) et ne pose pas de question à la revue. Dans le `post_install` existant :
+
+```ruby
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+    if target.name == 'geolocator_apple'
+      target.build_configurations.each do |config|
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)', 'BYPASS_PERMISSION_LOCATION_ALWAYS=1']
+      end
+    end
+  end
+end
+```
+
+Si le projet passe à Swift Package Manager : `BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios` (README de geolocator 14.1.2).
+
+**3. Privacy manifest** : `geolocator_apple` embarque le sien (aucune donnée collectée, aucune API à raison déclarée). Rien à ajouter à celui de l'app (§ 11), puisque la position n'est pas « collectée » au sens d'Apple. Le contrôle *Generate Privacy Report* du § 11 doit le confirmer.
+
+**4. App Store Connect, App Privacy (« étiquette de confidentialité »)** :
+
+- Apple ne compte comme « collectées » que les données **transmises hors de l'appareil** (page *App privacy details* : les données traitées seulement sur l'appareil ne sont pas « collectées » ; formulation exacte à relire sur la page avant de répondre). La position est lue et traitée sur le téléphone, jamais envoyée : **réponses « Position précise » et « Position approximative » : non collectées**. L'étiquette reste « Aucune donnée collectée » pour la position ; les autres réponses de FICHE-APP-STORE.md ne changent pas.
+- Mettre à jour FICHE-APP-STORE.md (tableau « Position partagée : Non » et la phrase « Aucun autre type : … ni position »), en ajoutant : « la position (précise, ou approximative si la personne le choisit) est utilisée sur l'appareil seulement, pour trouver la commune ; elle n'est ni stockée ni transmise ».
+- Notes pour la revue (NOTES-REVUE.md) : une phrase, « La position (pendant l'utilisation ; précise, ou approximative au choix de l'utilisateur) sert uniquement à ouvrir l'accueil sur la commune de l'utilisateur ; le calcul est fait sur l'appareil, rien n'est envoyé. Refuser ne bloque rien : on choisit sa commune sur le schéma. »
+
+**5. Politique de confidentialité** (POLITIQUE-CONFIDENTIALITE.md, à corriger avant publication, sur iOS comme sur Android) : elle dit aujourd'hui « ne vous demande … ni votre position » et « Pas de position GPS ». Phrase proposée : « Si vous l'acceptez, l'application utilise la position de votre téléphone pour trouver votre commune. Ce calcul est fait sur le téléphone : la position n'est ni enregistrée, ni envoyée, ni partagée. Seul le numéro de votre commune reste dans le téléphone. Vous pouvez retirer l'autorisation à tout moment dans les réglages. »
+
+**6. Google Play, Sécurité des données (pour mémoire, même logique)** : Google ne demande pas de déclarer les données auxquelles l'app accède et qu'elle traite uniquement sur l'appareil, sans les envoyer (aide Play Console, *Data safety* ; à relire avant de répondre). Réponses « Position exacte » et « Position approximative » : **non collectées, non partagées**. Les permissions `ACCESS_FINE_LOCATION` et `ACCESS_COARSE_LOCATION` sont au premier plan seulement : aucun formulaire de permission sensible (réservé à la position en arrière-plan). Le service de premier plan de geolocator est retiré du manifeste (`tools:node="remove"`) : aucune déclaration de service de premier plan.
+
+**7. Recette iOS du lot G** (§ 17) : premier lancement (la boîte apparaît après l'ouverture, une seule fois) ; « Autoriser une fois » ; « Ne pas autoriser » (rien ne change, jamais de nouvelle demande d'office ; le bouton « me localiser » ouvre les Réglages) ; « Position exacte » activée (point net, commune choisie d'office) ; « Position exacte » désactivée (précision de plusieurs km : cercle de précision au lieu du point ; près du fleuve, aucune commune choisie d'office et des puces « [1] ? », « [5] ? ») ; mode avion ; hors de Niamey (simulateur : position personnalisée ; « Me localiser » affiche « Hors de Niamey » 2 s).
 
 ---
 

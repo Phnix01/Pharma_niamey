@@ -215,13 +215,13 @@ void main() {
           noms.addAll(l.packages);
         }
       });
-      expect(noms, containsAll(['Overpass', 'Material Symbols', 'Schéma des communes de Niamey']));
+      expect(noms, containsAll(['Overpass', 'Material Symbols', 'Limites des communes et fleuve (OpenStreetMap)']));
     });
 
     test('Les textes de licence embarqués suivent les fichiers du dépôt', () {
       expect(licenceOverpass, File('assets/fonts/OFL.txt').readAsStringSync());
       expect(licenceMaterialSymbols, File('assets/fonts/LICENCE-material-symbols.txt').readAsStringSync());
-      expect(licenceSchema, File('assets/schema/LICENCE.txt').readAsStringSync());
+      expect(licenceGeo, File('assets/geo/LICENCE.txt').readAsStringSync());
     });
   });
 

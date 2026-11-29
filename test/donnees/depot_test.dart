@@ -162,6 +162,31 @@ void main() {
     relance.fermer();
   });
 
+  test('prochainesRelevesAJour : la liste en attente sert à planifier, avant « Afficher » (lot D, E-03 CA1)', () async {
+    final s = FauxServeur()..modifier('groupes/groupe_01', DateTime.utc(2026, 11, 28, 9), ajouterPharmacie);
+    final depot = await DepotGarde.ouvrir(
+      horloge: HorlogeFixe(DateTime.utc(2026, 11, 28, 12, 30)),
+      source: s.source(),
+      prefs: await prefsVides(),
+      instantane: instantaneEmbarque(),
+      referentiel: referentielDeTest(),
+      demonstration: true, // seule façon d'avoir des relèves calculées avec les données réelles
+      delaiTentative: const Duration(milliseconds: 300),
+      relances: const [],
+    );
+    int? effectifGroupe1(List<ReleveFuture> r) =>
+        [for (final x in r) if (x.garde.groupe == 1) x.garde.pharmacies.length].firstOrNull;
+    final avant = depot.prochainesReleves(8);
+    expect(effectifGroupe1(avant), 30, reason: 'le groupe 1 doit revenir dans les 8 prochaines relèves');
+    expect(effectifGroupe1(depot.prochainesRelevesAJour(8)), 30, reason: 'sans liste en attente : la liste affichée');
+    await depot.actualiser();
+    expect(depot.miseAJourEnAttente.value, isTrue);
+    expect(effectifGroupe1(depot.prochainesReleves(8)), 30, reason: 'l\'affichage ne bouge pas avant « Afficher »');
+    expect(effectifGroupe1(depot.prochainesRelevesAJour(8)), 31, reason: 'la planification lit la liste en attente');
+    expect([for (final r in depot.prochainesRelevesAJour(8)) r.instant], [for (final r in avant) r.instant]);
+    depot.fermer();
+  });
+
   test('actualisation manuelle : la liste changée est appliquée tout de suite', () async {
     final s = FauxServeur()..modifier('groupes/groupe_01', DateTime.utc(2026, 11, 28, 9), ajouterPharmacie);
     final depot = await ouvrir(s, await prefsVides());

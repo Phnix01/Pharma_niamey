@@ -37,8 +37,15 @@ Tous les fichiers cités existent, compilent (`flutter analyze` : aucun problèm
 | `depot.dart` | F | `DepotGarde` (§ 4). Réexporte `modeles.dart`. |
 | `recherche.dart` | A | Dart pur. `MoteurRecherche` (squelette : correspondance simple). |
 | **`etat/`** | | |
-| `preferences.dart` | F | `Preferences` : les 12 clés autorisées, lues une fois au démarrage. |
+| `preferences.dart` | F | `Preferences` : les 13 clés autorisées, lues une fois au démarrage. Lot G : `positionDemandee` (booléen, la demande système de position a déjà été montrée) ; **aucune coordonnée n'est jamais écrite**. |
 | `session.dart` | F | `Session` (commune, Toute la ville, ouverture depuis une notification) et `PnScope`. |
+| **`geo/`** (lot G, 29/11/2026) | G | Commune détectée sur le téléphone. La position ne quitte jamais l'appareil. |
+| `geo/geo_niamey.dart` | G | Dart pur. `GeoNiamey.depuisJson` : limites des 5 communes et fleuve (structure vérifiée). `GeoNiamey.courant`. |
+| `geo/localisateur.dart` | G | Dart pur. `LocalisateurCommunes.localiser(lat, lon, {precisionM})` → `CommuneLocalisee?` (commune, voisine de même rive). |
+| `geo/chargement.dart` | G | `chargerGeoNiamey()`, avant `runApp`, en parallèle des préférences ; ne lève jamais. |
+| `geo/position.dart` | G | `FournisseurPosition` (interface), `PositionBrute` (sans coordonnées dans `toString`). |
+| `geo/position_geolocator.dart` | G | `FournisseurGeolocator` (`geolocator`, `ACCESS_FINE_LOCATION` et `ACCESS_COARSE_LOCATION`, au premier plan ; précision moyenne). |
+| `geo/detection.dart` | G | `DetectionCommune` : autorisation, service, dernière position de moins de 30 min, sinon position actuelle en 4 s au plus. |
 | **`plateforme/`** | | |
 | `horloge.dart` | F | `Horloge`, `HorlogeSysteme`, `HorlogeFixe` (tests). |
 | `appareil.dart` | F | `Appareil.infos()` sur le canal `pharma/appareil` (D-27) ; « appareil rapide » en cas d'absence ou d'erreur. |
@@ -78,14 +85,14 @@ Tous les fichiers cités existent, compilent (`flutter analyze` : aucun problèm
 | **`actions/`** | B | `appel.dart` (`composer`), `journal_appels.dart` (`JournalAppels.instance`), `partage.dart` (`BoutonEnvoyerListe`, `partagerApplication`), `signalement.dart` (`signaler`). |
 | **`notifications/`** | D | `notifications.dart` : `Notifications.initialiserApresPremiereImage`, `.replanifier`, `.detailsLancement`, `.plugin`, `.reglages`, `DetailsLancement`. |
 
-Ressources : `assets/data/snapshot.json` (F), `assets/data/quartiers.json` (A après G0 ; F le relit), `assets/fonts/` (F). Outils : `tool/generer_instantane.dart`, `tool/referentiel_quartiers.py`, `tool/polices/` (F).
+Ressources : `assets/data/snapshot.json` (F), `assets/data/quartiers.json` (A après G0 ; F le relit), `assets/fonts/` (F), `assets/geo/communes_niamey.json`, `assets/geo/fleuve_niamey.json` et `assets/geo/LICENCE.txt` (G ; OpenStreetMap, ODbL 1.0, attribution dans « À propos » et les sources). Outils : `tool/generer_instantane.dart`, `tool/referentiel_quartiers.py`, `tool/polices/` (F).
 
 ---
 
 ## 3. Modèles (résumé ; le détail est dans `donnees/modeles.dart`)
 
 - **`Pharmacie`** : `id` stable (`g1-rive-droite-harobanda`), `nom` (sans « Pharmacie »), `nomComplet`, `quartier` (forme du référentiel, ou chaîne vide), `commune` (`null` : « Commune à préciser »), `communeDeduite`, `telephone` (8 chiffres si appelable), `statut` (`appelable`, `incomplet`, `absent`), `groupe`, `appelable`.
-- **`Garde`** : `certitude`, `groupe`, `debut`, `fin` (UTC), `periodeId`, `pharmacies` (toutes les fiches du groupe, dans l'ordre des données ; **le tri est fait par l'interface**), `demonstration`, `heuresPossibles` (ex. `[8, 13]`), `instantsPossibles`, `versionDonnees`. Aides : `connue`, `dansCommune(c)`, `effectifs`. L'égalité se fait par valeur : `gardeCourante` ne notifie qu'un vrai changement.
+- **`Garde`** : `certitude`, `groupe`, `debut`, `fin` (UTC), `periodeId`, `pharmacies` (toutes les fiches du groupe, dans l'ordre des données ; **le tri est fait par l'interface**), `demonstration`, `heuresPossibles` (ex. `[8, 13]`), `instantsPossibles`, `versionDonnees`, `verifieLe` (de la période confirmée, null sinon ; tour 2, demande 7 du lot C). Aides : `connue`, `dansCommune(c)`, `effectifs`. L'égalité se fait par valeur : `gardeCourante` ne notifie qu'un vrai changement.
 - **`SourceListe`** : `libelle`, `officielle` (vrai seulement si `source_officielle`, D-07), `dateListe` (D-06).
 - **`EtatSynchro`** : `SynchroJamais`, `SynchroEnCours(manuelle)`, `SynchroReussie(instant, changement)`, `SynchroEchouee(instant, horsLigne)`. **L'état hors ligne vient d'ici**, jamais d'un capteur de connexion (MOTION § 3.8).
 - **`ReleveFuture`** : `instant`, `garde` (celle qui commence).
@@ -105,7 +112,8 @@ depot.donnees            // ValueListenable<DonneesGarde> : toutes les fiches (r
 depot.referentiel        // Referentiel des quartiers
 depot.demonstration      // mode démonstration effectif (jamais vrai en release)
 depot.derniereGardeConnue()      // dernière période CONFIRMÉE terminée, sinon null
-depot.prochainesReleves(4)       // lot D
+depot.prochainesReleves(4)       // lot D (affichage)
+depot.prochainesRelevesAJour(4)  // lot D (planification : liste en attente si elle existe, tour 2)
 depot.fenetreReleveIncertaine()  // D-16
 depot.actualiser(manuel: true)   // tirer pour actualiser : la nouvelle liste est appliquée tout de suite
 depot.appliquerMiseAJour()

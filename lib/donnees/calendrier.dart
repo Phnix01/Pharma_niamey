@@ -104,6 +104,7 @@ class Calendrier {
           debut: p.debut,
           fin: p.fin,
           periodeId: p.id,
+          verifieLe: p.verifieLe,
           pharmacies: donnees.groupes[p.groupe] ?? const [],
           versionDonnees: versionDonnees,
         );
@@ -134,6 +135,7 @@ class Calendrier {
       debut: derniere.debut,
       fin: derniere.fin,
       periodeId: derniere.id,
+      verifieLe: derniere.verifieLe,
       pharmacies: donnees.groupes[derniere.groupe] ?? const [],
       versionDonnees: versionDonnees,
     );

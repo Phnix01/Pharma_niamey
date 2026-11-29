@@ -9,6 +9,7 @@ import 'package:flutter/animation.dart';
 
 import '../../donnees/communes.dart';
 import '../../ui/mouvement.dart';
+import '../../ui/schema/geometrie.dart' show MesuresSchema;
 
 abstract final class Storyboard {
   // --- Durées des versions (MOTION § 2.5) ---------------------------------------------------------
@@ -112,7 +113,7 @@ abstract final class Storyboard {
 
   /// Le fleuve du splash : 32 dp ; celui du schéma : 15 dp et 1 dp de berge de chaque côté (D-17).
   static const fleuveSplashLargeur = 32.0;
-  static const fleuveSchemaLargeur = 15.0;
+  static const fleuveSchemaLargeur = MesuresSchema.fleuve; // lot G : vraie échelle, 10 dp
   static const fleuveSchemaBerge = 1.0;
 
   /// Entrée des communes : échelle 0,96 → 1 autour de leur centre.

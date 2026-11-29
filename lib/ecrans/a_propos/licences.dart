@@ -1,6 +1,6 @@
 // Licences affichées par « Licences des logiciels » (TD-10), enregistrées dans LicenseRegistry.
 // Les textes sont recopiés à l'identique des fichiers du dépôt, qui ne sont pas embarqués comme ressources :
-//   assets/fonts/OFL.txt, assets/fonts/LICENCE-material-symbols.txt, assets/schema/LICENCE.txt.
+//   assets/fonts/OFL.txt, assets/fonts/LICENCE-material-symbols.txt, assets/geo/LICENCE.txt (lot G).
 // test/notifications/a_propos_test.dart vérifie qu'ils n'ont pas divergé.
 
 import 'package:flutter/foundation.dart';
@@ -304,39 +304,55 @@ const licenceMaterialSymbols = r'''
    See the License for the specific language governing permissions and
    limitations under the License.''';
 
-const licenceSchema = r'''Schéma des communes de Niamey : attribution et licence
-======================================================
+const licenceGeo = r'''Limites des communes de Niamey et tracé du fleuve : attribution et licence
+=========================================================================
 
-Ce fichier n'est pas embarqué dans l'application. Il accompagne la géométrie du schéma
-(lib/ui/schema/geometrie.dart) dans le dépôt. Les crédits visibles sont dans l'écran
-« À propos » de l'application.
+Les fichiers communes_niamey.json et fleuve_niamey.json de ce dossier sont embarqués dans
+l'application. Ils servent à dessiner le schéma « Les deux rives » et à trouver, sur le
+téléphone, la commune où se trouve la personne. Ce fichier-ci n'est pas embarqué ; son texte
+est repris dans « À propos », « Licences des logiciels ».
 
-Œuvre d'origine
----------------
-Cinq cartes « Commune I (Niamey Map).png » à « Commune V (Niamey Map).png »,
-Wikimedia Commons, auteur : DerBorg (utilisateur Wikimedia « DerBorg »), 2015.
-Exemple de page : https://commons.wikimedia.org/wiki/File:Commune_I_(Niamey_Map).png
-Licences proposées par l'auteur, au choix : CC BY-SA 3.0 Unported ou GFDL 1.2 et suivantes.
-Licence retenue ici : Creative Commons Attribution - Partage dans les mêmes conditions 3.0
-non transposée (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/deed.fr
+Source
+------
+OpenStreetMap, extrait du 28 novembre 2026 (API Overpass) :
+- relations admin_level=6 « Arrondissement Communal Niamey 1 » à « 5 »
+  (16067289, 16067253, 16059006, 16067254, 16067274) ;
+- surfaces natural=water et water=river reliées au Niger, et l'axe waterway=river « Le Niger ».
+
+Attribution
+-----------
+    Données des communes et du fleuve © les contributeurs d'OpenStreetMap, licence ODbL.
+    https://www.openstreetmap.org/copyright
+
+Licence
+-------
+Ces deux fichiers sont une base de données dérivée d'OpenStreetMap. Ils sont mis à
+disposition sous la licence Open Database License (ODbL) 1.0 :
+https://opendatacommons.org/licenses/odbl/1-0/
+Ils sont publiés en clair dans le dépôt public du projet (dossier assets/geo/), qui
+répond à l'obligation de partage à l'identique de la base dérivée.
 
 Modifications
 -------------
-Les contours des cinq communes et la ligne médiane du fleuve Niger ont été relevés sur ces
-cartes, fusionnés en sommets partagés, simplifiés à 15 à 25 sommets par commune, puis
-gauchis horizontalement pour élargir la bande centrale (DESIGN.md, § 3.1). Le résultat est
-un schéma, pas une carte : il ne doit pas servir à mesurer des distances ni à s'orienter.
+- Contours découpés en arcs aux jonctions, chaque arc simplifié une seule fois
+  (Douglas-Peucker, 10 m), coordonnées arrondies à 5 décimales (topologie partagée :
+  aucun chevauchement, aucun trou entre communes).
+- Fleuve : union des surfaces d'eau reliées à l'axe, simplifiée à 15 m, îles de moins
+  de 2 ha retirées, découpée à [1,95 ; 13,37 ; 2,28 ; 13,66] ; axe simplifié à 30 m.
+- Ajout de propriétés : id (1 à 5), nom, rive, pcode (codes COD-AB de l'OCHA, pour les
+  jointures).
 
-Licence de la géométrie dérivée
--------------------------------
-La géométrie dérivée (constantes schemaCommunes, schemaFleuvePolyligne, schemaFleuveBezier
-et schemaAncres de lib/ui/schema/geometrie.dart) est publiée sous la même licence,
-CC BY-SA 3.0, avec l'attribution suivante :
+Avertissement
+-------------
+OpenStreetMap n'est pas une source officielle. Ces limites restent à faire valider par une
+personne qui connaît le découpage de Niamey (docs/equipe/notes/integrateur-lot-g.md). Si un
+texte officiel de délimitation est obtenu, il remplace ces fichiers, et ce texte comme la
+mention de « À propos » sont à mettre à jour.
 
-    Découpage simplifié d'après les cartes de DerBorg, Wikimedia Commons, CC BY-SA 3.0.
-
-Si un tracé officiel (Institut national de la statistique, Ville de Niamey) est obtenu et
-remplace celui-ci, ce fichier et la mention de « À propos » sont à mettre à jour.
+Ancien schéma
+-------------
+Le schéma d'avant (cartes de DerBorg, Wikimedia Commons, CC BY-SA 3.0) n'est plus utilisé :
+sa géométrie a été retirée du code le 29 novembre 2026.
 ''';
 
 bool _enregistrees = false;
@@ -348,6 +364,6 @@ void enregistrerLicences() {
   LicenseRegistry.addLicense(() => Stream.fromIterable([
         const LicenseEntryWithLineBreaks(['Overpass'], licenceOverpass),
         const LicenseEntryWithLineBreaks(['Material Symbols'], licenceMaterialSymbols),
-        const LicenseEntryWithLineBreaks(['Schéma des communes de Niamey'], licenceSchema),
+        const LicenseEntryWithLineBreaks(['Limites des communes et fleuve (OpenStreetMap)'], licenceGeo),
       ]));
 }

@@ -106,16 +106,14 @@ class _SchemaTemoin extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final z = zoneSchema(size);
-    Offset p(Offset n) => Offset(z.left + n.dx * z.width, z.top + n.dy * z.height);
+    final g = GeometrieSchema(zoneSchema(size));
     canvas.drawRect(Offset.zero & size, Paint()..color = c.fond);
     for (final cm in Commune.values) {
       final a = Storyboard.commune(entree, cm);
       if (a <= 0) continue;
-      final chemin = Path()..addPolygon([for (final n in schemaCommunes['${cm.numero}']!) p(n)], true);
+      final chemin = g.communes[cm]!;
       final couleur = cm == commune ? Color.lerp(c.berge, c.ici, Storyboard.jaune(entree))! : c.berge;
-      final ancre = schemaAncres['${cm.numero}']!;
-      final centre = p(Offset(ancre.$1, ancre.$2));
+      final centre = g.plaque(cm);
       final e = Storyboard.communeEchelleDebut + (1 - Storyboard.communeEchelleDebut) * a;
       canvas.save();
       canvas.translate(centre.dx, centre.dy);
@@ -138,8 +136,8 @@ class _SchemaTemoin extends CustomPainter {
         ..strokeCap = StrokeCap.round;
       canvas.save();
       canvas.clipRect(coupeSchema(Offset.zero & size));
-      canvas.drawPath(chemin, trait..strokeWidth = 17..color = c.fleuveBord);
-      canvas.drawPath(chemin, trait..strokeWidth = 15..color = c.fleuve);
+      canvas.drawPath(chemin, trait..strokeWidth = MesuresSchema.fleuve + 2..color = c.fleuveBord);
+      canvas.drawPath(chemin, trait..strokeWidth = MesuresSchema.fleuve..color = c.fleuve);
       canvas.restore();
     }
   }

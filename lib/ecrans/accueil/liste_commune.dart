@@ -76,7 +76,8 @@ List<ElementFeuille> lignesCommune(
     }
     quartier = enGroupe ? p.quartier : null;
     res.add(ElementFeuille(
-      _ligne(context, p, separateur: !sousIntertitre, annuaire: annuaire, masquerQuartier: enGroupe),
+      _ligne(context, p,
+          separateur: !sousIntertitre, annuaire: annuaire, masquerQuartier: enGroupe, quartierMemeNom: avecQuartiers && !enGroupe),
       ligne: true,
     ));
     sousIntertitre = false;
@@ -125,6 +126,7 @@ Widget _ligne(
   required bool separateur,
   bool annuaire = false,
   bool masquerQuartier = false,
+  bool quartierMemeNom = false,
 }) =>
     LignePharmacie(
       key: ValueKey(p.id),
@@ -132,6 +134,7 @@ Widget _ligne(
       separateur: separateur,
       annuaire: annuaire,
       masquerQuartier: masquerQuartier,
+      quartierMemeNom: quartierMemeNom,
       onOuvrir: () => ouvrirFiche(context, p),
     );
 

@@ -8,6 +8,7 @@
 // schéma. Comme le schéma est peint au-dessus de la feuille, c'est lui qui la dessine, tant que la feuille le touche.
 // Replié et recouvrant la liste : un trait d'1 dp en bas.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../donnees/communes.dart';
@@ -32,6 +33,14 @@ class EnTeteSchema extends SliverPersistentHeaderDelegate {
     required this.onChoisir,
     required this.onTouteLaVille,
     required this.onDeplier,
+    this.ici,
+    this.diffuserDepuisIci = false,
+    this.voisine,
+    this.candidates = const [],
+    this.onVoisine,
+    this.onLocaliser,
+    this.localisationEnCours = false,
+    this.retourLocaliser,
   });
 
   /// 256 × k dp.
@@ -49,8 +58,22 @@ class EnTeteSchema extends SliverPersistentHeaderDelegate {
   final VoidCallback onTouteLaVille;
   final VoidCallback onDeplier;
 
+  /// Lot G : point « vous êtes ici », geste de la commune détectée, puce voisine, communes possibles quand la
+  /// position est imprécise, bouton « me localiser » et son retour d'une ligne.
+  final PointIci? ici;
+  final bool diffuserDepuisIci;
+  final Commune? voisine;
+  final List<Commune> candidates;
+  final ValueChanged<Commune>? onVoisine;
+  final VoidCallback? onLocaliser;
+  final bool localisationEnCours;
+  final String? retourLocaliser;
+
+  /// Jamais sous la hauteur repliée : à la première image Android, la largeur vaut 0 (« Width is zero »), donc
+  /// 256 × k aussi. Sans ce plancher, la course devient négative et `clamp` lève une exception en release
+  /// (QA tour 2, `EnTeteAccueil.build`).
   @override
-  double get maxExtent => hauteur;
+  double get maxExtent => hauteur < minExtent ? minExtent : hauteur;
 
   @override
   double get minExtent => PnTaille.schemaReplie;
@@ -64,7 +87,14 @@ class EnTeteSchema extends SliverPersistentHeaderDelegate {
       old.touteLaVille != touteLaVille ||
       old.total != total ||
       old.entree != entree ||
-      old.couleurs != couleurs;
+      old.couleurs != couleurs ||
+      old.ici != ici ||
+      old.diffuserDepuisIci != diffuserDepuisIci ||
+      old.voisine != voisine ||
+      !listEquals(old.candidates, candidates) ||
+      (old.onLocaliser == null) != (onLocaliser == null) ||
+      old.localisationEnCours != localisationEnCours ||
+      old.retourLocaliser != retourLocaliser;
 
   static bool _memesEffectifs(Map<Commune, int>? a, Map<Commune, int>? b) {
     if (a == null || b == null) return a == b;
@@ -95,6 +125,14 @@ class EnTeteSchema extends SliverPersistentHeaderDelegate {
             onTouteLaVille: onTouteLaVille,
             entree: entree,
             repli: t,
+            ici: ici,
+            diffuserDepuisIci: diffuserDepuisIci,
+            voisine: voisine,
+            candidates: candidates,
+            onVoisine: onVoisine,
+            onLocaliser: onLocaliser,
+            localisationEnCours: localisationEnCours,
+            retourLocaliser: retourLocaliser,
           ),
         ),
         if (bandeau > 0)
@@ -195,8 +233,11 @@ class EnTeteAccueil extends SliverPersistentHeaderDelegate {
   final SliverPersistentHeaderDelegate panneau;
   final EnTeteSchema schema;
 
-  double get coursePanneau => panneau.maxExtent - panneau.minExtent;
-  double get courseSchema => schema.maxExtent - schema.minExtent;
+  // Jamais négatives : `clamp(0, course)` lève une exception si la course est négative (QA tour 2).
+  double get coursePanneau => _positive(panneau.maxExtent - panneau.minExtent);
+  double get courseSchema => _positive(schema.maxExtent - schema.minExtent);
+
+  static double _positive(double v) => v > 0 ? v : 0.0;
 
   /// Défilement qui replie tout : la feuille est alors juste sous le bandeau de 64 dp.
   double get courseTotale => coursePanneau + courseSchema;

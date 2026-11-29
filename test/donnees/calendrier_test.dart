@@ -28,6 +28,17 @@ void main() {
       expect(g.pharmacies, same(d.groupes[3]));
     });
 
+    test('Confirmé : la garde porte le verifie_le de sa période (C-16 CA1) ; calculée : null', () {
+      final v = DateTime.utc(2026, 11, 27, 18);
+      final p = Periode(
+          id: 's48', debut: DateTime.utc(2026, 11, 28, 7), fin: DateTime.utc(2026, 12, 5, 7), groupe: 3,
+          statut: 'confirme', verifieLe: v);
+      final c = Calendrier(base.copie(periodes: [p]));
+      expect(c.gardeA(apresReleve).verifieLe, v);
+      expect(c.derniereGardeConnue(DateTime.utc(2026, 12, 6))!.verifieLe, v);
+      expect(Calendrier(avecRotation(base, {'rotation_validee': true})).gardeA(apresReleve).verifieLe, isNull);
+    });
+
     test('Calculé : pas de période, rotation validée', () {
       final g = Calendrier(avecRotation(base, {'rotation_validee': true})).gardeA(apresReleve);
       expect(g.certitude, Certitude.calcule);

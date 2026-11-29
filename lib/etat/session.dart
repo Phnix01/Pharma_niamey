@@ -23,9 +23,22 @@ class Session {
   /// Vrai si l'application a été ouverte depuis la notification de relève (TD-06, D-25).
   bool ouvertDepuisNotification = false;
 
+  /// Lot G : vrai dès qu'une commune a été choisie à la main pendant cette session (schéma, bandeau, puce voisine,
+  /// ouverture depuis la notification). La commune détectée ne l'écrase alors jamais.
+  bool communeChoisieALaMain = false;
+
   /// Choisit et mémorise une commune ; quitte « Toute la ville ».
   /// La replanification des notifications reste à la charge de l'appelant (TA-03 : `Notifications.replanifier()`).
   void choisirCommune(Commune c) {
+    communeChoisieALaMain = true;
+    _poser(c);
+  }
+
+  /// Lot G : la commune détectée par la position. Elle l'emporte sur la commune mémorisée, jamais sur un choix fait
+  /// à la main pendant la session (l'appelant le vérifie avec [communeChoisieALaMain]). Seul son numéro est mémorisé.
+  void appliquerCommuneDetectee(Commune c) => _poser(c);
+
+  void _poser(Commune c) {
     touteLaVille.value = false;
     if (commune.value == c) return;
     commune.value = c;

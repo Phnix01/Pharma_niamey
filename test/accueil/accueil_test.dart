@@ -84,6 +84,22 @@ void main() {
     b.fermer();
   });
 
+  testWidgets('QA tour 2 : après un intertitre, une ligne hors groupe garde son quartier même s\'il répète le nom',
+      (tester) async {
+    // Données réelles (programme inconnu, annuaire D-39), commune 5 : « Harobanda » groupe 5 lignes ; Kirkissoye,
+    // Lamorde, Jangorzo et Nordire sont seules dans leur quartier, du même nom. Sans quartier, elles paraissaient
+    // rangées sous « Harobanda ».
+    ecranDeReference(tester, hauteur: 2400);
+    final b = await ouvrirBanc(tester, donnees: instantaneEmbarque(), commune: Commune.c5);
+    await tester.pumpWidget(application(b));
+    await tester.pumpAndSettle();
+    expect(find.text('Harobanda'), findsWidgets, reason: 'intertitre du groupe');
+    for (final q in ['Kirkissoye', 'Lamorde', 'Jangorzo']) {
+      expect(find.text(q), findsNWidgets(2), reason: '$q : le nom, puis le quartier');
+    }
+    b.fermer();
+  });
+
   testWidgets('TA-06 : « Toute la ville › » en un geste, commune par commune ; retour système revient à la commune',
       (tester) async {
     ecranDeReference(tester);

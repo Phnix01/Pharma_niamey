@@ -132,6 +132,16 @@ class DepotGarde {
   /// Les n prochaines relèves (lot D). En démonstration, `garde.demonstration` est vrai.
   List<ReleveFuture> prochainesReleves(int n) => _calendrier.prochainesReleves(horloge.maintenantUtc(), n);
 
+  /// Les n prochaines relèves calculées sur la liste la plus récente : celle qui attend « Afficher »
+  /// (C-29 CA4) si elle existe, sinon celle qui est affichée. Pour la planification des notifications
+  /// (E-03 CA1, demande 2 du lot D) : une liste validée et mise en cache sera celle de l'ouverture suivante.
+  List<ReleveFuture> prochainesRelevesAJour(int n) {
+    final attente = _enAttente;
+    if (attente == null) return prochainesReleves(n);
+    return Calendrier(attente, demonstration: demonstration, versionDonnees: _version + 1)
+        .prochainesReleves(horloge.maintenantUtc(), n);
+  }
+
   /// Fenêtre de relève incertaine en cours (D-16), sinon null.
   FenetreReleve? fenetreReleveIncertaine() => _calendrier.fenetreReleveIncertaine(horloge.maintenantUtc());
 

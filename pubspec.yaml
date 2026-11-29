@@ -21,6 +21,9 @@ dependencies:
   share_plus: ^13.3.0
   flutter_local_notifications: ^22.3.3
   timezone: ^0.11.2
+  # Lot G : commune détectée sur le téléphone. Précision approximative seulement (ACCESS_COARSE_LOCATION) ;
+  # la position ne quitte jamais l'appareil et n'est jamais écrite (docs/equipe/notes/integrateur-lot-g.md).
+  geolocator: ^14.1.2
 
 dev_dependencies:
   flutter_test:
@@ -32,6 +35,9 @@ flutter:
 
   assets:
     - assets/data/
+    # Limites des cinq communes et fleuve, © les contributeurs d'OpenStreetMap, ODbL 1.0 (assets/geo/LICENCE.txt).
+    - assets/geo/communes_niamey.json
+    - assets/geo/fleuve_niamey.json
 
   # Overpass, instances statiques 400, 600, 800 en sous-ensemble (D-20). Licence : assets/fonts/OFL.txt.
   fonts:

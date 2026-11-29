@@ -11,6 +11,9 @@ import 'donnees/depot.dart';
 import 'donnees/source_distante.dart';
 import 'etat/preferences.dart';
 import 'etat/session.dart';
+import 'geo/chargement.dart';
+import 'geo/position.dart';
+import 'geo/position_geolocator.dart';
 import 'plateforme/horloge.dart';
 
 const budgetLectureLocale = Duration(milliseconds: 150);
@@ -22,9 +25,15 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final chrono = Stopwatch()..start();
   const horloge = HorlogeSysteme();
+  // Lot G : position (précise ou approximative, au choix de la personne), sur le téléphone seulement ; aucune
+  // permission demandée avant runApp.
+  FournisseurPosition.parDefaut = const FournisseurGeolocator();
+  // Lot G : limites des communes (assets/geo/), lues une fois, en parallèle des préférences. Ne lève jamais.
+  final geo = chargerGeoNiamey();
 
   final ouverture = Preferences.charger().then((prefs) async {
     final depot = await DepotGarde.ouvrir(horloge: horloge, prefs: prefs, source: SourceFirestoreRest());
+    await geo;
     return (prefs, depot);
   });
 

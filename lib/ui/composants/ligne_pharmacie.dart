@@ -31,6 +31,7 @@ class LignePharmacie extends StatefulWidget {
     this.separateur = true,
     this.annuaire = false,
     this.masquerQuartier = false,
+    this.quartierMemeNom = false,
   });
 
   final Pharmacie pharmacie;
@@ -40,6 +41,11 @@ class LignePharmacie extends StatefulWidget {
 
   /// Sous un intertitre de quartier : le quartier n'est pas répété dans la ligne (DESIGN § 4.4).
   final bool masquerQuartier;
+
+  /// Vrai dans une liste à intertitres, pour une ligne hors groupe : le quartier est montré même s'il répète le
+  /// nom. Sinon « Kirkissoye » ou « Lamorde », sans quartier, paraissent rangées sous l'intertitre « Harobanda » qui
+  /// les précède (QA tour 2, commune 5).
+  final bool quartierMemeNom;
 
   /// Ouvre la fiche (toucher la ligne hors du bouton).
   final VoidCallback? onOuvrir;
@@ -78,7 +84,7 @@ class _LignePharmacieState extends State<LignePharmacie> {
           numero: numero,
           etat: etat,
           appelee: appelee,
-          quartier: widget.masquerQuartier || p.quartier == p.nom ? '' : p.quartier,
+          quartier: widget.masquerQuartier || (p.quartier == p.nom && !widget.quartierMemeNom) ? '' : p.quartier,
         );
         // Jamais de faux bouton : sans numéro appelable, « Carte » (lot B, C-06 CA3, TB-04).
         final Widget bouton = p.appelable

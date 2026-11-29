@@ -24,6 +24,27 @@ abstract final class TextesAccueil {
   static const niger = 'Niger';
   static const touteLaVille = 'Toute la ville';
 
+  // --- Commune détectée (lot G) ----------------------------------------------------------------------
+  /// Bouton discret du schéma (icône seule) : libellé lu par TalkBack et bulle d'aide.
+  static const meLocaliser = 'Me localiser';
+
+  /// Puce de la commune voisine, près d'une limite : « Ou [2] ? » (la plaque dit la commune, presque sans texte).
+  static const ou = 'Ou';
+  static const pointInterrogation = '?';
+
+  /// TalkBack de la puce : « Près de la limite. Choisir plutôt la commune 2 ».
+  static String voisineParlee(Commune c) => 'Près de la limite. Choisir plutôt la ${TextesCommuns.communeMinuscule(c)}';
+
+  /// Ajouté au libellé TalkBack de la commune où se trouve le point « vous êtes ici ».
+  static const vousEtesIci = 'vous êtes ici';
+
+  /// Position trop imprécise pour choisir d'office (le cercle touche plusieurs communes, ou les deux rives) : une
+  /// puce par commune possible, « [1] ? », « [5] ? ». TalkBack : « Position imprécise. Choisir la commune 5 ».
+  static String candidateParlee(Commune c) => 'Position imprécise. Choisir la ${TextesCommuns.communeMinuscule(c)}';
+
+  /// Retour d'une ligne au toucher de « Me localiser », quand la position est hors de Niamey (QA tour 2, n° 3).
+  static const horsDeNiamey = 'Hors de Niamey';
+
   /// Effectif écrit sous la plaque : « 13 de garde », « aucune » (DESIGN § 3.5, point 9).
   static String effectifSchema(int n) => n == 0 ? 'aucune' : TextesCommuns.deGarde(n);
 

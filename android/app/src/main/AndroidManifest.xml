@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Lecture de la liste (API REST de Firestore, lecture seule). -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -6,6 +7,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Replanifier la notification de relève après un redémarrage. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Lot G : trouver la commune sur le téléphone. Position PRÉCISE demandée (correctif du 29/11/2026, QA tour 2
+         § 4.4 : la position approximative, brouillée à 2 km, ouvrait la commune de l'autre rive). FINE et COARSE
+         sont déclarées ensemble : Android 12 et plus laisse la personne choisir « approximative ». Au premier plan
+         seulement (pas d'arrière-plan) ; demandée au premier arrivage sur l'accueil, jamais redemandée d'office
+         après un refus. La position ne quitte jamais l'appareil et n'est jamais écrite. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Pas de CALL_PHONE : l'appel ouvre le composeur (D-11).
          Pas de SCHEDULE_EXACT_ALARM ni USE_EXACT_ALARM : alarme inexacte (D-28). -->
 
@@ -83,6 +91,13 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+
+        <!-- Lot G : geolocator déclare un service de premier plan « location » pour le suivi continu. Nous ne lisons
+             qu'une position ponctuelle : le service est retiré du manifeste fusionné (aucune déclaration de service
+             de premier plan à faire sur Google Play). -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:node="remove" />
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

@@ -96,6 +96,14 @@ class APropos extends StatelessWidget {
               TextesNotification.creditPolice,
               TextesNotification.creditIcones,
             ]),
+            // Lot G : attribution ODbL, avec son lien (assets/geo/LICENCE.txt).
+            LigneActionD(
+              icone: PnIcones.lienSortant,
+              titre: TextesNotification.creditCarteTitre,
+              sousTitre: TextesNotification.creditCarteDetail,
+              interne: false,
+              onTap: () => ouvrirLienExterne(TextesNotification.creditCarteLien),
+            ),
             LigneActionD(
               // Un seul chevron, à droite : l'icône de gauche dit ce que c'est (revue du tour 1).
               icone: PnIcones.info,

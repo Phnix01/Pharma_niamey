@@ -84,6 +84,10 @@ class ContenuSources extends StatelessWidget {
               if (!garde.connue) Text(TextesNotification.annuaireExplique, style: texte),
               Text(TextesNotification.carteExplique, style: secondaire),
               Text(TextesNotification.whatsappExplique, style: secondaire),
+              // Lot G : la position et l'attribution des limites (licence ODbL), sans ajouter de texte à l'accueil.
+              Text(TextesNotification.positionExplique, style: secondaire),
+              Text(TextesNotification.limitesExplique, style: secondaire),
+              Text(TextesNotification.creditSchema, style: secondaire),
             ]),
             if (config.lienConfidentialite != null) ...[
               const SizedBox(height: PnEspace.e8),
@@ -142,13 +146,16 @@ class ContenuSources extends StatelessWidget {
     };
   }
 
-  static Future<void> _ouvrirLien(String lien) async {
-    final uri = Uri.tryParse(lien);
-    if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } on Object {
-      // aucun navigateur : rien à faire, le lien reste visible
-    }
+  static Future<void> _ouvrirLien(String lien) => ouvrirLienExterne(lien);
+}
+
+/// Ouvre une page web dans le navigateur (http ou https seulement) ; sans navigateur, rien ne se passe.
+Future<void> ouvrirLienExterne(String lien) async {
+  final uri = Uri.tryParse(lien);
+  if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) return;
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } on Object {
+    // aucun navigateur : rien à faire, le lien reste visible
   }
 }

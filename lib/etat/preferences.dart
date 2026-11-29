@@ -29,6 +29,9 @@ class Preferences {
   static const cleDerniereTentativeActualisation = 'derniereTentativeActualisation';
   static const cleCacheDonnees = 'cacheDonnees';
 
+  /// Lot G : la demande système de position a déjà été montrée une fois. Jamais de coordonnée dans les préférences.
+  static const clePositionDemandee = 'positionDemandee';
+
   static const toutesLesCles = {
     cleCommuneMemorisee,
     cleAideCommuneVue,
@@ -42,6 +45,7 @@ class Preferences {
     cleDerniereReplanification,
     cleDerniereTentativeActualisation,
     cleCacheDonnees,
+    clePositionDemandee,
   };
 
   DateTime? _date(String cle) {
@@ -60,6 +64,11 @@ class Preferences {
   /// « Touchez votre commune » déjà vu (TA-05).
   bool get aideCommuneVue => _p.getBool(cleAideCommuneVue) ?? false;
   Future<void> marquerAideCommuneVue() => _p.setBool(cleAideCommuneVue, true);
+
+  /// Lot G : la demande de position a été montrée (au premier arrivage, ou par « me localiser »). Après un refus,
+  /// elle n'est plus jamais montrée d'office.
+  bool get positionDemandee => _p.getBool(clePositionDemandee) ?? false;
+  Future<void> noterPositionDemandee() => _p.setBool(clePositionDemandee, true);
 
   // --- Splash (MOTION § 2.5) --------------------------------------------------------------------
   /// Instant de la dernière ouverture complète ; la version complète se joue une fois par jour (heure de Niamey).

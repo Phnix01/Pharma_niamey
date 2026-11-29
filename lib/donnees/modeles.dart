@@ -111,6 +111,7 @@ class Garde {
     this.debut,
     this.fin,
     this.periodeId,
+    this.verifieLe,
     this.pharmacies = const [],
     this.demonstration = false,
     this.heuresPossibles = const [],
@@ -129,6 +130,10 @@ class Garde {
 
   /// Identifiant du document `periodes/<id>` ; null pour une garde calculée.
   final String? periodeId;
+
+  /// `verifie_le` de la période confirmée (C-16 CA1, demande 7 du lot C) ; null pour une garde calculée
+  /// ou une période sans date de vérification.
+  final DateTime? verifieLe;
 
   /// Toutes les fiches du groupe (appelables, incomplètes, sans numéro), dans l'ordre des données.
   /// Le tri et le regroupement sont faits par l'interface (C-06 CA1).
@@ -168,6 +173,7 @@ class Garde {
       other.debut == debut &&
       other.fin == fin &&
       other.periodeId == periodeId &&
+      other.verifieLe == verifieLe &&
       other.demonstration == demonstration &&
       other.versionDonnees == versionDonnees &&
       _memeListe(other.heuresPossibles, heuresPossibles) &&

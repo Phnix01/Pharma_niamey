@@ -1,5 +1,13 @@
-// Lot A. Le peintre du schéma de Niamey : un seul CustomPainter (DESIGN § 3.5), ordre de peinture et états
-// de DESIGN § 3.6, transitions de MOTION § 3.2, entrée de l'accueil de MOTION § 2.3 (TA-11).
+// Lot A, repris par le lot G (vraies limites). Le peintre du schéma de Niamey : un seul CustomPainter (DESIGN § 3.5),
+// ordre de peinture et états de DESIGN § 3.6, transitions de MOTION § 3.2, entrée de l'accueil de MOTION § 2.3
+// (TA-11), et le geste de la commune détectée (lot G) : le point « vous êtes ici » se pose, puis le jaune se diffuse
+// depuis lui dans la commune, en 300 ms au plus.
+//
+// Corrections de la revue design (tour 1) tenues ici :
+// - le contour jaune est peint après TOUS les joints, puis repris le long du fleuve qui le recouvrait ;
+// - le fleuve suit son axe réel, prolongé hors de la boîte : il n'est plus coupé net ;
+// - aucune étiquette ne touche une limite (les effectifs ne sont écrits que s'ils tiennent dans leur commune) ;
+// - la silhouette de la ville a un contour d'1 dp à plus de 3:1 : les communes non choisies ne disparaissent plus.
 //
 // Rien ne se reconstruit pendant une animation : le peintre lit les valeurs animées à chaque image
 // (`repaint`), les chemins viennent de `GeometrieSchema` (mémoïsée par zone), les textes d'un cache.
@@ -16,6 +24,12 @@ import '../mouvement.dart';
 import '../textes/textes.dart';
 import 'geometrie.dart';
 
+/// Les effectifs (« 13 de garde ») sous les plaques. Sur les vraies limites, ils ne tiennent pas dans les communes
+/// 2 et 3 sans chevaucher une limite (revue design, M4) ; le fondateur veut moins de texte (polish) : ils ne sont
+/// plus écrits sur le schéma. Ils restent dans l'en-tête de la feuille, les intertitres, le bandeau et TalkBack.
+/// À vrai, chaque effectif n'est écrit que s'il tient entier dans sa commune (phrase, sinon nombre, sinon rien).
+const effectifsSurLeSchema = false;
+
 /// Intervalle courbé du storyboard de l'ouverture (lot C, `Storyboard`), pour un `CurvedAnimation` sur `entree`.
 Interval intervalleEntree(double debutMs, double finMs) =>
     Interval(debutMs / Storyboard.total, math.min(finMs / Storyboard.total, 1), curve: Mouvement.sortie);
@@ -31,6 +45,13 @@ abstract class VisuelSchema implements Listenable {
   /// Commune sous le doigt, et avancement de la pression (0 à 1).
   Commune? get pressee;
   double get pression;
+
+  /// Lot G : diffusion du jaune depuis le point « vous êtes ici » ; null hors du geste de la commune détectée.
+  /// [depart] est le remplissage d'où l'on part, [avancement] le rayon relatif du disque jaune (0 à 1).
+  ({Color depart, double avancement})? diffusion(Commune c, PnCouleurs p);
+
+  /// Lot G : apparition du point « vous êtes ici » (0 : absent, 1 : posé).
+  double get apparitionIci;
 }
 
 /// Visuel sans animation : miniatures et tests.
@@ -49,6 +70,12 @@ class VisuelFixe implements VisuelSchema {
 
   @override
   double get pression => 0;
+
+  @override
+  ({Color depart, double avancement})? diffusion(Commune c, PnCouleurs p) => null;
+
+  @override
+  double get apparitionIci => 1;
 
   @override
   void addListener(VoidCallback listener) {}
@@ -104,6 +131,8 @@ class PeintreSchema extends CustomPainter {
     this.largeurFleuve = MesuresSchema.fleuve,
     this.joint = MesuresSchema.joint,
     this.traitContour = MesuresSchema.traitContour,
+    this.ici,
+    this.rayonIci,
     required this.coupeFleuve,
   }) : super(repaint: Listenable.merge([visuel, entree]));
 
@@ -123,13 +152,20 @@ class PeintreSchema extends CustomPainter {
   final Commune? focus;
   final bool miniature;
 
-  /// Opacité des étiquettes (plaques, effectifs, « Niger ») : 1 déplié, 0 dès 40 % de repli.
+  /// Opacité des étiquettes (plaques, effectifs, « Niger », point « vous êtes ici ») : 1 déplié, 0 dès 40 % de repli.
   final double etiquettes;
   final double largeurFleuve;
   final double joint;
   final double traitContour;
 
-  /// Rectangle où le fleuve est visible (coupé sous la zone de dessin, ou à la boîte de la miniature).
+  /// Lot G : le point « vous êtes ici », dans le repère du widget ; null sans position détectée.
+  final Offset? ici;
+
+  /// Rayon du cercle de précision (dp), quand la position est moins précise que 300 m : un halo léger remplace
+  /// alors le point net, qui afficherait une précision que la donnée n'a pas (QA tour 2, § 4.4). Null : point net.
+  final double? rayonIci;
+
+  /// Rectangle où le fleuve est visible (la boîte, débordée sur les côtés ; ou la boîte de la miniature).
   final Rect coupeFleuve;
 
   double _allumage(double v, Commune cm) => v >= 1 ? 1 : Storyboard.commune(v, cm);
@@ -147,11 +183,22 @@ class PeintreSchema extends CustomPainter {
     canvas.restore();
   }
 
+  /// Rayon qui couvre toute la commune depuis [centre] (coins de sa boîte englobante).
+  static double _rayonCouvrant(Path chemin, Offset centre) {
+    final b = chemin.getBounds();
+    var rayon = 0.0;
+    for (final coin in [b.topLeft, b.topRight, b.bottomLeft, b.bottomRight]) {
+      rayon = math.max(rayon, (coin - centre).distance);
+    }
+    return rayon;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final v = entree.value;
     final jaune = v >= 1 ? 1.0 : Storyboard.jaune(v);
     canvas.drawRect(Offset.zero & size, Paint()..color = c.fond);
+    if (g.vide) return;
 
     final pinceauJoint = Paint()
       ..style = PaintingStyle.stroke
@@ -165,6 +212,21 @@ class PeintreSchema extends CustomPainter {
           (1 - (1 - MesuresSchema.echellePressee) * pressee);
     }
 
+    // 0 : la silhouette de la ville. Un trait de `champBord` (3:1 sur le fond) peint sous les communes : il n'en
+    // reste qu'un liseré d'1 dp à l'extérieur, au-delà du joint. Les communes effacées gardent ainsi leur forme
+    // en plein soleil (revue design, M3) ; les limites intérieures restent des joints.
+    final contourVille = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = joint + 2 * MesuresSchema.contourVille
+      ..strokeJoin = StrokeJoin.round;
+    for (final cm in Commune.values) {
+      final allume = _allumage(v, cm);
+      if (allume <= 0) continue;
+      _avecEchelle(canvas, g.plaque(cm), echelleDe(cm), () {
+        canvas.drawPath(g.communes[cm]!, contourVille..color = c.champBord.withValues(alpha: c.champBord.a * allume));
+      });
+    }
+
     // 1 à 3 : remplissage, joint et hachures de toutes les communes.
     for (final cm in Commune.values) {
       final chemin = g.communes[cm]!;
@@ -175,23 +237,27 @@ class PeintreSchema extends CustomPainter {
         // Miniatures : les autres communes restent en berge, la ville entière se lit dans 80 × 56 dp.
         var cible = visuel.remplissage(cm, c);
         if (miniature && cm != choisie) cible = c.berge;
-        // Entrée de l'accueil : le jaune de votre commune se diffuse depuis sa plaque, là où la croix s'est posée
-        // (cercle qui grandit, `sortie`). Les autres communes passent à leur couleur en fondu.
-        final diffusion = cm == choisie && jaune < 1 && !miniature && cible == c.ici;
-        var fond = diffusion ? c.berge : Color.lerp(c.berge, cible, jaune)!;
+        // Entrée de l'accueil : le jaune de votre commune se diffuse depuis sa plaque, là où la croix s'est posée.
+        final entreeEnCours = cm == choisie && jaune < 1 && !miniature && cible == c.ici;
+        // Lot G : commune détectée, le jaune se diffuse depuis le point « vous êtes ici ».
+        final detectee = miniature || entreeEnCours ? null : visuel.diffusion(cm, c);
+        var fond = entreeEnCours
+            ? c.berge
+            : (detectee != null ? detectee.depart : Color.lerp(c.berge, cible, jaune)!);
         if (pressee > 0) fond = Color.lerp(fond, c.bergePresse, pressee)!;
         canvas.drawPath(chemin, Paint()..color = fond.withValues(alpha: fond.a * allume));
-        if (diffusion && jaune > 0) {
-          final centre = g.plaque(cm);
-          final b = chemin.getBounds();
-          var rayon = 0.0;
-          for (final coin in [b.topLeft, b.topRight, b.bottomLeft, b.bottomRight]) {
-            rayon = math.max(rayon, (coin - centre).distance);
-          }
+        final (centre, avancement) = entreeEnCours
+            ? (g.plaque(cm), jaune)
+            : (detectee != null && ici != null ? (ici!, detectee.avancement) : (Offset.zero, 0.0));
+        if (avancement > 0) {
           canvas
             ..save()
             ..clipPath(chemin)
-            ..drawCircle(centre, rayon * jaune, Paint()..color = c.ici.withValues(alpha: c.ici.a * allume))
+            ..drawCircle(
+              centre,
+              _rayonCouvrant(chemin, centre) * avancement,
+              Paint()..color = c.ici.withValues(alpha: c.ici.a * allume),
+            )
             ..restore();
         }
         canvas.drawPath(chemin, pinceauJoint);
@@ -241,31 +307,72 @@ class PeintreSchema extends CustomPainter {
       canvas
         ..save()
         ..clipRect(coupeFleuve);
-      final trait = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round;
-      if (!miniature) {
-        canvas.drawPath(g.fleuve, trait
-          ..strokeWidth = largeurFleuve + 2 * MesuresSchema.berge
-          ..color = c.fleuveBord);
+      _fleuve(canvas);
+      // Le fleuve recouvre la limite de la commune choisie quand elle le borde (1, 3, 4 ou 5) : le contour jaune y
+      // disparaissait (QA, tour 1). On le reprend le long de la berge, du côté de la commune seulement.
+      if (!miniature && choisie != null) {
+        final contour = visuel.contour(choisie!) * jaune;
+        if (contour > 0) {
+          canvas
+            ..save()
+            ..clipPath(g.communes[choisie]!);
+          canvas.drawPath(
+            g.fleuve,
+            _trait(largeurFleuve + 2 * MesuresSchema.berge + traitContour)
+              ..color = c.contourIci.withValues(alpha: contour),
+          );
+          _fleuve(canvas);
+          canvas.restore();
+        }
       }
-      canvas.drawPath(g.fleuve, trait
-        ..strokeWidth = largeurFleuve
-        ..color = c.fleuve);
       canvas.restore();
     }
 
     if (miniature || etiquettes <= 0) return;
 
-    // 7 : « Niger », tourné sur son segment.
+    // 6 bis : position imprécise (lot G, correctif « position précise ») : le cercle de précision, sous les
+    // étiquettes, qui restent nettes. Il apparaît en opacité seule, sans chute : il ne « se pose » pas.
+    final halo = rayonIci;
+    final aHalo = ici == null || halo == null
+        ? 0.0
+        : visuel.apparitionIci * etiquettes * (v >= 1 ? 1 : Storyboard.legende(v));
+    if (aHalo > 0) {
+      canvas
+        ..drawCircle(
+          ici!,
+          halo!,
+          Paint()..color = c.plaque.withValues(alpha: c.plaque.a * MesuresSchema.haloIciFond * aHalo),
+        )
+        ..drawCircle(
+          ici!,
+          halo - MesuresSchema.haloIciTrait / 2,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = MesuresSchema.haloIciTrait
+            ..color = c.plaque.withValues(alpha: c.plaque.a * MesuresSchema.haloIciBord * aHalo),
+        );
+    }
+
+    // 7 : « Niger », sur l'axe, tourné ; jamais agrandi (revue design, M7 : il débordait des berges à 130 %).
     final legende = (v >= 1 ? 1.0 : Storyboard.legende(v)) * etiquettes;
     if (legende > 0) {
-      final n = g.niger;
+      // Le point « vous êtes ici » ne cache jamais le mot : s'il en est trop près, le mot va à une autre place.
+      var n = g.niger;
+      if (ici != null) {
+        for (final f in [fractionNiger, ...fractionsNigerRepli]) {
+          n = g.nigerA(f);
+          if ((n.centre - ici!).distance >= MesuresSchema.ecartNigerIci) break;
+        }
+      }
+      final fleuve = c.fleuve.withValues(alpha: legende);
       final tp = textes.texte(
         TextesAccueil.niger,
-        PnTypo.metaDemiGras.copyWith(color: c.fleuveTexte.withValues(alpha: legende)),
-        textScaler,
+        PnTypo.metaDemiGras.copyWith(
+          color: c.fleuveTexte.withValues(alpha: legende),
+          // Le mot est plus haut que le fleuve : un halo de la couleur de l'eau, net et sans flou, l'y garde.
+          shadows: [for (final o in _decalagesHalo) Shadow(color: fleuve, offset: o)],
+        ),
+        TextScaler.noScaling,
       );
       canvas
         ..save()
@@ -286,9 +393,39 @@ class PeintreSchema extends CustomPainter {
           (1 - (1 - MesuresSchema.echellePressee) * pressee);
       _avecEchelle(canvas, g.plaque(cm), echelle, () {
         _plaque(canvas, cm, allume);
-        _effectif(canvas, cm, allume, jaune, pressee);
+        if (effectifsSurLeSchema) _effectif(canvas, cm, allume, jaune, pressee);
       });
     }
+
+    // 10 : le point « vous êtes ici » (lot G), au-dessus de tout : il se pose (chute de 6 dp et opacité).
+    // Seulement pour une position de 300 m ou mieux ; sinon, le cercle de précision (6 bis) en tient lieu.
+    final p = rayonIci == null ? ici : null;
+    final a = visuel.apparitionIci * etiquettes * (v >= 1 ? 1 : Storyboard.legende(v));
+    if (p != null && a > 0) {
+      final centre = p - Offset(0, (1 - visuel.apparitionIci) * MesuresSchema.chuteIci);
+      canvas
+        ..drawCircle(
+          centre,
+          MesuresSchema.pointIci / 2 + MesuresSchema.lisereIci,
+          Paint()..color = c.surPlaque.withValues(alpha: c.surPlaque.a * a),
+        )
+        ..drawCircle(centre, MesuresSchema.pointIci / 2, Paint()..color = c.plaque.withValues(alpha: c.plaque.a * a));
+    }
+  }
+
+  Paint _trait(double largeur) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round
+    ..strokeWidth = largeur;
+
+  /// La surface d'eau réelle (bras, îles), puis l'axe en trait : berges d'1 dp, puis l'eau.
+  void _fleuve(Canvas canvas) {
+    canvas.drawPath(g.eau, Paint()..color = c.fleuve);
+    if (!miniature) {
+      canvas.drawPath(g.fleuve, _trait(largeurFleuve + 2 * MesuresSchema.berge)..color = c.fleuveBord);
+    }
+    canvas.drawPath(g.fleuve, _trait(largeurFleuve)..color = c.fleuve);
   }
 
   void _hachures(Canvas canvas, Path chemin, double alpha) {
@@ -321,26 +458,23 @@ class PeintreSchema extends CustomPainter {
     tp.paint(canvas, centre - Offset(tp.width / 2, tp.height / 2 - MesuresSchema.decalageOptique));
   }
 
+  /// Effectif sous la plaque : la phrase si elle tient dans la commune, sinon le nombre, sinon rien.
   void _effectif(Canvas canvas, Commune cm, double alpha, double jaune, double pressee) {
     if (inconnu || effectifs == null) return;
     final n = effectifs![cm] ?? 0;
-    // Sur le jaune, l'encre du jaune ; sous le doigt, l'encre principale (7:1 garanti sur bergePresse).
     var couleur = Color.lerp(c.encre2, c.encreIci, visuel.contour(cm) * jaune)!;
     if (pressee > 0) couleur = Color.lerp(couleur, c.encre, pressee)!;
-    // Halo de la couleur de la commune : l'effectif reste lisible même s'il frôle un bord ou un joint.
-    final halo = remplissageCible(cm, choisie, c).withValues(alpha: alpha);
-    final style = PnTypo.meta.copyWith(
-      color: couleur.withValues(alpha: alpha),
-      shadows: [for (final o in _decalagesHalo) Shadow(color: halo, offset: o)],
-    );
+    final style = PnTypo.meta.copyWith(color: couleur.withValues(alpha: alpha));
     final ancre = g.effectif(cm);
-    var tp = textes.texte(TextesAccueil.effectifSchema(n), style, textScaler);
-    final base = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-    final largeur = g.largeurInterieure(cm, ancre.dy - base / 2, ancre.dx);
-    if (n > 0 && tp.width > largeur + MesuresSchema.toleranceEffectif) {
-      tp = textes.texte(TextesAccueil.effectifCourt(n), style, textScaler);
+    for (final texte in [TextesAccueil.effectifSchema(n), if (n > 0) TextesAccueil.effectifCourt(n)]) {
+      final tp = textes.texte(texte, style, textScaler);
+      final base = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      final boite = Rect.fromLTWH(ancre.dx - tp.width / 2, ancre.dy - base, tp.width, tp.height);
+      if (g.rectangleDans(cm, boite, marge: MesuresSchema.margeEffectif)) {
+        tp.paint(canvas, boite.topLeft);
+        return;
+      }
     }
-    tp.paint(canvas, Offset(ancre.dx - tp.width / 2, ancre.dy - base));
   }
 
   /// Huit décalages de 1,5 dp, sans flou : un halo net, sans effet de lueur.
@@ -365,5 +499,7 @@ class PeintreSchema extends CustomPainter {
       o.traitContour != traitContour ||
       o.coupeFleuve != coupeFleuve ||
       o.textScaler != textScaler ||
+      o.ici != ici ||
+      o.rayonIci != rayonIci ||
       !mapEquals(o.effectifs, effectifs);
 }

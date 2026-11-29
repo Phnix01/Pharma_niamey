@@ -334,7 +334,7 @@ class GestionnaireReleve with WidgetsBindingObserver {
 
   /// Le plan que l'on planifierait maintenant, la fonction étant activée.
   List<DemandeReleve> planCalcule({bool? active}) => planDesReleves(
-        releves: depot.prochainesReleves(horizonReleves),
+        releves: depot.prochainesRelevesAJour(horizonReleves),
         commune: session.commune.value,
         maintenant: _maintenant,
         donneesDu: _donneesDu,

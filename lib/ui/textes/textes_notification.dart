@@ -114,6 +114,14 @@ abstract final class TextesNotification {
       'Les positions des pharmacies ne sont pas encore relevées$insecable: « Chercher sur la carte » cherche le nom.';
   static const whatsappExplique =
       'WhatsApp s’ouvre avec le numéro de la liste. Nous ne savons pas si la pharmacie y répond.';
+
+  /// Lot G : la commune détectée. Ce que l'accueil ne dit pas : comment, et ce qu'il advient de la position.
+  /// Correctif « position précise » (29/11/2026) : la position n'est plus forcément approximative ; la personne
+  /// choisit dans la boîte du système. La garantie ne change pas : calcul sur le téléphone, rien de gardé ni d'envoyé.
+  static const positionExplique =
+      'Si vous l’acceptez, votre commune est trouvée avec votre position, calculée sur le téléphone. '
+      'La position n’est ni gardée ni envoyée.';
+  static const limitesExplique = 'Limites des communes$insecable: OpenStreetMap, à faire valider sur place.';
   static const miseAJourEnCours = 'Mise à jour en cours';
   static String miseAJourReussie(String quand) => 'Dernière mise à jour$insecable: réussie, $quand';
   static String miseAJourEchec(String quand) => 'Dernière tentative de mise à jour$insecable: échec, $quand';
@@ -129,15 +137,20 @@ abstract final class TextesNotification {
     'Elle dit quelles pharmacies sont de garde à Niamey, commune par commune, et permet de les appeler.',
     'Elle marche sans internet, avec la dernière liste reçue.',
     'Si vous le demandez, elle vous prévient à chaque relève, une fois par semaine.',
+    'Si vous l’acceptez, elle trouve votre commune avec votre position, sur le téléphone.',
   ];
   static const neFaitPasTitre = 'Ce qu’elle ne fait pas';
   static const neFaitPas = [
-    'Elle ne connaît pas votre position et ne calcule aucune distance.',
+    'Elle ne garde pas votre position et ne l’envoie nulle part. Elle ne calcule aucune distance.',
     'Elle ne donne pas les horaires d’ouverture des pharmacies.',
     'Elle n’a ni compte, ni publicité, ni pistage. Votre commune reste dans le téléphone.',
   ];
   static const creditsTitre = 'Crédits';
-  static const creditSchema = 'Découpage simplifié d’après les cartes de DerBorg, Wikimedia Commons, CC BY-SA 3.0.';
+  /// Attribution exigée par la licence ODbL (lot G), avec le lien https://www.openstreetmap.org/copyright.
+  static const creditSchema = 'Données des communes et du fleuve © les contributeurs d’OpenStreetMap, licence ODbL.';
+  static const creditCarteLien = 'https://www.openstreetmap.org/copyright';
+  static const creditCarteTitre = '© les contributeurs d’OpenStreetMap';
+  static const creditCarteDetail = 'Communes et fleuve, licence ODbL';
   static const creditPolice = 'Police Overpass, licence SIL Open Font License 1.1.';
   static const creditIcones = 'Icônes Material Symbols de Google, licence Apache 2.0.';
   static const licences = 'Licences des logiciels';

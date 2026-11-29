@@ -144,3 +144,21 @@ Chaque intégrateur écrit ici, sous son nom, les changements indispensables dan
 
 **Reportées (tour 2)**
 - Lot D 2 (`prochainesRelevesAJour`), lot D 4 et 5, lot C 5 (`animationsDegradees` à trois niveaux), lot C 7 (`verifieLe`), lot C 8, lot A 2 et lot B (jetons, champ de position) : utiles, mais aucune n'est visible sur l'appareil aujourd'hui ; je les traite au tour 2 avec leurs tests.
+
+## Réponses du chef d'équipe technique (intégration et QA, tour 2) · 29/11/2026
+
+*Détail, mesures et captures : `notes/qa-tour2.md`.*
+
+**Faites**
+- **Lot D 2** : `DepotGarde.prochainesRelevesAJour(n)`, calculé sur la liste en attente (`_enAttente ?? _donnees`). `Notifications.planCalcule` l'utilise : une liste validée et mise en cache entre dans les notifications sans attendre « Afficher ». `prochainesReleves(n)` reste pour l'affichage. Test : `depot_test.dart` (« prochainesRelevesAJour »).
+- **Lot C 7** : `Garde.verifieLe`, pris dans la période confirmée (`gardeA`, `derniereGardeConnue`), null pour une garde calculée ; compté dans l'égalité. Test : `calendrier_test.dart`. **À brancher par le lot C** pour C-16 CA1, s'il le souhaite.
+- **Lot G** : `lib/geo/`, `assets/geo/` et la clé `positionDemandee` sont inscrits dans ARCHITECTURE § 2 (13 clés de préférences). Manifeste fusionné vérifié avec `aapt` : `ACCESS_COARSE_LOCATION` seulement, ni FINE, ni service de premier plan, ni `GeolocatorLocationService`.
+- **Trouvé sur l'appareil, corrigé (lot A, avec test)** :
+  - `EnTeteAccueil.build` levait `Invalid argument(s): 0.0` en release, à la première image. Cause : la largeur de la vue vaut 0, donc le schéma mesure 256 × 0 dp, et sa course de repli devient négative. Correctif : `EnTeteSchema.maxExtent` ne descend jamais sous la hauteur repliée, et les courses ne sont jamais négatives. Test : `test/accueil/en_tete_test.dart`.
+  - Liste à intertitres : Kirkissoye, Lamorde, Jangorzo et Nordire (une pharmacie, quartier du même nom) n'affichaient pas leur quartier et paraissaient rangées sous l'intertitre « Harobanda ». Correctif : `LignePharmacie.quartierMemeNom`, vrai pour une ligne hors groupe dans une liste à intertitres. Test : `accueil_test.dart` (« QA tour 2 »). **Lead design** : un intertitre « Autres quartiers » serait peut-être plus net ; à trancher.
+
+**Toujours reportées** (rien de visible sur l'appareil ; aucune n'empêche la publication) : lot D 4 (« dernière vérification réussie ») ; lot C 5 (`animationsDegradees` à trois niveaux) ; lot C 8 (durées dans `mouvement.dart`) ; lot A 2 et lot B (jetons `e6`, `appelClairPresse`, `ecartPlaque`) ; lot B (champ de position des pharmacies : sans données de position vérifiées, il n'a rien à porter).
+
+**Nouvelles demandes**
+- **Lot G et PO, bloquant pour la publication** : la position approximative d'Android (grille d'environ 2 km) a placé un point réel du Plateau (commune 1) dans la commune 5, **de l'autre côté du fleuve**. L'accueil s'est ouvert sur la commune 5, sans puce vers la commune 1. Voir `qa-tour2.md` § 4.
+- **Lot A** : à l'entrée et au changement de liste, les lignes au-delà de la troisième apparaissent tout de suite. Les trois premières montent avec un décalage. Pendant 150 à 300 ms, on voit donc une feuille vide en haut, avec deux lignes en bas. Au relancement, cette image montre aussi la commune mémorisée en jaune avec des lignes de la commune détectée.
