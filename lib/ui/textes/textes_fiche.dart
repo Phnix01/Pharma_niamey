@@ -15,8 +15,8 @@ import 'textes_communs.dart';
 abstract final class TextesFiche {
   // --- En-tête et repère de rive (C-08) ---------------------------------------------------------
 
-  /// « Rive droite du fleuve ».
-  static String riveDuFleuve(Rive r) => r == Rive.gauche ? 'Rive gauche du fleuve' : 'Rive droite du fleuve';
+  /// « Rive droite » : le mini-schéma montre déjà le fleuve.
+  static String riveDuFleuve(Rive r) => r == Rive.gauche ? 'Rive gauche' : 'Rive droite';
 
   /// « Depuis les communes 1 à 4, il faut traverser le fleuve. » (C-08 CA2). Aucun temps, aucune distance.
   static String traverser(Commune c) {
@@ -42,20 +42,20 @@ abstract final class TextesFiche {
     return 'Changement de garde aujourd’hui, entre ${h.first} et ${h.last}';
   }
 
-  /// Programme inconnu (C-19) : on ne dit pas « de garde ».
-  static const gardeInconnue = 'Nous ne savons pas encore qui est de garde cette semaine.';
+  /// Programme inconnu (C-19) : aucune ligne de période. Le signal de la fiche dit « Garde non confirmée ».
+  static const gardeInconnue = '';
 
   /// Garde connue, mais cette pharmacie n'en fait pas partie (fiche ouverte depuis la recherche).
-  static const pasDansLaGarde = 'Pas dans la liste de garde de cette semaine.';
+  static const pasDansLaGarde = 'Pas de garde cette semaine';
 
   /// MOTION § 3.9 : la relève a lieu pendant que la fiche est ouverte.
-  static String plusDeGardeDepuis(DateTime? debut) => debut == null
-      ? 'Cette pharmacie n’est plus de garde'
-      : 'Cette pharmacie n’est plus de garde depuis ${heure(debut)}';
+  static String plusDeGardeDepuis(DateTime? debut) =>
+      debut == null ? 'Plus de garde' : 'Plus de garde depuis ${heure(debut)}';
 
   // --- Lignes d'action (DESIGN § 4.7, § 6.8) ----------------------------------------------------
 
   static const chercherSurLaCarte = 'Chercher sur la carte';
+  /// Le détail (« position pas encore relevée ») est dans « D'où vient cette liste ? » : la ligne n'a qu'un titre.
   static const chercherSousTitre = 'Position pas encore relevée$insecable: la carte cherche le nom';
 
   /// C-11 CA3, préparé : affiché seulement si les données portent un jour une position vérifiée.

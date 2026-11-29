@@ -15,18 +15,8 @@ abstract final class TextesAccueil {
   static const menuAPropos = 'À propos';
 
   // --- Premier lancement (DESIGN § 4.2, E-23 CA2) ------------------------------------------------
+  /// Seule invite du premier lancement : le geste suffit, la liste apparaît dessous (demande du fondateur, 28/11).
   static const touchezVotreCommune = 'Touchez votre commune';
-  static const invitePremierLancement = 'Ses pharmacies de garde s’affichent ici.';
-
-  /// Programme inconnu, rien de choisi (D-39) : l'annuaire de la commune s'affiche.
-  static const inviteAnnuaire = 'Ses pharmacies et leur numéro s’affichent ici.';
-
-  // --- Annuaire honnête, programme inconnu (D-39) -------------------------------------------------
-  /// Une seule phrase, au-dessus des lignes : ce ne sont pas les pharmacies de garde.
-  static const annuaireTitre = 'Annuaire, pas la garde';
-  static const annuaireDetail = 'Appelez$insecable: la pharmacie vous dira qui est de garde.';
-  static String annuaireParle(Commune? c) =>
-      '${c == null ? touteLaVille : TextesCommuns.communeEtRive(c)}. $annuaireTitre. $annuaireDetail';
 
   // --- Schéma (DESIGN § 3) ------------------------------------------------------------------------
   static const schemaPasUneCarte = 'Schéma, pas une carte';
@@ -89,16 +79,15 @@ abstract final class TextesAccueil {
   /// En-tête « Toute la ville » : effectif total.
   static String touteLaVilleEffectif(int n) => TextesCommuns.deGarde(n);
 
-  /// Commune sans pharmacie de garde (C-04 CA4, DESIGN § 5).
-  static String communeVide(Commune c) =>
-      'Aucune pharmacie de garde dans la ${_minuscule(TextesCommuns.commune(c))} cette semaine.';
-  static const lesPlusProchesMemeRive = 'Les plus proches, sur la même rive$insecable:';
-  static const ilFautTraverser = 'Il faut traverser le fleuve$insecable:';
+  /// Commune sans pharmacie de garde (C-04 CA4, DESIGN § 5). L'en-tête de la feuille nomme déjà la commune.
+  static const communeVide = 'Aucune de garde ici';
+  static const lesPlusProchesMemeRive = 'Les plus proches, même rive$insecable:';
+  static const ilFautTraverser = 'De l’autre côté du fleuve$insecable:';
 
-  /// Pied de liste : « Liste relevée par Pharma Niamey, non officielle. Liste du 19 mars 2026. »
-  /// « Vérifiée le » seulement si `verifie_le` existe (D-06). « Appelez avant » est déjà dans le bandeau du haut.
-  static String piedDeListe(String source, DateTime date, {bool verifiee = false}) =>
-      '$source. ${TextesCommuns.dateDeLaListe(date, verifiee: verifiee)}.';
+  /// Pied de liste : « Liste du 19 mars 2026 » ; « Vérifiée le » seulement si `verifie_le` existe (D-06).
+  /// La source et la méthode sont dans « D'où vient cette liste ? » (demande du fondateur, 28/11).
+  static String piedDeListe(DateTime date, {bool verifiee = false}) =>
+      TextesCommuns.dateDeLaListe(date, verifiee: verifiee);
 
   /// Mention de la dernière liste connue (C-19 CA2).
   static String derniereListe(DateTime date) => '${TextesCommuns.listeDu(date)}, peut-être dépassée';
@@ -130,17 +119,15 @@ abstract final class TextesAccueil {
   static String blocQuartierMeta(Commune? c, int n) =>
       '${c == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(c)}, ${TextesCommuns.deGarde(n)}';
 
-  /// C-07 CA4 : « Pas de pharmacie de garde à Lazaret cette semaine. Dans la commune 3 : ».
-  static String quartierSansGarde(String quartier) => 'Pas de pharmacie de garde à $quartier cette semaine.';
-  static String quartierSansPharmacie(String quartier) => 'Aucune pharmacie de $quartier dans la liste.';
+  /// C-07 CA4 : « Pas de garde à Lazaret. Dans la commune 3 : ».
+  static String quartierSansGarde(String quartier) => 'Pas de garde à $quartier';
+  static String quartierSansPharmacie(String quartier) => 'Aucune pharmacie à $quartier dans la liste';
   static String dansLaCommune(Commune c) => 'Dans la ${_minuscule(TextesCommuns.commune(c))}$insecable:';
 
-  /// « Écrit autrement dans la liste : Bobiel. Les accents et les majuscules ne comptent pas. »
-  static String ecritAutrement(String forme) =>
-      'Écrit autrement dans la liste$insecable: $forme. Les accents et les majuscules ne comptent pas.';
+  /// « Écrit « Bobiel » dans la liste » : seulement si la saisie passe par un accent, un alias ou une faute.
+  static String ecritAutrement(String forme) => 'Écrit «$insecable$forme$insecable» dans la liste';
 
-  static const rechercheAucunResultat =
-      'Aucun quartier ni pharmacie ne correspond. Touchez votre commune sur le schéma.';
+  static const rechercheAucunResultat = 'Aucun résultat. Touchez votre commune.';
   static const signalerCeQuartier = 'Signaler ce quartier';
 
   static String _minuscule(String s) => s.isEmpty ? s : '${s[0].toLowerCase()}${s.substring(1)}';

@@ -45,23 +45,21 @@ abstract final class TextesNotification {
   static const resume = TextesCommuns.appelezAvant;
 
   /// État Calculé (E-01) : aucun nom de pharmacie.
-  static const calculeNonConfirme = 'Calendrier calculé, pas encore confirmé. Touchez pour voir la liste.';
+  static const calculeNonConfirme = 'Garde non confirmée. Touchez pour voir la liste.';
 
   /// Sans commune mémorisée (E-05).
   static String sansCommune(int n, DateTime fin) =>
       '${n == 1 ? '1 pharmacie' : '$n pharmacies'} de garde jusqu’au ${jourDateHeure(fin)}. '
-      'Touchez pour choisir votre commune.';
+      'Touchez pour choisir.';
 
   /// Commune sans pharmacie appelable cette semaine (DESIGN § 5, « Commune sans pharmacie »).
   /// Le titre nomme déjà la commune.
-  static const communeSansPharmacie =
-      'Aucune pharmacie à appeler dans votre commune cette semaine. Touchez pour voir les plus proches.';
+  static const communeSansPharmacie = 'Aucune de garde dans votre commune. Touchez pour voir les plus proches.';
 
   // --- Proposition en contexte (E-10, VISION) ----------------------------------------------------
   static const propositionTitre = 'Être prévenu à chaque relève$fineInsecable?';
-  static const propositionTexte =
-      'Chaque semaine, à la relève, nous vous disons qui est de garde dans votre commune. '
-      'Une notification par semaine, rien d’autre.';
+  /// Le contrat de confiance de VISION, en une ligne : une par semaine, rien d'autre.
+  static const propositionTexte = 'Une notification par semaine, à la relève. Rien d’autre.';
   static const mePrevenir = 'Me prévenir';
   static const pasMaintenant = 'Pas maintenant';
   static const bloquees = 'Les notifications sont bloquées dans les réglages d’Android.';
@@ -70,7 +68,7 @@ abstract final class TextesNotification {
 
   /// Confirmation après « Me prévenir » (CGAP : rassurer par une confirmation).
   static String confirmation(DateTime? prochaine) => prochaine == null
-      ? 'C’est noté. Vous serez prévenu dès que le calendrier de garde sera confirmé.'
+      ? 'C’est noté. Première notification dès que la garde sera confirmée.'
       : 'C’est noté. ${prochaineNotification(prochaine)}.';
 
   // --- Réglages (E-11, D-19) ---------------------------------------------------------------------
@@ -83,13 +81,12 @@ abstract final class TextesNotification {
   /// « Prochaine notification : samedi 12 décembre, vers 13 h » (« vers » : alarme inexacte, D-28).
   static String prochaineNotification(DateTime instant) =>
       'Prochaine notification$insecable: ${jourDate(instant)}, vers$insecable${heure(instant)}';
-  static const aucuneProchaine =
-      'Prochaine notification$insecable: pas encore prévue, la liste de la semaine n’est pas confirmée';
+  static const aucuneProchaine = 'Prochaine notification$insecable: pas encore prévue';
   static const sonEtVibration = 'Son et vibration dans Android';
   static const sonEtVibrationDetail = 'Réglages du téléphone';
 
   // --- Ouverture depuis la notification (E-09 CA3) -----------------------------------------------
-  static const listeChangee = 'La liste a changé depuis la notification.';
+  static const listeChangee = 'La liste a changé depuis la notification';
 
   // --- « D’où vient cette liste ? » (DESIGN § 4.9, C-15 CA6) -------------------------------------
   static const sourcesTitre = 'D’où vient cette liste$fineInsecable?';
@@ -107,6 +104,16 @@ abstract final class TextesNotification {
   static String releveIncertaine(int h1, int h2) =>
       'Changement de garde aujourd’hui, entre $h1${insecable}h et $h2${insecable}h.';
   static const periodeInconnue = 'Garde de cette semaine pas encore reçue.';
+
+  /// Ce que l'accueil et la fiche ne disent plus en toutes lettres (demande du fondateur, 28/11 : moins de texte).
+  static const bonASavoirRubrique = 'Bon à savoir';
+  static const annuaireExplique =
+      'Tant que la garde de la semaine n’est pas reçue, l’accueil montre toutes les pharmacies de la commune, '
+      'sans dire lesquelles sont de garde. Appelez$insecable: la pharmacie vous le dira.';
+  static const carteExplique =
+      'Les positions des pharmacies ne sont pas encore relevées$insecable: « Chercher sur la carte » cherche le nom.';
+  static const whatsappExplique =
+      'WhatsApp s’ouvre avec le numéro de la liste. Nous ne savons pas si la pharmacie y répond.';
   static const miseAJourEnCours = 'Mise à jour en cours';
   static String miseAJourReussie(String quand) => 'Dernière mise à jour$insecable: réussie, $quand';
   static String miseAJourEchec(String quand) => 'Dernière tentative de mise à jour$insecable: échec, $quand';

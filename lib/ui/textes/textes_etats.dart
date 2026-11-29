@@ -14,10 +14,13 @@ abstract final class TextesEtats {
   static const debutNuit = 19;
   static const finNuit = 7;
 
-  static const programmeInconnuTitre = 'Garde de cette semaine pas encore reçue';
+  /// Programme inconnu (D-39, provisoire) : l'accueil montre l'annuaire. Le titre ne dit pas « de garde » ;
+  /// le doute est dit une seule fois, par le signal de la feuille (demande du fondateur, 28/11 : moins de texte).
+  static const programmeInconnuTitre = 'Pharmacies de Niamey';
 
   // --- Ligne d'état (TC-05, E-18, D-16) ----------------------------------------------------------
-  static const programmeInconnuLigne = 'Nous ne savons pas encore qui est de garde.';
+  /// Programme inconnu sans date de liste connue (repli) ; sinon la ligne dit « Liste du 19 mars 2026 ».
+  static const programmeInconnuLigne = 'Garde de la semaine pas encore reçue';
 
   /// « jusqu’au samedi 5 décembre, 8 h ».
   static String jusquAu(DateTime fin) => 'jusqu’au ${jourDateHeure(fin)}';
@@ -43,40 +46,30 @@ abstract final class TextesEtats {
   /// La formule de MOTION (« … depuis la liste du 19 septembre ») dépasse la ligne de 328 dp pour les mois longs.
   static String aucunChangement(DateTime dateListe) => 'Aucun changement$insecable: liste du ${jourMois(dateListe)}';
 
-  // --- Bandeau de confiance (TC-06, DESIGN § 6.3, § 5) --------------------------------------------
-  static const horsLigne = 'Pas d’internet. Les appels marchent.';
-  static String horsLigneDetail(DateTime dateListe) =>
-      '${TextesCommuns.appelezAvant} ${TextesCommuns.listeDu(dateListe)}, dans le téléphone.';
+  // --- Signal de confiance (TC-06, DESIGN § 6.3, § 5 ; demande du fondateur du 28/11) ----------------
+  // Un seul signal de certitude par écran : une icône et quelques mots, toujours au même endroit (bandeau de la
+  // feuille, ligne de source de la fiche). Le détail (source, méthode, calendrier calculé, « appelez avant de vous
+  // déplacer ») est dans « D'où vient cette liste ? », où mène chaque signal.
+  static const horsLigne = 'Pas d’internet, appels possibles';
+  static const gardeConfirmee = 'Garde confirmée';
 
-  static const listeNonVerifiee = 'Liste de la semaine pas encore confirmée';
-  static const releveEnCours = 'Changement de garde aujourd’hui.';
-
-  /// Deuxième ligne quand la première porte un avertissement : « Appelez avant de vous déplacer. Liste du 19 mars 2026. »
-  static String appelezAvantEtListe(DateTime dateListe) =>
-      '${TextesCommuns.appelezAvant} ${TextesCommuns.listeDu(dateListe)}.';
-
-  /// « Liste du 19 mars 2026, non officielle » (D-07 : « officielle » seulement si la source l'est).
-  static String listeEtSource(DateTime dateListe, {required bool officielle}) =>
-      officielle ? TextesCommuns.listeDu(dateListe) : '${TextesCommuns.listeDu(dateListe)}, non officielle';
+  /// Garde calculée, démonstration, programme inconnu (D-39) : même mots, parce que c'est le même conseil.
+  static const gardeNonConfirmee = 'Garde non confirmée, appelez avant';
+  static const listeNonVerifiee = gardeNonConfirmee;
+  static const releveEnCours = 'Relève aujourd’hui, appelez avant';
 
   static const dOuVientLaListe = 'D’où vient cette liste$fineInsecable?';
   static const indiceSources = 'voir d’où vient la liste';
 
-  // --- Carte de source de la fiche (C-15 CA2, MOTION § 3.9) --------------------------------------
-  /// « De garde du samedi 28 novembre, 13 h au samedi 5 décembre, 13 h ».
-  static String periode(DateTime debut, DateTime fin) => 'De garde du ${jourDateHeure(debut)} au ${jourDateHeure(fin)}';
+  // --- Fiche (C-15 CA2, MOTION § 3.9) -------------------------------------------------------------
   static String deGardeJusquAu(DateTime fin) => 'De garde ${jusquAu(fin)}';
-  static const calendrierCalcule = 'Calendrier calculé, non confirmé';
-  static String plusDeGarde(DateTime depuis) => 'Cette pharmacie n’est plus de garde depuis ${heure(depuis)}';
+  static String plusDeGarde(DateTime depuis) => 'Plus de garde depuis ${heure(depuis)}';
 
   // --- Programme inconnu (C-19, DESIGN § 5) -------------------------------------------------------
-  static const rienAAppeler = 'Rien à appeler avec certitude';
-  static const rienAAppelerDetail = 'Nous préférons le dire plutôt que d’afficher une garde fausse.';
   static const voirDerniereListe = 'Voir la dernière liste connue';
   static String derniereListeDetail(DateTime dateListe) => '${TextesCommuns.listeDu(dateListe)}, peut-être dépassée';
-  static const signaler = 'Signaler';
   // Pas de trait d'union : Overpass n'a pas le trait d'union insécable (U+2011), « Dites- / le-nous » se coupait.
-  static const signalerDetail = 'Vous connaissez la garde$fineInsecable? Écrivez à l’équipe.';
+  static const signaler = 'Vous connaissez la garde$fineInsecable?';
   static const partager = 'Partager l’application';
 
   // --- Bande du bas (TC-07, D-18) ----------------------------------------------------------------

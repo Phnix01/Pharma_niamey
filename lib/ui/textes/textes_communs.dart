@@ -13,6 +13,12 @@ abstract final class TextesCommuns {
   /// Lecture TalkBack : toujours en chiffres arabes (DESIGN § 3.8).
   static String communeParlee(Commune c) => 'Commune ${c.numero}';
 
+  /// En milieu de phrase : « Harobanda, commune 5 » (DESIGN § 4.7, revue du tour 1).
+  static String communeMinuscule(Commune c) {
+    final s = commune(c);
+    return s.isEmpty ? s : '${s[0].toLowerCase()}${s.substring(1)}';
+  }
+
   static const communeAPreciser = 'Commune à préciser';
 
   static String rive(Rive r) => r == Rive.gauche ? 'rive gauche' : 'rive droite';

@@ -1,12 +1,14 @@
 // Lot C (TC-06). Bandeau de confiance (forme courte, accueil) et carte de source (forme complète, fiche).
 // DESIGN § 6.3, § 4.7 et § 5 ; C-15, C-16 ; MOTION § 3.7, § 3.8, § 3.9 ; D-06, D-07, D-16, D-17.
 //
-// Variantes du bandeau, de la plus prioritaire à la moins prioritaire :
-//   hors ligne       cloud_off  « Pas d'internet. Les appels marchent. » / « Appelez avant… Liste du …, dans le téléphone. »
-//   démonstration    history    « Démonstration : garde calculée, non vérifiée » / « Appelez avant… Liste du …. » (D-02)
-//   relève en cours  history    « Changement de garde aujourd'hui. » / idem (D-16 : on renforce « Appelez avant »)
-//   non vérifiée     history    « Liste pas encore vérifiée cette semaine. » / idem (C-16 CA1)
-//   normale          info       « Appelez avant de vous déplacer. » / « Liste du 19 mars 2026, non officielle »
+// Demande du fondateur (28/11) : un seul signal de certitude par écran, une icône et quelques mots, sur une ligne.
+// Le signal mène à « D'où vient cette liste ? », qui porte la source, la méthode, la date et les avertissements.
+// Variantes, de la plus prioritaire à la moins prioritaire :
+//   hors ligne                      cloud_off  « Pas d'internet, appels possibles »
+//   programme inconnu (D-39)        history    « Garde non confirmée, appelez avant »
+//   démonstration, garde calculée   history    « Garde non confirmée, appelez avant » (C-16 CA1, D-02)
+//   relève en cours (D-16)          history    « Relève aujourd'hui, appelez avant »
+//   garde confirmée                 check      « Garde confirmée »
 // L'icône d'avertissement est en `avert`, la phrase en `encre`, sur `papier` : jamais un fond jaune (DESIGN § 2.1).
 // L'état hors ligne vient de l'échec d'une actualisation (EtatSynchro), jamais d'un capteur de connexion (MOTION § 3.8).
 
@@ -44,8 +46,8 @@ bool _estHorsLigne(EtatSynchro s, bool avant) => switch (s) {
       SynchroJamais() || SynchroEnCours() => avant,
     };
 
-/// Variante du bandeau.
-enum VarianteConfiance { normale, nonVerifiee, releveEnCours, demonstration, horsLigne }
+/// Variante du signal.
+enum VarianteConfiance { normale, nonVerifiee, releveEnCours, demonstration, horsLigne, inconnue }
 
 /// La liste n'a pas été vérifiée pour la période en cours (C-16 CA1) : c'est le cas d'une garde calculée.
 /// Une période confirmée est, par définition, vérifiée pour sa semaine (D-08 : `statut: "confirme"`, `verifie_le`) ;
@@ -54,11 +56,25 @@ bool listeNonVerifiee(Garde garde, SourceListe source) => garde.connue && garde.
 
 VarianteConfiance varianteConfiance({required Garde garde, required SourceListe source, required bool horsLigne}) {
   if (horsLigne) return VarianteConfiance.horsLigne;
+  if (!garde.connue) return VarianteConfiance.inconnue;
   if (garde.demonstration) return VarianteConfiance.demonstration;
   if (garde.certitude == Certitude.releveIncertaine) return VarianteConfiance.releveEnCours;
   if (listeNonVerifiee(garde, source)) return VarianteConfiance.nonVerifiee;
   return VarianteConfiance.normale;
 }
+
+/// L'icône, sa couleur et les mots du signal. L'avertissement est en `avert` sur l'icône seule, la phrase en `encre` :
+/// jamais un fond jaune (DESIGN § 2.1).
+({IconData icone, Color couleur, String texte}) signalConfiance(PnCouleurs c, VarianteConfiance v) => switch (v) {
+      VarianteConfiance.horsLigne => (icone: PnIcones.horsLigne, couleur: c.encre2, texte: TextesEtats.horsLigne),
+      VarianteConfiance.inconnue ||
+      VarianteConfiance.demonstration ||
+      VarianteConfiance.nonVerifiee =>
+        (icone: PnIcones.historique, couleur: c.avert, texte: TextesEtats.gardeNonConfirmee),
+      VarianteConfiance.releveEnCours =>
+        (icone: PnIcones.historique, couleur: c.avert, texte: TextesEtats.releveEnCours),
+      VarianteConfiance.normale => (icone: PnIcones.fait, couleur: c.encre2, texte: TextesEtats.gardeConfirmee),
+    };
 
 // --- Bandeau de confiance ---------------------------------------------------------------------------
 
@@ -66,7 +82,7 @@ class BandeauConfiance extends StatelessWidget {
   const BandeauConfiance.court({super.key, this.commune, this.annuaire});
 
   /// Commune choisie : première ligne « [5] Commune 5, rive droite » et « 3 de garde ». Null : le bandeau commence
-  /// par la ligne de source (premier lancement, Toute la ville : l'accueil pose son propre titre).
+  /// par le signal (premier lancement, Toute la ville : l'accueil pose son propre titre).
   final Commune? commune;
 
   /// Programme inconnu (D-39) : nombre de pharmacies de l'annuaire de la commune, écrit « 12 pharmacies ».
@@ -84,22 +100,19 @@ class BandeauConfiance extends StatelessWidget {
           builder: (context, garde, _) {
             final variante = varianteConfiance(garde: garde, source: source, horsLigne: horsLigne);
             return Padding(
-              padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e12, PnEspace.marge, PnEspace.e8),
+              padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e12, PnEspace.marge, PnEspace.e4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (commune != null) ...[
+                  if (commune != null)
                     _LigneCommune(
                       commune: commune!,
                       effectif: garde.connue ? garde.dansCommune(commune).length : null,
                       annuaire: garde.connue ? null : annuaire,
                     ),
-                    const SizedBox(height: _ecartTitreBouton),
-                  ],
-                  _BoutonSource(
+                  SignalConfiance(
                     variante: variante,
-                    source: source,
                     // Au démarrage, l'état s'affiche directement (MOTION § 3.8) ; ensuite, fondu croisé.
                     anime: !Ouverture.enCours.value,
                   ),
@@ -112,11 +125,6 @@ class BandeauConfiance extends StatelessWidget {
     );
   }
 }
-
-/// Le bouton fait 48 dp au moins ; son texte commence 6 dp sous la ligne de commune (DESIGN § 6.3) :
-/// 2 dp d'écart et 4 dp de marge interne. Total : 12 + 26 + 2 + 48 + 8 = 96 dp, 116 hors ligne.
-const _ecartTitreBouton = 2.0;
-const _margeBouton = 4.0;
 
 class _LigneCommune extends StatelessWidget {
   const _LigneCommune({required this.commune, required this.effectif, this.annuaire});
@@ -169,55 +177,35 @@ class _LigneCommune extends StatelessWidget {
   }
 }
 
-class _BoutonSource extends StatelessWidget {
-  const _BoutonSource({required this.variante, required this.source, required this.anime});
+/// Le signal de certitude : 48 dp, une icône, quelques mots, un chevron ; il ouvre « D'où vient cette liste ? ».
+class SignalConfiance extends StatelessWidget {
+  const SignalConfiance({super.key, required this.variante, this.anime = true, this.texte, this.icone});
 
   final VarianteConfiance variante;
-  final SourceListe source;
   final bool anime;
+
+  /// Remplace les mots et l'icône de la variante (fiche d'une pharmacie qui n'est pas de garde : la date de la liste).
+  final String? texte;
+  final IconData? icone;
 
   @override
   Widget build(BuildContext context) {
     final c = PnCouleurs.of(context);
-    final date = source.dateListe;
-    final (icone, couleurIcone, ligne1, ligne2) = switch (variante) {
-      VarianteConfiance.horsLigne =>
-        (PnIcones.horsLigne, c.encre2, TextesEtats.horsLigne, TextesEtats.horsLigneDetail(date)),
-      VarianteConfiance.demonstration =>
-        (PnIcones.historique, c.avert, TextesCommuns.demonstration, TextesEtats.appelezAvantEtListe(date)),
-      VarianteConfiance.releveEnCours =>
-        (PnIcones.historique, c.avert, TextesEtats.releveEnCours, TextesEtats.appelezAvantEtListe(date)),
-      VarianteConfiance.nonVerifiee =>
-        (PnIcones.historique, c.avert, TextesEtats.listeNonVerifiee, TextesEtats.appelezAvantEtListe(date)),
-      VarianteConfiance.normale => (
-          PnIcones.info,
-          c.encre2,
-          TextesCommuns.appelezAvant,
-          TextesEtats.listeEtSource(date, officielle: source.officielle),
-        ),
-    };
+    final s = signalConfiance(c, variante);
+    final mots = texte ?? s.texte;
     final contenu = Row(
-      key: ValueKey((variante, ligne2)),
+      key: ValueKey(mots),
       children: [
-        PnIcone.meta(icone, couleur: couleurIcone),
+        PnIcone.meta(icone ?? s.icone, couleur: icone != null ? c.encre2 : s.couleur),
         const SizedBox(width: PnEspace.e8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(ligne1, style: PnTypo.metaDemiGras.copyWith(color: c.encre)),
-              Text(ligne2, style: PnTypo.meta.copyWith(color: c.encre2)),
-            ],
-          ),
-        ),
+        Expanded(child: Text(mots, style: PnTypo.metaDemiGras.copyWith(color: c.encre))),
         const SizedBox(width: PnEspace.e4),
         PnIcone.meta(PnIcones.ouvrir, couleur: c.encre2),
       ],
     );
     return Semantics(
       button: true,
-      label: '$ligne1 $ligne2',
+      label: mots,
       onTapHint: TextesEtats.indiceSources,
       onTap: () => afficherSources(context),
       excludeSemantics: true,
@@ -227,14 +215,14 @@ class _BoutonSource extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: PnTaille.cible),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: _margeBouton),
+            padding: const EdgeInsets.symmetric(vertical: _margeSignal),
             child: AnimatedSwitcher(
               // Fondu croisé de 200 ms (MOTION § 3.8) ; rien au démarrage ; 150 ms au plus si réduit.
               duration: anime ? Mouvement.d(context, Mouvement.court, fonduUtile: true) : Duration.zero,
               switchInCurve: Mouvement.sortie,
               switchOutCurve: Mouvement.sortie,
               layoutBuilder: (courant, sortants) => Stack(
-                alignment: Alignment.topLeft,
+                alignment: AlignmentDirectional.centerStart,
                 children: [...sortants, ?courant],
               ),
               child: contenu,
@@ -246,12 +234,16 @@ class _BoutonSource extends StatelessWidget {
   }
 }
 
-// --- Carte de source de la fiche --------------------------------------------------------------------
+const _margeSignal = 4.0;
 
-/// Forme complète (C-15 CA2) : période, source, date de vérification, lien « D'où vient cette liste ? ».
-/// Si la relève a lieu pendant que la fiche est ouverte (MOTION § 3.9), la période disparaît de la carte ;
-/// « Cette pharmacie n'est plus de garde depuis 13 h » est dit une seule fois, par le bloc d'appel du lot B,
-/// au plus près du numéro. [avertirFinDeGarde] le remet ici si une autre page en a besoin.
+// --- Ligne de source de la fiche --------------------------------------------------------------------
+
+/// Sur la fiche, le même signal que l'accueil, à la même forme (C-15 CA2, réduit à la demande du fondateur) :
+/// la période est déjà sous le numéro ; source, date et méthode sont dans « D'où vient cette liste ? ».
+/// Pharmacie qui n'est pas de garde (ouverte depuis la recherche) : la date de la liste plutôt que « confirmée ».
+/// Si la relève a lieu pendant que la fiche est ouverte (MOTION § 3.9), « Plus de garde depuis 13 h » est dit une
+/// seule fois, par le bloc d'appel, au plus près du numéro. [avertirFinDeGarde] le remet ici si une autre page en a
+/// besoin.
 class CarteSource extends StatefulWidget {
   const CarteSource.complete({super.key, required this.pharmacie, this.avertirFinDeGarde = false});
 
@@ -272,108 +264,48 @@ class _CarteSourceState extends State<CarteSource> {
   Widget build(BuildContext context) {
     final scope = PnScope.of(context);
     final c = PnCouleurs.of(context);
-    return ValueListenableBuilder<SourceListe>(
-      valueListenable: scope.depot.source,
-      builder: (context, source, _) => ValueListenableBuilder<Garde>(
-        valueListenable: scope.depot.gardeCourante,
-        builder: (context, garde, _) {
-          final deGarde = _deGarde(garde);
-          _deGardeALOuverture ??= deGarde;
-          final plusDeGarde = _deGardeALOuverture! && !deGarde;
-          return Container(
-            margin: const EdgeInsets.all(PnEspace.marge),
-            padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.marge, PnEspace.marge, PnEspace.e4),
-            decoration: BoxDecoration(color: c.fond, borderRadius: BorderRadius.circular(PnRayon.r2)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AnimatedSwitcher(
-                  duration: Mouvement.d(context, Mouvement.fondu, fonduUtile: true),
-                  child: widget.avertirFinDeGarde && plusDeGarde && garde.debut != null
-                      ? _LigneAvertie(
-                          key: const ValueKey('plus'),
-                          texte: TextesEtats.plusDeGarde(garde.debut!),
-                        )
-                      : const SizedBox(key: ValueKey('rien'), width: double.infinity),
-                ),
-                if (deGarde && garde.fin != null)
-                  Text(
-                    garde.debut != null
-                        ? TextesEtats.periode(garde.debut!, garde.fin!)
-                        : TextesEtats.deGardeJusquAu(garde.fin!),
-                    style: PnTypo.metaDemiGras.copyWith(color: c.encre),
+    return ValueListenableBuilder<bool>(
+      valueListenable: horsLigneDe(scope.depot),
+      builder: (context, horsLigne, _) => ValueListenableBuilder<SourceListe>(
+        valueListenable: scope.depot.source,
+        builder: (context, source, _) => ValueListenableBuilder<Garde>(
+          valueListenable: scope.depot.gardeCourante,
+          builder: (context, garde, _) {
+            final deGarde = _deGarde(garde);
+            _deGardeALOuverture ??= deGarde;
+            final plusDeGarde = _deGardeALOuverture! && !deGarde;
+            final variante = varianteConfiance(garde: garde, source: source, horsLigne: horsLigne);
+            final horsGarde = garde.connue && !deGarde && variante != VarianteConfiance.horsLigne;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e8, PnEspace.marge, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.avertirFinDeGarde && plusDeGarde && garde.debut != null)
+                    Row(
+                      children: [
+                        PnIcone.meta(PnIcones.historique, couleur: c.avert),
+                        const SizedBox(width: PnEspace.e8),
+                        Expanded(
+                          child: Text(
+                            TextesEtats.plusDeGarde(garde.debut!),
+                            style: PnTypo.metaDemiGras.copyWith(color: c.encre),
+                          ),
+                        ),
+                      ],
+                    ),
+                  SignalConfiance(
+                    variante: variante,
+                    texte: horsGarde ? TextesCommuns.dateDeLaListe(source.dateListe, verifiee: source.verifiee) : null,
+                    icone: horsGarde ? PnIcones.info : null,
                   ),
-                if (deGarde && listeNonVerifiee(garde, source))
-                  _LigneAvertie(
-                    texte: garde.certitude == Certitude.calcule
-                        ? TextesEtats.calendrierCalcule
-                        : TextesEtats.listeNonVerifiee,
-                  ),
-                if (deGarde) const SizedBox(height: PnEspace.e8),
-                Text(
-                  source.libelle ?? TextesCommuns.sourceNonOfficielle,
-                  style: PnTypo.meta.copyWith(color: c.encre),
-                ),
-                Text(
-                  TextesCommuns.dateDeLaListe(source.dateListe, verifiee: source.verifiee),
-                  style: PnTypo.meta.copyWith(color: c.encre2),
-                ),
-                const SizedBox(height: PnEspace.e4),
-                _LienSources(couleur: c.encre),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Une phrase précédée de l'icône d'avertissement (`avert`), en `encre`.
-class _LigneAvertie extends StatelessWidget {
-  const _LigneAvertie({super.key, required this.texte});
-  final String texte;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = PnCouleurs.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: PnEspace.e8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PnIcone.meta(PnIcones.historique, couleur: c.avert),
-          const SizedBox(width: PnEspace.e8),
-          Expanded(child: Text(texte, style: PnTypo.metaDemiGras.copyWith(color: c.encre))),
-        ],
-      ),
-    );
-  }
-}
-
-/// « D'où vient cette liste ? » : 48 dp de haut, ouvre la feuille des sources (C-15 CA6).
-class _LienSources extends StatelessWidget {
-  const _LienSources({required this.couleur});
-  final Color couleur;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: TextesEtats.dOuVientLaListe,
-        onTap: () => afficherSources(context),
-        excludeSemantics: true,
-        child: InkWell(
-          onTap: () => afficherSources(context),
-          borderRadius: BorderRadius.circular(PnRayon.r1),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: PnTaille.cible),
-            child: Row(
-              children: [
-                Expanded(child: Text(TextesEtats.dOuVientLaListe, style: PnTypo.metaDemiGras.copyWith(color: couleur))),
-                PnIcone.meta(PnIcones.ouvrir, couleur: couleur),
-              ],
-            ),
-          ),
+                ],
+              ),
+            );
+          },
         ),
-      );
+      ),
+    );
+  }
 }

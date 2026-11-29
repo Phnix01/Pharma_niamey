@@ -13,8 +13,8 @@ import '../textes/textes.dart';
 /// Délai maximal d'une actualisation manuelle : l'indicateur s'arrête au plus à 10 s (C-29 CA2, TC-09).
 const delaiActualisationManuelle = Duration(seconds: 10);
 
-/// Programme inconnu, aucune commune choisie (C-19, DESIGN § 5, D-39). L'en-tête dit déjà que la garde n'est pas
-/// connue ; ici, on dit quoi faire : toucher sa commune, dont l'annuaire s'affiche avec ses numéros. Puis la
+/// Programme inconnu, aucune commune choisie (C-19, DESIGN § 5, D-39). Le signal au-dessus dit que la garde n'est
+/// pas confirmée ; ici, on dit quoi faire : toucher sa commune, dont l'annuaire s'affiche avec ses numéros. Puis la
 /// dernière liste connue (s'il y en a une), « Signaler » (seulement si un contact existe, D-40) et « Partager
 /// l'application » (C-19 CA3).
 class ContenuProgrammeInconnu extends StatelessWidget {
@@ -35,18 +35,12 @@ class ContenuProgrammeInconnu extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        // Une invite, pas d'explication : toucher sa commune montre ses pharmacies (demande du fondateur, 28/11).
         Padding(
           padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.e8, PnEspace.marge, PnEspace.e16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(TextesAccueil.touchezVotreCommune, style: PnTypo.corps.copyWith(color: c.encre)),
-              ),
-              const SizedBox(height: PnEspace.e4),
-              Text(TextesAccueil.inviteAnnuaire, style: PnTypo.meta.copyWith(color: c.encre2)),
-            ],
+          child: Semantics(
+            header: true,
+            child: Text(TextesAccueil.touchezVotreCommune, style: PnTypo.corps.copyWith(color: c.encre)),
           ),
         ),
         Divider(height: 1, thickness: 1, color: c.trait),
@@ -62,7 +56,6 @@ class ContenuProgrammeInconnu extends StatelessWidget {
           LigneEtatAction(
             icone: PnIcones.signaler,
             titre: TextesEtats.signaler,
-            sousTitre: TextesEtats.signalerDetail,
             onTap: () => signaler(context),
           ),
         LigneEtatAction(
