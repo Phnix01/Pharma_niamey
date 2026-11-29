@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pharma_niamey/donnees/depot.dart';
 import 'package:pharma_niamey/ui/composants/bandeau_confiance.dart';
 import 'package:pharma_niamey/ui/format.dart';
+import 'package:pharma_niamey/ui/jetons.dart';
 import 'package:pharma_niamey/ui/textes/textes.dart';
 
 import 'banc_etats.dart';
@@ -47,7 +48,7 @@ void main() {
     });
   });
 
-  test('variantes : hors ligne > démonstration > relève en cours > non vérifiée > normale', () {
+  test('variantes : hors ligne > inconnue > démonstration > relève en cours > non vérifiée > normale', () {
     final source = SourceListe(officielle: false, dateListe: DateTime.utc(2026, 3, 19));
     final debut = DateTime.utc(2026, 11, 28, 12);
     Garde g(Certitude c, {bool demo = false}) =>
@@ -62,24 +63,50 @@ void main() {
         VarianteConfiance.demonstration);
     expect(varianteConfiance(garde: g(Certitude.calcule, demo: true), source: source, horsLigne: true),
         VarianteConfiance.horsLigne);
-    expect(varianteConfiance(garde: Garde.inconnue, source: source, horsLigne: false), VarianteConfiance.normale);
+    expect(varianteConfiance(garde: Garde.inconnue, source: source, horsLigne: false), VarianteConfiance.inconnue);
+    expect(varianteConfiance(garde: Garde.inconnue, source: source, horsLigne: true), VarianteConfiance.horsLigne,
+        reason: 'le hors ligne se dit dans tous les états, programme inconnu compris');
   });
 
-  testWidgets('DESIGN § 6.3 : 96 dp, puis 116 dp hors ligne ; C-15 CA1 et CA5 ; D-07', (tester) async {
+  test('demande du fondateur : un signal de 2 à 5 mots, sur une ligne de 296 dp (Overpass 15 sp, 600)', () {
+    for (final v in VarianteConfiance.values) {
+      final t = signalConfiance(PnCouleurs.clair, v).texte;
+      expect(t.split(RegExp(r'[\s\u00A0]+')).length, inInclusiveRange(2, 5), reason: t);
+      final tp = TextPainter(text: TextSpan(text: t, style: PnTypo.metaDemiGras), textDirection: TextDirection.ltr)
+        ..layout();
+      expect(tp.width, lessThanOrEqualTo(296), reason: '« $t » mesure ${tp.width.toStringAsFixed(1)} dp');
+      tp.dispose();
+    }
+  });
+
+  testWidgets('DESIGN § 6.3 réduit : commune, puis un signal d’une ligne ; hors ligne sans saut de hauteur', (tester) async {
     final banc = await preparerBanc(tester, periodes: [periodeConfirmee()], source: ModeSource.horsLigne);
     await tester.pumpWidget(banc.composant(BandeauConfiance.court(commune: Commune.c3)));
-    expect(tester.getSize(find.byType(BandeauConfiance)).height, 96);
-    expect(find.text(TextesCommuns.appelezAvant), findsOneWidget);
-    expect(find.text(i('Liste du 19~mars 2026, non officielle')), findsOneWidget);
+    final hauteur = tester.getSize(find.byType(BandeauConfiance)).height;
+    expect(hauteur, lessThanOrEqualTo(96), reason: 'plus court qu’au tour 1 : une ligne au lieu de deux');
+    expect(find.text(TextesEtats.gardeConfirmee), findsOneWidget);
     expect(find.text(TextesCommuns.communeEtRive(Commune.c3)), findsOneWidget);
-    expect(find.textContaining('officielle'), findsOneWidget, reason: '« officielle » jamais seul (D-07)');
+    expect(find.textContaining('officielle'), findsNothing, reason: 'la source est dans « D’où vient cette liste ? »');
+    expect(find.textContaining('Liste du'), findsNothing);
 
     await tester.runAsync(() => banc.depot.actualiser());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text(TextesEtats.horsLigne), findsOneWidget);
-    expect(find.text(i('Appelez avant de vous déplacer. Liste du 19~mars 2026, dans le téléphone.')), findsOneWidget);
-    expect(tester.getSize(find.byType(BandeauConfiance)).height, 116);
+    expect(tester.getSize(find.byType(BandeauConfiance)).height, hauteur);
+  });
+
+  testWidgets('programme inconnu (D-39) : « Garde non confirmée, appelez avant » ; hors ligne dit aussi', (tester) async {
+    final banc = await preparerBanc(tester, source: ModeSource.horsLigne);
+    expect(banc.depot.gardeCourante.value.connue, isFalse);
+    await tester.pumpWidget(banc.composant(const BandeauConfiance.court(commune: Commune.c5, annuaire: 12)));
+    expect(find.text(TextesEtats.gardeNonConfirmee), findsOneWidget);
+    expect(find.text('12 pharmacies'), findsOneWidget);
+    expect(find.textContaining('de garde'), findsNothing);
+    await tester.runAsync(() => banc.depot.actualiser());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text(TextesEtats.horsLigne), findsOneWidget);
   });
 
   testWidgets('rien ne change sous un doigt posé : l’état hors ligne attend le lever, plus 1 s', (tester) async {
@@ -103,7 +130,7 @@ void main() {
     expect(banc.depot.gardeCourante.value.certitude, Certitude.calcule);
     await tester.pumpWidget(banc.composant(BandeauConfiance.court(commune: Commune.c1)));
     expect(find.text(TextesEtats.listeNonVerifiee), findsOneWidget);
-    expect(find.text(i('Appelez avant de vous déplacer. Liste du 19~mars 2026.')), findsOneWidget);
+    expect(find.textContaining('calculé'), findsNothing, reason: 'mot d’ingénieur : expliqué dans les sources');
   });
 
   testWidgets('accessibilité : cible de 48 dp, libellé, contraste (clair et nuit)', (tester) async {
@@ -116,11 +143,11 @@ void main() {
       await expectLater(tester, meetsGuideline(textContrastGuideline));
     }
     expect(
-      tester.getSemantics(find.bySemanticsLabel(RegExp('^Appelez avant de vous déplacer'))),
+      tester.getSemantics(find.bySemanticsLabel(TextesEtats.gardeConfirmee)),
       matchesSemantics(
         isButton: true,
         hasTapAction: true,
-        label: i('Appelez avant de vous déplacer. Liste du 19~mars 2026, non officielle'),
+        label: TextesEtats.gardeConfirmee,
         onTapHint: TextesEtats.indiceSources,
       ),
     );
@@ -134,15 +161,23 @@ void main() {
   });
 
   group('carte de source de la fiche', () {
-    testWidgets('C-15 CA2 : période, source, date de vérification, lien vers les sources', (tester) async {
+    testWidgets('C-15 CA2 réduit : un signal de 48 dp qui mène aux sources ; rien de répété', (tester) async {
       final banc = await preparerBanc(tester, periodes: [periodeConfirmee()]);
       final p = banc.depot.gardeCourante.value.pharmacies.firstWhere((p) => p.appelable);
       await tester.pumpWidget(banc.composant(CarteSource.complete(pharmacie: p)));
-      expect(find.text(i('De garde du samedi 28~novembre, 13~h au samedi 5~décembre, 13~h')), findsOneWidget);
-      expect(find.text(TextesCommuns.sourceNonOfficielle), findsOneWidget);
-      expect(find.text(i('Vérifiée le 19~mars 2026')), findsOneWidget);
-      expect(find.text(TextesEtats.dOuVientLaListe), findsOneWidget);
-      expect(tester.getSize(find.bySemanticsLabel(TextesEtats.dOuVientLaListe)).height, greaterThanOrEqualTo(48));
+      expect(find.text(TextesEtats.gardeConfirmee), findsOneWidget);
+      expect(find.textContaining('De garde du'), findsNothing, reason: 'la période est déjà sous le numéro');
+      expect(find.text(TextesCommuns.sourceNonOfficielle), findsNothing);
+      expect(tester.getSize(find.bySemanticsLabel(TextesEtats.gardeConfirmee)).height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('pharmacie hors de la garde (recherche) : la date de la liste, pas « confirmée »', (tester) async {
+      final banc = await preparerBanc(tester, periodes: [periodeConfirmee()]);
+      final garde = banc.depot.gardeCourante.value;
+      final p = banc.depot.donnees.value.toutes.firstWhere((p) => !garde.pharmacies.any((g) => g.id == p.id));
+      await tester.pumpWidget(banc.composant(CarteSource.complete(pharmacie: p)));
+      expect(find.text(TextesEtats.gardeConfirmee), findsNothing);
+      expect(find.textContaining('19${insecable}mars'), findsOneWidget);
     });
 
     testWidgets('MOTION § 3.9 : relève pendant que la fiche est ouverte → « n’est plus de garde depuis 13 h »',
@@ -162,12 +197,12 @@ void main() {
         CarteSource.complete(pharmacie: p),
         CarteSource.complete(pharmacie: p, avertirFinDeGarde: true),
       ])));
-      expect(find.textContaining('n’est plus de garde'), findsNothing);
+      expect(find.textContaining('Plus de garde'), findsNothing);
       banc.horloge.instant = DateTime.utc(2026, 12, 5, 12, 0, 30);
       banc.depot.reevaluer();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text(i('Cette pharmacie n’est plus de garde depuis 13~h')), findsOneWidget,
+      expect(find.text(i('Plus de garde depuis 13~h')), findsOneWidget,
           reason: 'une seule fois : par défaut, c’est le bloc d’appel du lot B qui le dit');
       expect(find.textContaining('De garde du'), findsNothing);
       banc.depot.fermer();

@@ -41,7 +41,7 @@ abstract final class MesuresEnTete {
   static const finEtat = 0.35;
   static const debutLoupe = 0.5;
 
-  /// Lignes du titre déplié, au plus : « Garde de cette semaine pas encore reçue » en prend quatre à 200 %.
+  /// Lignes du titre déplié, au plus (« De garde aujourd'hui » en prend deux à 200 %).
   /// L'en-tête mesure le titre et s'allonge d'autant : rien n'est rogné (DESIGN § 9).
   static const lignesTitre = 6;
 }
@@ -54,6 +54,7 @@ class HauteursEnTete {
     required this.ligneTitre,
     required this.etat,
     required this.champ,
+    this.sansChamp = false,
   });
 
   /// Barre d'état.
@@ -65,13 +66,24 @@ class HauteursEnTete {
   final double etat;
   final double champ;
 
-  double get deplie => haut + MesuresEnTete.haut + titre + etat + MesuresEnTete.avantChamp + champ + MesuresEnTete.bas;
+  /// Au retour, commune mémorisée : le champ devient une loupe dans l'en-tête, comme replié (revue du tour 1, P2) ;
+  /// une bande de moins sur l'accueil. Au premier lancement, le champ reste : c'est la porte de ceux qui ne
+  /// connaissent pas leur commune.
+  final bool sansChamp;
+
+  double get deplie =>
+      haut +
+      MesuresEnTete.haut +
+      titre +
+      etat +
+      (sansChamp ? 0 : MesuresEnTete.avantChamp + champ) +
+      MesuresEnTete.bas;
   /// Replié, le titre tient sur une ligne (`TitreGarde(maxLignes: 1)`).
   double get corpsReplie => math.max(MesuresEnTete.replie, ligneTitre * MesuresEnTete.reduction + PnEspace.e16);
   double get replie => haut + corpsReplie;
 
   /// Mesure la place des textes du lot C (titre de garde, ligne d'état) pour les états possibles de [garde].
-  static HauteursEnTete mesurer(BuildContext context, Garde garde) {
+  static HauteursEnTete mesurer(BuildContext context, Garde garde, {bool sansChamp = false}) {
     final largeur = MediaQuery.sizeOf(context).width;
     final scaler = MediaQuery.textScalerOf(context);
     double hauteur(String texte, TextStyle style, double maxLargeur, {int? lignes}) {
@@ -86,14 +98,18 @@ class HauteursEnTete {
       return h;
     }
 
-    final largeurTitre = largeur - PnEspace.marge - PnTaille.cible - MesuresEnTete.bordBouton - PnEspace.e8;
+    final largeurTitre = largeur -
+        PnEspace.marge -
+        PnTaille.cible * (sansChamp ? 2 : 1) -
+        MesuresEnTete.bordBouton -
+        PnEspace.e8;
     final titres = garde.connue
         ? [TextesEtats.deGardeCetteNuit, TextesEtats.deGardeAujourdhui]
         : [TextesEtats.programmeInconnuTitre];
     final titre = titres.map((t) => hauteur(t, PnTypo.titre, largeurTitre, lignes: MesuresEnTete.lignesTitre)).reduce(math.max);
     final etats = garde.connue && garde.fin != null
         ? [TextesEtats.jusquAu(garde.fin!)]
-        : [TextesEtats.programmeInconnuLigne];
+        : [TextesEtats.programmeInconnuLigne, TextesCommuns.listeDu(DateTime.utc(2026, 9, 30))];
     final etat = etats.map((t) => hauteur(t, PnTypo.meta, largeur - 2 * PnEspace.marge, lignes: 2)).reduce(math.max);
     final champ = math.max(PnTaille.cible, scaler.scale(PnTypo.corpsRegulier.fontSize! * PnTypo.corpsRegulier.height!) + PnEspace.e16);
     return HauteursEnTete(
@@ -102,6 +118,7 @@ class HauteursEnTete {
       ligneTitre: scaler.scale(PnTypo.titre.fontSize! * PnTypo.titre.height!),
       etat: etat,
       champ: champ,
+      sansChamp: sansChamp,
     );
   }
 
@@ -112,10 +129,11 @@ class HauteursEnTete {
       other.titre == titre &&
       other.ligneTitre == ligneTitre &&
       other.etat == etat &&
-      other.champ == champ;
+      other.champ == champ &&
+      other.sansChamp == sansChamp;
 
   @override
-  int get hashCode => Object.hash(haut, titre, ligneTitre, etat, champ);
+  int get hashCode => Object.hash(haut, titre, ligneTitre, etat, champ, sansChamp);
 }
 
 class EnTetePanneau extends SliverPersistentHeaderDelegate {
@@ -157,11 +175,15 @@ class EnTetePanneau extends SliverPersistentHeaderDelegate {
       (1 - t / MesuresEnTete.finEtat).clamp(0.0, 1.0),
       avantContact(hautChamp - (basTitre + h.etat)),
     );
-    final champ = math.min(
-      (1 - t / MesuresEnTete.finChamp).clamp(0.0, 1.0),
-      avantContact(hautChamp - basTitre),
-    );
-    final loupe = ((t - MesuresEnTete.debutLoupe) / (1 - MesuresEnTete.debutLoupe)).clamp(0.0, 1.0);
+    final champ = h.sansChamp
+        ? 0.0
+        : math.min(
+            (1 - t / MesuresEnTete.finChamp).clamp(0.0, 1.0),
+            avantContact(hautChamp - basTitre),
+          );
+    final loupe = h.sansChamp ? 1.0 : ((t - MesuresEnTete.debutLoupe) / (1 - MesuresEnTete.debutLoupe)).clamp(0.0, 1.0);
+    // Sans champ, la loupe suit le menu : alignée sur le titre déplié, au centre du bandeau replié.
+    final hautLoupe = h.sansChamp ? null : h.haut + h.corpsReplie / 2 - PnTaille.cible / 2;
     final largeur = MediaQuery.sizeOf(context).width;
 
     Widget chrome(Widget enfant) => entree.isCompleted
@@ -182,7 +204,11 @@ class EnTetePanneau extends SliverPersistentHeaderDelegate {
               Positioned(
                 left: PnEspace.marge,
                 top: hautTitre,
-                width: largeur - PnEspace.marge - PnTaille.cible - MesuresEnTete.bordBouton - PnEspace.e8,
+                width: largeur -
+                    PnEspace.marge -
+                    PnTaille.cible * (h.sansChamp ? 2 : 1) -
+                    MesuresEnTete.bordBouton -
+                    PnEspace.e8,
                 child: chrome(Transform.scale(
                   scale: echelle,
                   alignment: AlignmentDirectional.topStart,
@@ -215,7 +241,7 @@ class EnTetePanneau extends SliverPersistentHeaderDelegate {
               if (loupe > 0)
                 Positioned(
                   right: MesuresEnTete.bordBouton + PnTaille.cible,
-                  top: h.haut + h.corpsReplie / 2 - PnTaille.cible / 2,
+                  top: hautLoupe ?? hautMenu,
                   child: _Opacite(
                     valeur: loupe,
                     child: IconButton(

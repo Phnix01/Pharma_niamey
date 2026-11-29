@@ -25,19 +25,21 @@ void main() {
   ContenuNotification contenu(Garde g, Commune? c, {bool noms = true}) =>
       contenuReleve(garde: g, commune: c, dateListe: dateListe, nomsPermis: noms);
 
-  const jusquAu = 'Jusqu’au samedi 12${insecable}décembre, 13${insecable}h.';
-  const pied = 'Liste du 19${insecable}mars 2026. Appelez avant de vous déplacer.';
+  const jusquAu = 'Jusqu’au samedi${insecable}12${insecable}décembre, 13${insecable}h.';
+  // Dernière ligne courte, jamais coupée ; « Appelez avant de vous déplacer. » est le résumé (summaryText).
+  const pied = 'Liste du 19${insecable}mars${insecable}2026';
+  final ligneNumero = RegExp(r', \d\d\u00A0\d\d');
 
   group('E-05 CA1 : un cas par nombre de pharmacies', () {
-    test('3 pharmacies (commune 5, groupe 1) : toutes nommées, par ordre alphabétique', () {
+    test('3 pharmacies (commune 5, groupe 1) : toutes nommées, dans l’ordre de l’application (quartier, puis nom)', () {
       final n = contenu(garde(1), Commune.c5);
       expect(n.titre, 'Nouvelle garde · Commune 5');
-      expect(n.texte, 'Kirkissoye, Lamorde, Rive Droite. $jusquAu');
+      expect(n.texte, 'Rive Droite, Kirkissoye, Lamorde. $jusquAu');
       expect(n.lignes, [
         jusquAu,
-        'Kirkissoye · 20${insecable}31${insecable}51${insecable}40',
-        'Lamorde · 92${insecable}19${insecable}80${insecable}95',
-        'Rive Droite · 80${insecable}81${insecable}64${insecable}04',
+        'Rive Droite, 80${insecable}81${insecable}64${insecable}04',
+        'Kirkissoye, 20${insecable}31${insecable}51${insecable}40',
+        'Lamorde, 92${insecable}19${insecable}80${insecable}95',
         pied,
       ]);
     });
@@ -52,7 +54,7 @@ void main() {
     test('4 pharmacies (commune 4, groupe 1) : 3 noms puis « et 1 autre » replié, 4 lignes dépliées', () {
       final n = contenu(garde(1), Commune.c4);
       expect(n.texte, matches(RegExp(r'^[^,]+, [^,]+, [^,]+ et 1 autre\. Jusqu’au')));
-      expect(n.lignes.where((l) => l.contains(' · ')), hasLength(4));
+      expect(n.lignes.where(ligneNumero.hasMatch), hasLength(4));
       expect(n.lignes.last, pied);
       expect(n.lignes.any((l) => l.contains('dans l’application')), isFalse);
     });
@@ -62,7 +64,7 @@ void main() {
       expect(n.texte, contains(' et 10 autres. $jusquAu'));
       expect(n.lignes, hasLength(7));
       expect(n.lignes.first, jusquAu);
-      expect(n.lignes.where((l) => l.contains(' · ')), hasLength(4));
+      expect(n.lignes.where(ligneNumero.hasMatch), hasLength(4));
       expect(n.lignes[5], 'et 9 autres dans l’application');
       expect(n.lignes.last, pied);
     });
@@ -72,14 +74,14 @@ void main() {
     final g = garde(1);
     final n = contenu(g, null);
     expect(n.titre, 'Nouvelle garde à Niamey');
-    expect(n.texte, '${g.pharmacies.length} pharmacies de garde jusqu’au samedi 12${insecable}décembre, 13${insecable}h. '
-        'Touchez pour choisir votre commune.');
+    expect(n.texte, '${g.pharmacies.length} pharmacies de garde jusqu’au samedi${insecable}12${insecable}décembre, 13${insecable}h. '
+        'Touchez pour choisir.');
   });
 
   test('E-01 : état Calculé, ou noms non permis : aucun nom de pharmacie', () {
     for (final c in [Commune.c1, Commune.c5, null]) {
       final n = contenu(garde(1, certitude: Certitude.calcule), c, noms: false);
-      expect(n.texte, 'Calendrier calculé, pas encore confirmé. Touchez pour voir la liste.');
+      expect(n.texte, 'Garde non confirmée. Touchez pour voir la liste.');
       for (final p in d.groupes[1]!) {
         for (final s in n.toutes) {
           expect(s.contains(p.nom), isFalse, reason: '${p.nom} ne doit pas être nommée');
@@ -101,7 +103,7 @@ void main() {
 
   test('Commune sans pharmacie appelable : on le dit, sans liste vide', () {
     final n = contenu(garde(1, pharmacies: const []), Commune.c2);
-    expect(n.texte, 'Aucune pharmacie à appeler dans votre commune cette semaine. Touchez pour voir les plus proches.');
+    expect(n.texte, 'Aucune de garde dans votre commune. Touchez pour voir les plus proches.');
   });
 
   test('E-05 CA2 : ni emoji, ni groupe, ni « ! », ni anglais, ni 24h/24, ni distance, dans toutes les chaînes', () {
@@ -132,6 +134,6 @@ void main() {
   test('E-05 CA5 : la fin vient des données, pas de l’horloge', () {
     final autreFin = DateTime.utc(2027, 1, 9, 7); // samedi 9 janvier, 8 h
     final g = Garde(certitude: Certitude.confirme, groupe: 1, debut: debut, fin: autreFin, pharmacies: d.groupes[1]!);
-    expect(contenu(g, Commune.c5).texte, endsWith('Jusqu’au samedi 9${insecable}janvier, 8${insecable}h.'));
+    expect(contenu(g, Commune.c5).texte, endsWith('Jusqu’au samedi${insecable}9${insecable}janvier, 8${insecable}h.'));
   });
 }

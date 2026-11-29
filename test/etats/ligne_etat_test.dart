@@ -24,8 +24,7 @@ Garde garde({Certitude certitude = Certitude.confirme, DateTime? fin, List<DateT
 
 String texte(EtatLigne e) => switch (e) {
       LigneTexte(:final texte) => texte,
-      LigneCompte(:final minutes, :final calcule) =>
-        '${TextesEtats.changeDans(minutes)}${calcule ? TextesEtats.suffixeCalcule : ''}',
+      LigneCompte(:final minutes) => TextesEtats.changeDans(minutes),
     };
 
 void main() {
@@ -33,7 +32,7 @@ void main() {
     final g = garde();
     String a(Duration avant) => texte(etatLigne(g, releve.subtract(avant)));
 
-    test('H-25 : la période', () => expect(a(const Duration(hours: 25)), 'jusqu’au samedi 5${insecable}décembre, 13${insecable}h'));
+    test('H-25 : la période', () => expect(a(const Duration(hours: 25)), 'jusqu’au samedi${insecable}5${insecable}décembre, 13${insecable}h'));
     test('H-23 : « demain »', () => expect(a(const Duration(hours: 23)), 'La garde change demain à 13${insecable}h'));
     test('après minuit : « aujourd’hui »', () {
       // Samedi 0 h 05 à Niamey = vendredi 23 h 05 UTC.
@@ -51,16 +50,16 @@ void main() {
     });
     test('H+0 et H+0:01 : la nouvelle garde porte sa propre période', () {
       final suivante = garde(fin: releve.add(const Duration(days: 7)));
-      expect(texte(etatLigne(suivante, releve)), 'jusqu’au samedi 12${insecable}décembre, 13${insecable}h');
+      expect(texte(etatLigne(suivante, releve)), 'jusqu’au samedi${insecable}12${insecable}décembre, 13${insecable}h');
       expect(texte(etatLigne(suivante, releve.add(const Duration(minutes: 1)))),
-          'jusqu’au samedi 12${insecable}décembre, 13${insecable}h');
+          'jusqu’au samedi${insecable}12${insecable}décembre, 13${insecable}h');
     });
   });
 
-  test('C-18 : « calculé » s’ajoute dans l’état Calculé, compte à rebours compris', () {
+  test('C-18, revue du tour 1 : plus de « calculé » dans la ligne d’état (une seule ligne de confiance par écran)', () {
     final g = garde(certitude: Certitude.calcule);
     expect(texte(etatLigne(g, releve.subtract(const Duration(days: 3)))),
-        'jusqu’au samedi 5${insecable}décembre, 13${insecable}h, calculé');
+        'jusqu’au samedi${insecable}5${insecable}décembre, 13${insecable}h');
     expect(etatLigne(g, releve.subtract(const Duration(minutes: 5))), const LigneCompte(5, calcule: true));
   });
 
@@ -72,6 +71,9 @@ void main() {
     expect(texte(etatLigne(g, DateTime.utc(2026, 12, 5, 9))),
         'La garde change aujourd’hui entre 8${insecable}h et 13${insecable}h');
     expect(texte(etatLigne(Garde.inconnue, releve)), TextesEtats.programmeInconnuLigne);
+    // Avec la date de la liste : la seule information sûre (D-39, demande du fondateur).
+    expect(texte(etatLigne(Garde.inconnue, releve, dateListe: DateTime.utc(2026, 3, 19))),
+        'Liste du 19${insecable}mars${insecable}2026');
   });
 
   test('prochain changement : minuit, H-24, H-1, puis chaque minute', () {
@@ -100,8 +102,9 @@ void main() {
       texte(etatLigne(g, releve.subtract(const Duration(days: 3)))),
       texte(etatLigne(garde(certitude: Certitude.calcule, fin: DateTime.utc(2026, 11, 25, 12)),
           DateTime.utc(2026, 11, 20, 12))), // « mercredi 25 novembre », plus long
-      '${TextesEtats.changeAujourdhui(releve)}${TextesEtats.suffixeCalcule}',
-      '${TextesEtats.changeDans(59)}${TextesEtats.suffixeCalcule}',
+      TextesEtats.changeAujourdhui(releve),
+      TextesEtats.changeDans(59),
+      TextesCommuns.listeDu(DateTime.utc(2026, 9, 30)),
       TextesEtats.releveIncertaine(DateTime.utc(2026, 12, 5, 7), DateTime.utc(2026, 12, 5, 12)),
       TextesEtats.programmeInconnuLigne,
       TextesEtats.aucunChangement(DateTime.utc(2026, 9, 19)),

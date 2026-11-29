@@ -25,15 +25,15 @@ void main() {
   });
 
   test('dates', () {
-    expect(jourDate(DateTime.utc(2026, 12, 5, 7)), 'samedi 5${nb}décembre');
-    expect(jourDate(DateTime.utc(2026, 6, 1, 7)), 'lundi 1er${nb}juin');
-    expect(dateListe(DateTime.utc(2026, 3, 19, 22, 9)), '19${nb}mars 2026');
-    expect(jourDateHeure(DateTime.utc(2026, 12, 5, 7)), 'samedi 5${nb}décembre, 8${nb}h');
+    expect(jourDate(DateTime.utc(2026, 12, 5, 7)), 'samedi${nb}5${nb}décembre');
+    expect(jourDate(DateTime.utc(2026, 6, 1, 7)), 'lundi${nb}1er${nb}juin');
+    expect(dateListe(DateTime.utc(2026, 3, 19, 22, 9)), '19${nb}mars${nb}2026');
+    expect(jourDateHeure(DateTime.utc(2026, 12, 5, 7)), 'samedi${nb}5${nb}décembre, 8${nb}h');
   });
 
   test('passage de minuit : le jour de Niamey, pas celui du téléphone', () {
     // 23 h 30 UTC le vendredi = 0 h 30 le samedi à Niamey.
-    expect(jourDate(DateTime.utc(2026, 12, 4, 23, 30)), 'samedi 5${nb}décembre');
+    expect(jourDate(DateTime.utc(2026, 12, 4, 23, 30)), 'samedi${nb}5${nb}décembre');
     expect(heure(DateTime.utc(2026, 12, 4, 23, 30)), '0${nb}h${nb}30');
   });
 

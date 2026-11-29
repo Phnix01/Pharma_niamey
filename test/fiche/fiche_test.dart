@@ -26,19 +26,24 @@ void main() {
       expect(find.text('Depuis les communes 1 à 4, il faut traverser le fleuve.'), findsOneWidget);
       expect(find.text('80${nbsp}81${nbsp}64${nbsp}04'), findsOneWidget);
       expect(find.textContaining('De garde jusqu’au samedi'), findsOneWidget);
-      expect(find.textContaining(TextesFiche.suffixeCalcule.trim()), findsOneWidget);
+      // Un seul signal de certitude (demande du fondateur) : « Garde non confirmée, appelez avant », une fois.
+      expect(find.text(TextesEtats.gardeNonConfirmee), findsOneWidget);
+      expect(find.textContaining('calculé'), findsNothing);
+      expect(find.text(TextesCommuns.appelezAvant), findsNothing);
       expect(find.byType(BoutonAppeler), findsOneWidget);
       expect(tester.getSize(find.byType(BoutonAppeler)).height, 64);
       expect(tester.getSize(find.byType(BoutonAppeler)).width, 360 - 32);
-      expect(find.text(TextesCommuns.appelezAvant), findsWidgets);
 
+      // Envoyer à un proche juste sous Appeler, puis le signal, puis la carte et WhatsApp, sans sous-titre.
       final ordre = [
+        TextesFiche.envoyerAUnProche,
+        TextesEtats.gardeNonConfirmee,
         TextesFiche.chercherSurLaCarte,
         TextesFiche.ecrireSurWhatsapp,
-        TextesFiche.envoyerAUnProche,
-        TextesFiche.signalementBientot,
       ].map((t) => tester.getTopLeft(find.text(t)).dy).toList();
       expect(ordre, orderedEquals([...ordre]..sort()));
+      expect(find.text(TextesFiche.chercherSousTitre), findsNothing);
+      expect(find.text(TextesFiche.signalementBientot), findsNothing, reason: 'D-40 : pas de commande grisée');
       expect(find.text('Localiser'), findsNothing);
       expect(find.textContaining('24'), findsNothing, reason: 'jamais « 24 h/24 »');
       await laisserFinir(tester);
@@ -52,7 +57,7 @@ void main() {
       expect(find.text(TextesFiche.ecrireSurWhatsapp), findsNothing);
       await tester.pumpWidget(b.app(FichePage(pharmacie: b.pharmacie('Gobi'))));
       await tester.pump();
-      expect(find.text('Rive gauche du fleuve'), findsOneWidget);
+      expect(find.text('Rive gauche'), findsOneWidget);
       expect(find.text('Depuis la commune 5, il faut traverser le fleuve.'), findsOneWidget);
       await laisserFinir(tester);
     });
@@ -60,7 +65,8 @@ void main() {
     testWidgets('commune à préciser : rien sur la rive (C-08 CA1)', (tester) async {
       final b = await preparerBanc(tester);
       await tester.pumpWidget(b.app(FichePage(pharmacie: fiche())));
-      expect(find.textContaining('du fleuve'), findsNothing);
+      expect(find.text('Rive gauche'), findsNothing);
+      expect(find.text('Rive droite'), findsNothing);
       expect(find.textContaining('traverser'), findsNothing);
       expect(find.text(TextesCommuns.communeAPreciser), findsOneWidget);
       expect(
@@ -99,8 +105,9 @@ void main() {
       final b = await preparerBanc(tester, demonstration: false);
       final p = fiche(nom: 'Lamorde', quartier: 'Lamorde', commune: Commune.c5, telephone: '92198095');
       await tester.pumpWidget(b.app(FichePage(pharmacie: p)));
-      expect(find.text(TextesFiche.gardeInconnue), findsOneWidget);
+      expect(find.text(TextesEtats.gardeNonConfirmee), findsOneWidget);
       expect(find.textContaining('De garde'), findsNothing);
+      expect(find.textContaining('de garde'), findsNothing);
       await laisserFinir(tester);
     });
 
@@ -192,13 +199,12 @@ void main() {
       await laisserFinir(tester);
     });
 
-    testWidgets('Signaler : sans contact, « bientôt disponible » et aucun bouton (C-14 CA3)', (tester) async {
+    testWidgets('Signaler : sans contact, aucune ligne du tout (C-14 CA3, D-40)', (tester) async {
       final b = await preparerBanc(tester);
       await tester.pumpWidget(b.app(FichePage(pharmacie: b.pharmacie('Lamorde'))));
-      await tester.ensureVisible(find.text(TextesFiche.signalementBientot));
-      await tester.tap(find.text(TextesFiche.signalementBientot));
-      await tester.pumpAndSettle();
-      expect(find.text(TextesFiche.signalerQuestion), findsNothing);
+      await tester.pump();
+      expect(find.text(TextesFiche.signalementBientot), findsNothing);
+      expect(find.text(TextesFiche.signalerUneErreur), findsNothing);
       expect(b.lances, isEmpty);
       await laisserFinir(tester);
     });

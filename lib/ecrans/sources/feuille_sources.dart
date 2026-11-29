@@ -1,6 +1,7 @@
 // Feuille « D'où vient cette liste ? » (TD-09, DESIGN § 4.9, C-15 CA3 et CA6, D-06, D-07).
 // Source, méthode en une phrase, date de la liste, période en cours, dernière tentative de mise à jour,
-// confidentialité si le lien existe, « Signaler une erreur ».
+// « Appelez avant de vous déplacer », « Bon à savoir » (ce que l'accueil et la fiche ne disent plus en toutes
+// lettres), confidentialité si le lien existe, « Signaler une erreur » (seulement si un contact existe, D-40).
 // Le mot « officielle » n'apparaît que si `source_officielle` vaut vrai (D-07).
 
 import 'package:flutter/material.dart';
@@ -77,6 +78,13 @@ class ContenuSources extends StatelessWidget {
                 ],
               ),
             ),
+            // Ce que l'accueil et la fiche ne disent plus en toutes lettres (demande du fondateur, 28/11).
+            const SizedBox(height: PnEspace.e16),
+            Rubrique(titre: TextesNotification.bonASavoirRubrique, enfants: [
+              if (!garde.connue) Text(TextesNotification.annuaireExplique, style: texte),
+              Text(TextesNotification.carteExplique, style: secondaire),
+              Text(TextesNotification.whatsappExplique, style: secondaire),
+            ]),
             if (config.lienConfidentialite != null) ...[
               const SizedBox(height: PnEspace.e8),
               LigneActionD(
@@ -89,15 +97,18 @@ class ContenuSources extends StatelessWidget {
                 onTap: () => _ouvrirLien(config.lienConfidentialite!),
               ),
             ],
-            const SizedBox(height: PnEspace.e16),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
-                onPressed: () => signaler(context),
-                icon: PnIcone(PnIcones.signaler, couleur: c.encre),
-                label: const Text(TextesNotification.signalerErreur),
+            // D-40 : sans contact de signalement, pas de bouton qui n'aboutirait pas.
+            if (signalementDisponible(context)) ...[
+              const SizedBox(height: PnEspace.e16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: () => signaler(context),
+                  icon: PnIcone(PnIcones.signaler, couleur: c.encre),
+                  label: const Text(TextesNotification.signalerErreur),
+                ),
               ),
-            ),
+            ],
           ],
         );
       },

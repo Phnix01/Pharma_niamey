@@ -235,9 +235,10 @@ void main() {
       final p = nommee('Lamorde');
       expect(
         lignePeriode(p, garde(Certitude.confirme)),
-        'De garde jusqu’au samedi 5${insecable}décembre, 8${insecable}h',
+        'De garde jusqu’au samedi${insecable}5${insecable}décembre, 8${insecable}h',
       );
-      expect(lignePeriode(p, garde(Certitude.calcule)), endsWith(TextesFiche.suffixeCalcule));
+      // Revue du tour 1 : « calculé » n'est plus répété sous le numéro ; le signal de la fiche le dit une fois.
+      expect(lignePeriode(p, garde(Certitude.calcule)), lignePeriode(p, garde(Certitude.confirme)));
       expect(
         lignePeriode(p, garde(Certitude.releveIncertaine)),
         'Changement de garde aujourd’hui, entre 8${insecable}h et 13${insecable}h',

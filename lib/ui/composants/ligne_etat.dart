@@ -1,6 +1,6 @@
 // Lot C (TC-05). Titre de garde et ligne d'état de l'en-tête (DESIGN § 4.1 ; MOTION § 3.6, § 3.7, § 3.9 ; E-18 ; D-16).
 // - Titre : « De garde cette nuit » de 19 h à 7 h (heure de Niamey), sinon « De garde aujourd'hui » ; programme
-//   inconnu : « Garde de cette semaine pas encore reçue ». Changement par un fondu croisé (`fondu`).
+//   inconnu : « Pharmacies de Niamey » (D-39). Changement par un fondu croisé (`fondu`).
 // - Ligne d'état, hauteur fixe : période ; « La garde change demain à 13 h » (dans les 24 h), « aujourd'hui à 13 h »
 //   (après minuit), « dans 40 min » (dernière heure, à la minute, seul le nombre change) ; relève incertaine (D-16) ;
 //   « …, calculé » (C-18) ; « Aucun changement depuis la liste du … » 3 s après un tirer-pour-actualiser sans changement.
@@ -75,8 +75,11 @@ final class LigneCompte extends EtatLigne {
 }
 
 /// La ligne d'état à l'instant [maintenant] (E-18 CA2, CA3 ; C-18 ; D-16). Pure, testée avec une horloge simulée.
-EtatLigne etatLigne(Garde garde, DateTime maintenant) {
-  if (!garde.connue) return const LigneTexte(TextesEtats.programmeInconnuLigne);
+/// Programme inconnu : la date de la liste ([dateListe]), seule information sûre ; le doute est dit par le signal.
+EtatLigne etatLigne(Garde garde, DateTime maintenant, {DateTime? dateListe}) {
+  if (!garde.connue) {
+    return LigneTexte(dateListe == null ? TextesEtats.programmeInconnuLigne : TextesCommuns.listeDu(dateListe));
+  }
   if (garde.certitude == Certitude.releveIncertaine && garde.instantsPossibles.length >= 2) {
     final instants = [...garde.instantsPossibles]..sort();
     return LigneTexte(TextesEtats.releveIncertaine(instants.first, instants.last));
@@ -260,7 +263,7 @@ class _LigneEtatState extends State<LigneEtat> with _Minuterie {
             programmer(scope.horloge, prochainChangementLigne(garde, maintenant));
             final etat = _aucunChangement
                 ? LigneTexte(TextesEtats.aucunChangement(source.dateListe))
-                : etatLigne(garde, maintenant);
+                : etatLigne(garde, maintenant, dateListe: source.dateListe);
             final Widget contenu = switch (etat) {
               LigneTexte(:final texte) => Text(texte, style: style, maxLines: lignes, overflow: TextOverflow.ellipsis),
               LigneCompte(:final minutes, :final calcule) => _Compte(minutes: minutes, calcule: calcule, style: style),

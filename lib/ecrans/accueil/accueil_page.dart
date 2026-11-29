@@ -51,6 +51,10 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
   bool _montee = true;
   bool _derniereOuverte = false;
 
+  /// Commune mémorisée à l'ouverture de l'accueil : le champ de recherche devient une loupe (revue du tour 1).
+  /// Fixé une fois : choisir sa première commune ne fait pas sauter l'en-tête sous le doigt.
+  bool? _sansChamp;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -60,6 +64,7 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     _scope = scope;
     _ecouter(scope);
     _cle = _cleDe(scope.depot.gardeCourante.value);
+    _sansChamp ??= scope.session.commune.value != null;
   }
 
   void _ecouter(PnScope? s, {bool retirer = false}) {
@@ -188,7 +193,7 @@ class _AccueilPageState extends State<AccueilPage> with SingleTickerProviderStat
     final tout = s.session.touteLaVille.value;
     final largeur = MediaQuery.sizeOf(context).width;
     final hauteurSchema = PnTaille.schema * PnTaille.facteurK(largeur);
-    final hauteurs = HauteursEnTete.mesurer(context, garde);
+    final hauteurs = HauteursEnTete.mesurer(context, garde, sansChamp: _sansChamp ?? false);
     final elements = _elements(context, garde, commune, tout);
     final reduit = Mouvement.reduit(context);
     final enTete = EnTeteAccueil(

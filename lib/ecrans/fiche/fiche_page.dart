@@ -1,6 +1,6 @@
 // Lot B. Fiche pharmacie (DESIGN § 4.7, C-08 à C-14, TB-03).
 // Une page, pas une feuille : le retour Android et le retour prédictif y sont naturels.
-// De haut en bas : en-tête panneau, repère de rive, bloc d'appel, lignes d'action, carte de source (lot C).
+// De haut en bas : en-tête panneau, repère de rive, bloc d'appel, signal de certitude (lot C), lignes d'action.
 // Ordre des actions (PRD cœur § 3) : Appeler, Chercher sur la carte, Écrire sur WhatsApp, Envoyer à un proche,
 // Signaler une erreur. Aucune distance, aucun horaire propre, aucun « 24 h/24 ».
 
@@ -95,8 +95,10 @@ class _FichePageState extends State<FichePage> {
                           _EnTete(pharmacie: p),
                           if (p.commune != null) RepereRive(commune: p.commune!),
                           BlocAppel(pharmacie: p, etaitDeGarde: _etaitDeGarde),
+                          // Le signal de certitude, juste sous Appeler : un coup d'œil suffit (une ligne par écran).
+                          ColoredBox(color: c.papier, child: CarteSource.complete(pharmacie: p)),
+                          const SizedBox(height: PnEspace.e8),
                           _Actions(pharmacie: p),
-                          CarteSource.complete(pharmacie: p),
                         ],
                       ),
                     ),
@@ -130,7 +132,7 @@ class _FichePageState extends State<FichePage> {
 }
 
 /// En-tête panneau : retour 48 dp, nom en `titre` (sans ellipse : il passe à la ligne et n'est jamais rogné),
-/// puis « Harobanda, [5] Commune 5 » en `meta` `panneau2`.
+/// puis « Harobanda, [5] commune 5 » en `meta` `panneau2`.
 class _EnTete extends StatelessWidget {
   const _EnTete({required this.pharmacie});
 
@@ -178,7 +180,12 @@ class _EnTete extends StatelessWidget {
                             const SizedBox(width: PnEspace.e8),
                             Flexible(
                               child: Text(
-                                p.commune == null ? TextesCommuns.communeAPreciser : TextesCommuns.commune(p.commune!),
+                                // En milieu de ligne : « Harobanda, [5] commune 5 » (DESIGN § 4.7).
+                                p.commune == null
+                                    ? TextesCommuns.communeAPreciser
+                                    : p.quartier.isEmpty
+                                        ? TextesCommuns.commune(p.commune!)
+                                        : TextesCommuns.communeMinuscule(p.commune!),
                                 style: style,
                               ),
                             ),
@@ -247,7 +254,10 @@ class _Actions extends StatelessWidget {
     final c = PnCouleurs.of(context);
     final p = pharmacie;
     final depot = PnScope.of(context).depot;
+    // Titres seuls : « position pas encore relevée » et l'incertitude de WhatsApp sont dans « D'où vient cette
+    // liste ? » (demande du fondateur, 28/11). Seule une position vérifiée garde son sous-titre, qui est une preuve.
     final (titreCarte, sousTitreCarte) = libellesCarte(p);
+    final preuveCarte = titreCarte == TextesFiche.voirSurLaCarte ? sousTitreCarte : null;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.papier,
@@ -259,14 +269,13 @@ class _Actions extends StatelessWidget {
           LigneAction(
             icone: PnIcones.carte,
             titre: titreCarte,
-            sousTitre: sousTitreCarte,
+            sousTitre: preuveCarte,
             onTap: () => chercherSurLaCarte(context, p),
           ),
           if (whatsappPossible(p))
             LigneAction(
               icone: PnIcones.whatsapp,
               titre: TextesFiche.ecrireSurWhatsapp,
-              sousTitre: TextesFiche.whatsappSousTitre,
               onTap: () => ecrireSurWhatsapp(context, p),
             ),
           ValueListenableBuilder<ConfigApp>(
@@ -275,7 +284,6 @@ class _Actions extends StatelessWidget {
                 ? LigneAction(
                     icone: PnIcones.signaler,
                     titre: TextesFiche.signalerUneErreur,
-                    sousTitre: TextesFiche.signalerSousTitre,
                     chevron: true,
                     onTap: () => signaler(context, pharmacie: p),
                   )

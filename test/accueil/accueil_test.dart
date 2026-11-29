@@ -106,12 +106,13 @@ void main() {
     final b = await ouvrirBanc(tester, donnees: donneesAvecCommuneVide(Commune.c2), commune: Commune.c2);
     await tester.pumpWidget(application(b));
     await tester.pump();
-    expect(find.textContaining(TextesAccueil.communeVide(Commune.c2)), findsOneWidget);
+    expect(find.text(TextesAccueil.communeVide), findsOneWidget);
+    expect(find.text(TextesAccueil.lesPlusProchesMemeRive), findsOneWidget);
     expect(find.text(TextesAccueil.intertitreCommune(Commune.c3, 7)), findsOneWidget);
     b.fermer();
   });
 
-  testWidgets('TA-07 : commune 5 sans pharmacie → « Il faut traverser le fleuve : »', (tester) async {
+  testWidgets('TA-07 : commune 5 sans pharmacie → « De l’autre côté du fleuve : »', (tester) async {
     ecranDeReference(tester);
     final b = await ouvrirBanc(tester, donnees: donneesAvecCommuneVide(Commune.c5), commune: Commune.c5);
     await tester.pumpWidget(application(b));
@@ -120,13 +121,18 @@ void main() {
     b.fermer();
   });
 
-  testWidgets('TA-10 : programme inconnu (données réelles) : aucun Appeler, aucun effectif', (tester) async {
+  testWidgets('TA-10, D-39 : programme inconnu (données réelles) : l’annuaire, Appeler à contour, jamais « de garde »',
+      (tester) async {
     ecranDeReference(tester);
     final b = await ouvrirBanc(tester, donnees: instantaneEmbarque(), commune: Commune.c5);
     await tester.pumpWidget(application(b));
     await tester.pump();
-    expect(find.text(TextesEtats.rienAAppeler), findsOneWidget);
-    expect(find.byType(BoutonAppeler), findsNothing);
+    expect(find.text(TextesEtats.gardeNonConfirmee), findsOneWidget, reason: 'un seul signal, sur une ligne');
+    expect(find.byType(BoutonAppeler), findsWidgets, reason: 'jamais un cul-de-sac : des numéros à appeler');
+    for (final e in tester.widgetList<BoutonAppeler>(find.byType(BoutonAppeler))) {
+      expect(e.variante, VarianteAppel.contour, reason: 'le vert plein reste réservé à la garde sûre');
+    }
+    expect(find.textContaining('de garde'), findsNothing);
     expect(find.bySemanticsLabel(TextesAccueil.communeParlee(Commune.c5, inconnu: true)), findsOneWidget);
     b.fermer();
   });
@@ -235,8 +241,11 @@ void main() {
     b.depot.reevaluer();
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text(TextesEtats.rienAAppeler), findsOneWidget);
-    expect(find.byType(BoutonAppeler), findsNothing);
+    // Programme inconnu (D-39) : l'annuaire de la commune, Appeler à contour seulement.
+    expect(find.text(TextesEtats.gardeNonConfirmee), findsOneWidget);
+    for (final e in tester.widgetList<BoutonAppeler>(find.byType(BoutonAppeler))) {
+      expect(e.variante, VarianteAppel.contour);
+    }
     b.fermer();
   });
 

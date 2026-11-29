@@ -1,5 +1,6 @@
 // Lot B. Bloc d'appel de la fiche (DESIGN § 4.7, TB-03) : le numéro en 42 sp (Hero venu de la ligne,
-// MOTION § 3.4), la période de garde, Appeler sur toute la largeur (64 dp), « Appelez avant de vous déplacer. ».
+// MOTION § 3.4), la période de garde, Appeler sur toute la largeur (64 dp), puis « Envoyer à un proche ».
+// « Appelez avant de vous déplacer » n'est plus répété ici : le signal de la fiche le dit (une ligne par écran).
 
 import 'package:flutter/material.dart';
 
@@ -38,7 +39,7 @@ class BlocAppel extends StatelessWidget {
     final depot = PnScope.of(context).depot;
     return Container(
       color: c.papier,
-      padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.marge, PnEspace.marge, PnEspace.e12),
+      padding: const EdgeInsets.fromLTRB(PnEspace.marge, PnEspace.marge, PnEspace.marge, PnEspace.e4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -61,11 +62,14 @@ class BlocAppel extends StatelessWidget {
                 switchOutCurve: Mouvement.sortie,
                 layoutBuilder: (actuel, anciens) =>
                     Stack(alignment: Alignment.topLeft, children: [...anciens, ?actuel]),
-                child: Semantics(
-                  key: ValueKey(texte),
-                  liveRegion: true,
-                  child: Text(texte, style: PnTypo.meta.copyWith(color: c.encre2)),
-                ),
+                // Programme inconnu : pas de ligne de période (le signal de la fiche dit « Garde non confirmée »).
+                child: texte.isEmpty
+                    ? const SizedBox(key: ValueKey(''), width: double.infinity)
+                    : Semantics(
+                        key: ValueKey(texte),
+                        liveRegion: true,
+                        child: Text(texte, style: PnTypo.meta.copyWith(color: c.encre2)),
+                      ),
               );
             },
           ),
@@ -83,17 +87,6 @@ class BlocAppel extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: PnEspace.e12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PnIcone.meta(PnIcones.info, couleur: c.encre2),
-              const SizedBox(width: PnEspace.e8),
-              Expanded(
-                child: Text(TextesCommuns.appelezAvant, style: PnTypo.meta.copyWith(color: c.encre2)),
-              ),
-            ],
-          ),
         ],
       ),
     );

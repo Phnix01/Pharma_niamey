@@ -9,15 +9,17 @@ import 'package:pharma_niamey/ui/textes/textes.dart';
 import 'banc_etats.dart';
 
 void main() {
-  testWidgets('C-19 : rien à appeler, aucun bouton vert ; actions de 64 dp nommées (clair et nuit)', (tester) async {
+  testWidgets('C-19, D-39 : une invite, aucun bouton vert ; actions de 64 dp nommées (clair et nuit)', (tester) async {
     final banc = await preparerBanc(tester);
     final poignee = tester.ensureSemantics();
     var derniere = 0;
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
       await tester.pumpWidget(banc.composant(ContenuProgrammeInconnu(onDerniereListe: () => derniere++), mode: mode));
-      expect(find.text(TextesEtats.rienAAppeler), findsOneWidget);
+      expect(find.text(TextesAccueil.touchezVotreCommune), findsOneWidget);
       expect(find.text(TextesCommuns.appeler), findsNothing);
-      for (final t in [TextesEtats.voirDerniereListe, TextesEtats.signaler, TextesEtats.partager]) {
+      // D-40 : sans contact de signalement dans la configuration, pas de ligne « Signaler ».
+      expect(find.text(TextesEtats.signaler), findsNothing);
+      for (final t in [TextesEtats.voirDerniereListe, TextesEtats.partager]) {
         expect(tester.getSize(find.ancestor(of: find.text(t), matching: find.byType(InkWell))).height,
             greaterThanOrEqualTo(64));
       }
@@ -34,7 +36,7 @@ void main() {
     final banc = await preparerBanc(tester);
     await tester.pumpWidget(banc.composant(const ContenuProgrammeInconnu()));
     expect(find.text(TextesEtats.voirDerniereListe), findsNothing);
-    expect(find.text(TextesEtats.signaler), findsOneWidget);
+    expect(find.text(TextesEtats.partager), findsOneWidget);
   });
 
   testWidgets('squelette : formes fixes, rien ne bouge, rien ne tourne (C-30 CA1)', (tester) async {

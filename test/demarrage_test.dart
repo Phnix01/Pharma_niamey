@@ -74,7 +74,7 @@ void main() {
     expect(find.byType(AccueilPage), findsOneWidget);
     // État réel des données : programme inconnu, aucun bouton Appeler (D-01).
     expect(find.text(TextesEtats.programmeInconnuTitre), findsOneWidget);
-    expect(find.text(TextesEtats.rienAAppeler), findsOneWidget);
+    expect(find.text(TextesAccueil.touchezVotreCommune), findsOneWidget);
     expect(find.text(TextesCommuns.appeler), findsNothing);
     await tester.pump();
     expect(source.appels, 1, reason: 'l’actualisation part après la première image');
