@@ -99,6 +99,17 @@ void main() {
     expect(f.reglagesPosition, 1);
   });
 
+  test('QA tour 3 D1 : hors de Niamey après une détection dans la ville, la détection précédente est oubliée', () async {
+    final f = FournisseurFactice(courante: FournisseurFactice.position(PointsConnus.kirkissoye));
+    final (d, _) = await detection(f);
+    expect(await d.lancer(automatique: true), isA<CommuneDetectee>());
+    expect(d.derniere, isNotNull);
+    f.courante = FournisseurFactice.position(PointsConnus.kollo);
+    final r = await d.lancer(automatique: false) as DetectionSansCommune;
+    expect(r.raison, RaisonSansCommune.horsNiamey);
+    expect(d.derniere, isNull);
+  });
+
   test('hors de Niamey, position trop imprécise, aucune position : pas de commune', () async {
     final hors = FournisseurFactice(courante: FournisseurFactice.position(PointsConnus.kollo));
     expect(((await (await detection(hors)).$1.lancer(automatique: true)) as DetectionSansCommune).raison,

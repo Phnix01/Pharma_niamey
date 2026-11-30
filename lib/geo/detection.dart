@@ -142,7 +142,12 @@ class DetectionCommune extends ValueNotifier<EtatDetection> {
     if (!_utilisable(p)) return _fin(RaisonSansCommune.imprecise, automatique);
 
     final l = loc.localiser(p.latitude, p.longitude, precisionM: p.precisionM);
-    if (l == null) return _fin(RaisonSansCommune.horsNiamey, automatique);
+    if (l == null) {
+      // La dernière position connue est hors de la ville : on oublie la détection précédente faite dans Niamey,
+      // sinon son point ou son cercle resterait affiché comme « vous êtes ici » (QA tour 3, D1).
+      _derniere = null;
+      return _fin(RaisonSansCommune.horsNiamey, automatique);
+    }
     final r = CommuneDetectee(localisee: l, position: p, manuelle: !automatique);
     _derniere = r;
     _publier(r);

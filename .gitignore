@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Sorties de compilation Android et images d’échec des tests d’images de référence
+android/build/
+test/**/failures/
